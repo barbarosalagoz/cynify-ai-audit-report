@@ -16,3 +16,5 @@ client-data/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
+*.egg-info/
+.cynify_storage/

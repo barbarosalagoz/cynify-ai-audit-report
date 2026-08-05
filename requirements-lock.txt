@@ -1,0 +1,51 @@
+# Pinned, reproducible dependency snapshot for cynify-report-engine.
+#
+# This repo's dev environment has no `uv` available, so this file is the
+# "or equivalent" lockfile called for by the packaging spec: a full
+# `pip freeze` of the exact virtualenv this code was developed and tested
+# against (Python 3.14.6 locally; runtime target is Python 3.12+, see
+# pyproject.toml's requires-python and the Dockerfile's base image).
+#
+# Install with: pip install -r requirements-lock.txt
+# Regenerate with: pip freeze > requirements-lock.txt (from inside .venv)
+annotated-doc==0.0.5
+annotated-types==0.8.0
+anthropic==0.120.2
+anyio==4.14.2
+certifi==2026.7.22
+charset-normalizer==3.4.9
+click==8.4.2
+colorama==0.4.6
+contourpy==1.3.3
+cycler==0.12.1
+distro==1.9.0
+docstring_parser==0.18.0
+fastapi==0.141.1
+fonttools==4.63.0
+h11==0.16.0
+httpcore==1.0.9
+httpx==0.28.1
+idna==3.18
+iniconfig==2.3.0
+jiter==0.16.0
+kiwisolver==1.5.0
+matplotlib==3.11.1
+numpy==2.5.1
+packaging==26.3
+pillow==12.3.0
+pluggy==1.6.0
+pydantic==2.13.4
+pydantic_core==2.46.4
+Pygments==2.20.0
+pypdf==6.14.2
+pyparsing==3.3.2
+pytest==9.1.1
+pytest-mock==3.15.1
+python-dateutil==2.9.0.post0
+reportlab==5.0.0
+six==1.17.0
+sniffio==1.3.1
+starlette==1.4.1
+typing_extensions==4.16.0
+typing-inspection==0.4.2
+uvicorn==0.52.1

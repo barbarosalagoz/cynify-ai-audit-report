@@ -1,0 +1,15 @@
+{
+  "assessment_id": "assess_test_001",
+  "org_id": "org_test",
+  "client_name": "Test Org Ltd.",
+  "audit_date": "2026-06-01",
+  "template_id": "tmpl_test",
+  "template_version": "1.0.0",
+  "responses": [
+    {"category_id": "cat_a", "question_id": "a_01", "answer": "yes", "notes": "Verified via config export."},
+    {"category_id": "cat_a", "question_id": "a_02", "answer": "partial", "notes": ""},
+    {"category_id": "cat_a", "question_id": "a_03", "answer": "not_applicable", "notes": "No such system deployed."},
+    {"category_id": "cat_a", "question_id": "a_04", "answer": "text", "notes": "Some free-text context."},
+    {"category_id": "cat_b", "question_id": "b_01", "answer": "no", "notes": ""}
+  ]
+}

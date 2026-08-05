@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cynify-report-engine"
+version = "2.0.0"
+description = "Cynify AI Usage Risk Audit report engine (scoring, findings, regulatory mapping, narrative generation, PDF rendering)"
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "Proprietary" }
+
+dependencies = [
+    "anthropic==0.120.2",
+    "pydantic==2.13.4",
+    "reportlab==5.0.0",
+    "matplotlib==3.11.1",
+    "pillow==12.3.0",
+    "pypdf==6.14.2",
+    "fastapi==0.141.1",
+    "uvicorn==0.52.1",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest==9.1.1",
+    "pytest-mock==3.15.1",
+    "httpx==0.28.1",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["cynify_engine*", "worker*", "api*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

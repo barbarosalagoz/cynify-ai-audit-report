@@ -1,0 +1,268 @@
+{
+  "assessment_id": "assess_acme_2026_08",
+  "org_id": "org_acme_teknoloji",
+  "client_name": "Acme Teknoloji A.Ş.",
+  "audit_date": "2026-08-01",
+  "template_id": "cynify_ai_usage_risk_audit",
+  "template_version": "1.0.0",
+  "responses": [
+    {
+      "category_id": "ai_tool_inventory",
+      "question_id": "inv_01",
+      "answer": "partial",
+      "notes": "A spreadsheet exists for the marketing and engineering teams but is not company-wide and hasn't been updated in 4 months."
+    },
+    {
+      "category_id": "ai_tool_inventory",
+      "question_id": "inv_02",
+      "answer": "no",
+      "notes": "No formal restriction. IT has noticed ChatGPT and Notion AI usage on personal accounts."
+    },
+    {
+      "category_id": "ai_tool_inventory",
+      "question_id": "inv_03",
+      "answer": "no",
+      "notes": ""
+    },
+    {
+      "category_id": "ai_tool_inventory",
+      "question_id": "inv_04",
+      "answer": "no",
+      "notes": "No risk tiering exercise has been performed."
+    },
+    {
+      "category_id": "ai_tool_inventory",
+      "question_id": "inv_05",
+      "answer": "no",
+      "notes": ""
+    },
+    {
+      "category_id": "ai_tool_inventory",
+      "question_id": "inv_06",
+      "answer": "partial",
+      "notes": "Known for engineering (GitHub Copilot) but not for sales or customer support tooling."
+    },
+    {
+      "category_id": "ai_tool_inventory",
+      "question_id": "inv_07",
+      "answer": "no",
+      "notes": "Not currently tracked; several employees have installed AI writing extensions on Chrome."
+    },
+    {
+      "category_id": "data_input_practices",
+      "question_id": "data_01",
+      "answer": "partial",
+      "notes": "Covered briefly in the general security awareness deck, not AI-specific."
+    },
+    {
+      "category_id": "data_input_practices",
+      "question_id": "data_02",
+      "answer": "no",
+      "notes": ""
+    },
+    {
+      "category_id": "data_input_practices",
+      "question_id": "data_03",
+      "answer": "no",
+      "notes": "No DLP solution deployed for browser-based AI tools."
+    },
+    {
+      "category_id": "data_input_practices",
+      "question_id": "data_04",
+      "answer": "no",
+      "notes": ""
+    },
+    {
+      "category_id": "data_input_practices",
+      "question_id": "data_06",
+      "answer": "no",
+      "notes": ""
+    },
+    {
+      "category_id": "data_input_practices",
+      "question_id": "data_07",
+      "answer": "partial",
+      "notes": "Marketing manually reviews AI-drafted copy, but no formal review checklist exists."
+    },
+    {
+      "category_id": "data_input_practices",
+      "question_id": "data_08",
+      "answer": "no",
+      "notes": "Sub-processor lists have not been requested from any AI vendor."
+    },
+    {
+      "category_id": "policy_governance",
+      "question_id": "pol_01",
+      "answer": "no",
+      "notes": ""
+    },
+    {
+      "category_id": "policy_governance",
+      "question_id": "pol_02",
+      "answer": "no",
+      "notes": "IT Director has informally taken on AI questions but has no mandate or budget."
+    },
+    {
+      "category_id": "policy_governance",
+      "question_id": "pol_03",
+      "answer": "no",
+      "notes": "General KVKK compliance program exists but has not been extended to AI tools specifically."
+    },
+    {
+      "category_id": "policy_governance",
+      "question_id": "pol_04",
+      "answer": "no",
+      "notes": "Company sells into the EU market but has not assessed AI Act obligations."
+    },
+    {
+      "category_id": "policy_governance",
+      "question_id": "pol_05",
+      "answer": "no",
+      "notes": ""
+    },
+    {
+      "category_id": "policy_governance",
+      "question_id": "pol_06",
+      "answer": "yes",
+      "notes": "HR has explicitly banned AI-assisted resume screening pending legal review."
+    },
+    {
+      "category_id": "policy_governance",
+      "question_id": "pol_07",
+      "answer": "partial",
+      "notes": "Followed informally by the marketing team, not documented as a requirement."
+    },
+    {
+      "category_id": "policy_governance",
+      "question_id": "pol_08",
+      "answer": "no",
+      "notes": "No formal AI policy exists to review yet."
+    },
+    {
+      "category_id": "access_accounts",
+      "question_id": "acc_01",
+      "answer": "yes",
+      "notes": "GitHub Copilot and Microsoft Copilot are provisioned via Azure AD SSO."
+    },
+    {
+      "category_id": "access_accounts",
+      "question_id": "acc_02",
+      "answer": "yes",
+      "notes": "Enforced org-wide via Azure AD conditional access."
+    },
+    {
+      "category_id": "access_accounts",
+      "question_id": "acc_03",
+      "answer": "partial",
+      "notes": "SSO-linked accounts deprovision automatically; standalone tool accounts (e.g., personal ChatGPT Plus) are not tracked."
+    },
+    {
+      "category_id": "access_accounts",
+      "question_id": "acc_04",
+      "answer": "no",
+      "notes": "GitHub Copilot is available to all engineering staff regardless of seniority or project sensitivity."
+    },
+    {
+      "category_id": "access_accounts",
+      "question_id": "acc_05",
+      "answer": "no",
+      "notes": ""
+    },
+    {
+      "category_id": "access_accounts",
+      "question_id": "acc_06",
+      "answer": "partial",
+      "notes": "Azure AD sign-in logs exist but no usage-level (prompt/output) logging."
+    },
+    {
+      "category_id": "access_accounts",
+      "question_id": "acc_07",
+      "answer": "yes",
+      "notes": "Engineering uses Azure Key Vault for all service API keys, including the OpenAI and Anthropic keys."
+    },
+    {
+      "category_id": "vendor_assessment",
+      "question_id": "ven_01",
+      "answer": "partial",
+      "notes": "DPA signed with Microsoft; not requested from smaller point-solution AI vendors."
+    },
+    {
+      "category_id": "vendor_assessment",
+      "question_id": "ven_02",
+      "answer": "no",
+      "notes": ""
+    },
+    {
+      "category_id": "vendor_assessment",
+      "question_id": "ven_03",
+      "answer": "partial",
+      "notes": "Checked for Microsoft and GitHub; not checked for newer AI writing/marketing tools."
+    },
+    {
+      "category_id": "vendor_assessment",
+      "question_id": "ven_04",
+      "answer": "no",
+      "notes": "General vendor risk process exists but doesn't have AI-specific criteria."
+    },
+    {
+      "category_id": "vendor_assessment",
+      "question_id": "ven_05",
+      "answer": "no",
+      "notes": ""
+    },
+    {
+      "category_id": "vendor_assessment",
+      "question_id": "ven_06",
+      "answer": "no",
+      "notes": ""
+    },
+    {
+      "category_id": "vendor_assessment",
+      "question_id": "ven_07",
+      "answer": "yes",
+      "notes": "Standard procurement process routes all new vendor contracts through legal, including AI vendors."
+    },
+    {
+      "category_id": "training_awareness",
+      "question_id": "tra_01",
+      "answer": "no",
+      "notes": ""
+    },
+    {
+      "category_id": "training_awareness",
+      "question_id": "tra_02",
+      "answer": "no",
+      "notes": ""
+    },
+    {
+      "category_id": "training_awareness",
+      "question_id": "tra_03",
+      "answer": "no",
+      "notes": "Engineering team is informally aware; no formal training delivered."
+    },
+    {
+      "category_id": "training_awareness",
+      "question_id": "tra_04",
+      "answer": "no",
+      "notes": ""
+    },
+    {
+      "category_id": "training_awareness",
+      "question_id": "tra_05",
+      "answer": "no",
+      "notes": ""
+    },
+    {
+      "category_id": "training_awareness",
+      "question_id": "tra_06",
+      "answer": "partial",
+      "notes": "General IT helpdesk can receive reports but there's no dedicated AI concerns channel."
+    },
+    {
+      "category_id": "training_awareness",
+      "question_id": "tra_07",
+      "answer": "no",
+      "notes": "No AI-specific training exists yet to track."
+    }
+  ]
+}

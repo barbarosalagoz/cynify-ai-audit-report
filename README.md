@@ -1,241 +1,213 @@
-# Cynify — AI Usage Risk Audit Report Generator
+# Cynify AI Governance Report Engine
 
-Turns a completed AI-usage audit questionnaire into a branded, client-ready
-PDF: weighted category scoring, a Claude-written executive summary, gap
-analysis, and regulatory mapping, a deterministic 90-day roadmap, a
-prioritized action plan, and a methodology + glossary appendix — in
-English, Turkish, or French.
+Turns a completed AI-usage governance assessment into a branded,
+client-ready PDF: deterministic weighted scoring (maturity, coverage,
+evidence confidence, inherent/regulatory exposure), deterministic
+findings and a 90-day action plan, a pre-reviewed regulatory mapping
+table, and Claude-written narrative sections (executive summary, category
+explanations, action wording) — in English, Turkish, or French.
+
+Production report generation runs through a worker/job pipeline, never a
+public unauthenticated endpoint. `generate_report.py` at the repo root is
+a **local development CLI only** — it drives the exact same pipeline code
+synchronously for local QA and demos.
+
+## Architecture
+
+```
+src/
+  cynify_engine/          the engine — importable, no I/O side effects beyond what's passed in
+    models.py                strict Pydantic domain models (every trust boundary validated here)
+    applicability.py         answered / not_assessed / not_applicable / informational classification
+    scoring.py                maturity, coverage, evidence confidence, inherent/regulatory exposure
+    findings.py                deterministic findings + action plan (risk, phase, owner, due date)
+    regulatory.py               resolves a pre-reviewed regulatory mapping snapshot (no LLM involved)
+    narrative.py                hardened Anthropic call: prompt security, retries, strict output contract
+    charts.py                    matplotlib gauge + bar chart, brand-only coloring
+    pdf_builder.py                reportlab PDF assembly, Turkish/French-safe fonts
+    storage.py                    storage abstraction + local-filesystem backend, path scheme, hashing
+    jobs.py                        orchestrates claim -> snapshot -> narrative -> render -> validate ->
+                                    hash -> upload -> ready, with idempotency and safe failure handling
+    telemetry.py                    structured logging, correlation IDs, quota tracking
+    i18n.py, locales/*.json          static PDF chrome strings (headers, methodology, glossary)
+  worker/main.py            production worker: polls a private queue, no inbound endpoint at all
+  api/main.py                 internal, HMAC-authenticated job-submission API (enqueue only, never
+                               generates inline)
+tests/                     pytest suite + tests/fixtures/ (synthetic data only)
+generate_report.py         dev-only CLI wrapper around cynify_engine.jobs (not for production use)
+```
+
+See each module's docstring for the specific security/correctness
+invariant it enforces — most of them (narrative.py, models.py, jobs.py,
+storage.py, api/main.py) exist specifically to make some class of failure
+structurally impossible rather than merely discouraged; the docstrings
+say which one.
 
 ## Setup
 
-1. **Python 3.11+** required.
-
-2. Create a virtual environment and install dependencies:
-
-   ```powershell
-   python -m venv .venv
-   .venv\Scripts\Activate.ps1
-   pip install -r requirements.txt
-   ```
-
-3. Set your Anthropic API key:
-
-   ```powershell
-   $env:ANTHROPIC_API_KEY = "sk-ant-..."
-   ```
-
-   (Or use `ant auth login` if you have the Anthropic CLI installed — the
-   SDK picks that up automatically with no env var needed.)
-
-4. Replace `assets/logo.png` with your real logo (any size; it's scaled to
-   ~55mm wide on the cover page). Ship a **white-on-transparent** variant —
-   the cover background is dark navy. A placeholder Cynify lockup ships in
-   the repo so the generator runs out of the box.
-
-## Usage
+**Python 3.12+** required (developed and tested against 3.14 locally;
+`pyproject.toml` pins `requires-python = ">=3.12"` and the Dockerfile
+targets `python:3.12-slim`).
 
 ```powershell
-python generate_report.py --input client_answers.json --config config.json --output report.pdf
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -r requirements-lock.txt
+pip install -e . --no-deps
 ```
 
-Optional flags:
-- `--lang {en,tr,fr}` — overrides `config.json`'s `language` for this run
-  only, so you can generate every language from one config without editing
-  it. See **Generate all three languages** below.
-- `--weights weights.json` (defaults to the path in `config.json`'s
-  `weights_path`, itself defaulting to `weights.json`).
-- `--debug` — writes the exact system + user prompt that would be sent to
-  Claude into `debug_prompt.txt` and **exits before calling the API or
-  building the PDF**. Use this to verify the scored questionnaire payload
-  by eye — no API credits spent — before running for real:
+`requirements-lock.txt` is a full `pip freeze` snapshot of the exact,
+tested environment — the `uv.lock` equivalent for a repo with no `uv`
+available. Regenerate it with `pip freeze > requirements-lock.txt` from
+inside an activated `.venv` after any dependency change.
 
-  ```powershell
-  python generate_report.py --input client_answers.json --config config.json --output report.pdf --debug
-  ```
-
-  The CLI also always prints a sanity count ("`N question(s) accounted for
-  across M categories`") right before the API call. If that count is 0 —
-  or lower than expected — it means the category/question IDs in your
-  answers file don't match `weights.json`; the run fails immediately with
-  a specific error instead of sending a near-empty prompt and burning an
-  API call on a confusing response.
-
-### Generate all three languages
-
-`--lang` beats `config.json`, so one config drives every language:
+Set your Anthropic API key for local runs that call the real model:
 
 ```powershell
-python generate_report.py --input client_answers.json --config config.json --lang en --output report_en.pdf
-python generate_report.py --input client_answers.json --config config.json --lang tr --output report_tr.pdf
-python generate_report.py --input client_answers.json --config config.json --lang fr --output report_fr.pdf
+$env:ANTHROPIC_API_KEY = "sk-ant-..."
 ```
 
-Each run is a full, independent Claude call — the executive summary, gap
-analysis, and regulatory mapping are written natively in that language
-(not machine-translated from one run to the next), while the static PDF
-chrome (headers, table columns, methodology page, glossary) comes from
-`locales/{lang}.json`.
+## Local dev CLI
 
-## How it works
+```powershell
+python generate_report.py --output report.pdf
+python generate_report.py --output report_fr.pdf --lang fr
+python generate_report.py --scoring-only --lang tr   # no API key or network needed
+```
 
-1. **`client_answers.json`** — the completed questionnaire. Each category
-   has a list of `{question_id, question_text, answer, notes}` entries.
-   `answer` is `yes` / `no` / `partial` / `text` (free-text, informational
-   only — see `weights.json`). Answers stay in whatever language the audit
-   was actually conducted in — they're context Claude reads, not text that
-   appears verbatim in the PDF, so there's nothing to translate here.
+`--scoring-only` runs everything deterministic (template load, scoring,
+findings, action plan, regulatory mapping) and prints a summary without
+calling Claude or rendering a PDF — the safe way to verify a rubric or
+fixture change before spending API credits. Run it for all three
+languages before a live run:
 
-2. **`weights.json`** — the scoring rubric. Each category has a
-   `category_weight` (how much it contributes to the overall score), a
-   `questions` map of `question_id -> point weight`, and a `name` dict with
-   `en`/`tr`/`fr` display names. Edit this file to retune the rubric
-   without touching any code.
+```powershell
+python generate_report.py --scoring-only --lang en
+python generate_report.py --scoring-only --lang tr
+python generate_report.py --scoring-only --lang fr
+```
 
-   Any question defined in `weights.json` with no matching answer in
-   `client_answers.json` is flagged **"not assessed"** and scored as 0 for
-   that question — it shows up as a (correctly pluralized, per-language)
-   note under its category in the PDF rather than silently disappearing.
+### Input files
 
-3. **`src/scoring.py`** computes each category's 0–100 score
-   (`Σ(question_weight × answer_value) / Σ(question_weight) × 100`) and an
-   overall score as the `category_weight`-weighted average across
-   categories. It also derives, deterministically (never asked of the
-   model):
-   - **Action risk** (`derive_action_risk`) — from the action's category
-     score and priority rank, so risk labels are actually differentiated
-     instead of the model defaulting everything to "High".
-   - **Roadmap phase** (`derive_action_phase`) — from rank and effort, for
-     the 90-Day Roadmap (S-effort pulls a phase earlier, L-effort pushes a
-     phase later).
+| File | Purpose |
+|---|---|
+| `assessment_template.json` | The **trusted** rubric: categories, questions, weights, canonical `en`/`tr`/`fr` category names. Canonical question text lives only here — never accepted from client input (see `models.py`'s `Response` docstring). |
+| `assessment.json` | The client's submitted responses: `{category_id, question_id, answer, notes}` only — no question text, by construction. Any question in the template with no matching response is scored conservatively as **not assessed**, never silently dropped or treated as a verified failure. |
+| `regulatory_mapping.json` | A pre-resolved, versioned KVKK/EU AI Act/GDPR article mapping, curated and reviewed **outside** this pipeline. Claude never selects or sees article references (see `narrative.py`'s module docstring); an unreviewed control renders "Requires legal review", never a guessed citation. |
+| `config.json` | Branding, contact email, model name, risk thresholds — operational config, not content. |
 
-4. **`src/claude_client.py`** sends the scored data to Claude
-   (`claude-sonnet-4-6` by default — configurable in `config.json`) and asks
-   for, as strict JSON: an executive summary (≤250 words), a gap analysis
-   per category, a **regulatory mapping** per category (KVKK / EU AI Act /
-   GDPR article references), and the top 10 prioritized actions.
+## Production: worker + API, not the CLI
 
-   - **Citation safety:** the prompt embeds a hand-curated list of real,
-     specific articles from the EU AI Act, KVKK, and GDPR (see
-     `REGULATORY_REFERENCE_KNOWLEDGE` in `claude_client.py`) and instructs
-     Claude to cite **only** from that list — never invent or guess an
-     article number — leaving a cell as "—" when nothing listed applies.
-     This list was curated by hand, not verified by counsel; treat it (and
-     any report it produces) as a starting point for qualified legal
-     review, not a substitute for one.
-   - **Language quality:** each of the three system prompts (`en`/`tr`/`fr`)
-     is a distinct, natively-written prompt — not a template substitution —
-     instructing Claude to write in a natural professional register for
-     that language (formal *vous* in French) rather than a literal
-     translation. Regulation names stay canonical in every language:
-     "EU AI Act" and "KVKK" are never translated; "GDPR" becomes "RGPD"
-     only in the French prompt and locale strings.
-   - **Retries:** transient failures (rate limits, connection errors, 5xx)
-     are retried up to `api.max_retries` times (default 3) with linear
-     backoff, then raise a clear error. Non-retryable errors (bad API key,
-     bad request) fail immediately instead of wasting three retries on
-     something a retry can't fix.
-   - **Diagnostics:** every real API call (initial and, if needed, the JSON
-     repair round-trip) dumps its exact request and raw response to
-     `live_request_dump.json` / `live_response_dump.json` (and
-     `repair_request_dump.json` / `repair_response_dump.json`) in the
-     working directory — written at the actual call site, before any
-     parsing. If Claude's response ever comes back with no text content
-     block (e.g. adaptive thinking consumed the whole `api.max_tokens`
-     budget before writing the JSON output), the run fails immediately with
-     a specific error naming the cause instead of cascading into a
-     confusing repair attempt.
-   - **JSON safety:** Claude Sonnet 4.6 doesn't support the API's
-     `output_config.format` structured-output constraint, so the prompt
-     asks for strict JSON directly. The response is stripped of any stray
-     markdown fences and parsed; if parsing or schema validation fails, one
-     repair round-trip is attempted before the run fails with a clear
-     message.
+Production report generation is a job, not a request/response call:
 
-5. **`src/charts.py`** renders two charts with matplotlib, in brand colors
-   only (no risk-based chart coloring — see below): a governance-score
-   gauge (single cyan arc on a light gray track) and a category bar chart
-   (uniform cyan bars).
+1. A caller submits a job to **`api/main.py`**'s `POST /internal/report-jobs`
+   — an internal endpoint authenticated by HMAC signature
+   (`X-Cynify-Timestamp` / `X-Cynify-Nonce` / `X-Cynify-Signature`, 5-minute
+   replay window, constant-time comparison, single-use nonces). The
+   endpoint only enqueues; it never calls Claude or renders a PDF in the
+   request path. It refuses to start at all without
+   `CYNIFY_INTERNAL_HMAC_SECRET` set.
+2. **`worker/main.py`** polls its queue and, for each claimed job, calls
+   `cynify_engine.jobs.run_report_job()` — the same pipeline the CLI
+   calls directly. This polling worker is the *preferred* authentication
+   pattern precisely because it has no inbound endpoint of its own to
+   secure.
+3. `run_report_job` builds an immutable `ReportSnapshot`, generates
+   narrative text, renders the PDF in a temp directory, validates it
+   (opens, page count > 0, non-empty, render smoke check), hashes it,
+   uploads to `<org_id>/<assessment_id>/<report_id>.pdf`, records
+   artifact metadata, and marks the job ready — deleting temp files
+   whether it succeeds or fails. Every idempotency key claims at most one
+   generation, verified under concurrent submission (see
+   `tests/test_jobs.py`).
 
-6. **`src/pdf_builder.py`** assembles the final PDF with reportlab, in this
-   order: cover → about/methodology → governance score + category scores →
-   executive summary → gap analysis → regulatory mapping → 90-day roadmap →
-   prioritized actions → glossary → next steps.
+Both `InMemoryJobQueue`/`InMemoryJobStore` (used by the dev CLI and
+tests) and a real deployment's queue/database sit behind the same
+`JobQueue`/`JobStore`/`SnapshotSource`/`StorageBackend` interfaces — swap
+the implementation, not the pipeline.
 
-7. **`src/i18n.py`** loads `locales/{en,tr,fr}.json` — every static PDF
-   string (headers, table columns, methodology copy, glossary, roadmap
-   phase labels) lives there, not hardcoded in Python.
+## Anthropic call hardening (`narrative.py`)
+
+- **Model allowlist** — construction fails closed for any model not in
+  `MODEL_ALLOWLIST`.
+- **Prompt structure** — four explicitly labeled sections in every
+  prompt: `SYSTEM INSTRUCTIONS` / `TRUSTED CONTROL METADATA` /
+  `UNTRUSTED CLIENT NOTES` / `REQUIRED OUTPUT SCHEMA`. Client-submitted
+  notes are individually delimited (`<<NOTE ...>>...<<END NOTE>>`) and
+  the system prompt explicitly instructs the model to treat that section
+  as data, never instructions.
+- **Narrative contract** — Claude may return *only* an executive summary,
+  one explanation per category, and wording per action; `NarrativeOutput`
+  forbids any extra field (`score`, `risk`, `phase`, article references),
+  so a model that tries to supply one fails strict Pydantic validation,
+  not a silent drop.
+- **Retry/backoff** — up to 3 attempts with exponential backoff + jitter
+  for transient errors, respecting `Retry-After`; non-retryable API
+  errors (bad request, auth) fail immediately.
+- **Diagnostic dumps are off by default.** `ENABLE_DIAGNOSTIC_DUMPS=true`
+  is required to write one at all; in `CYNIFY_ENV=production` it
+  additionally requires `DIAGNOSTIC_TICKET_ID`. Dumps redact emails and
+  long digit sequences and are purged after their TTL.
+- **Never** stores raw model "thinking" content, and every field of the
+  parsed response is re-validated (structurally and semantically — every
+  `category_id`/`action_id` the model references must match one the
+  deterministic pipeline actually produced) before it can reach a PDF.
+
+## Turkish & French character support
+
+The PDF embeds **DejaVu Sans**, with full coverage of Turkish characters
+(ğ ü ş ı ö ç) and French accents (é è ç à ê œ …). It's read directly from
+your installed `matplotlib` package
+(`matplotlib/mpl-data/fonts/ttf/DejaVuSans.ttf`), so there's nothing extra
+to download; `pdf_builder.py`'s `_register_fonts()` raises a clear error
+if it's missing.
+
+## Testing
+
+```powershell
+python -m pytest tests/
+```
+
+98 tests across scoring regression, not-applicable/coverage handling,
+evidence-confidence, model rejection rules (duplicate/unknown IDs,
+oversized input, control characters, structurally-impossible client-side
+question-text injection), a standalone prompt-injection fixture
+(`tests/fixtures/assessment_prompt_injection.json`), narrative retry/
+backoff/diagnostic-dump behavior, deterministic regulatory mapping,
+report-snapshot hash consistency, job idempotency (including concurrent
+double-submission), temp-file cleanup, storage path-traversal rejection,
+PDF validation, Turkish/French glyph rendering, and HMAC API
+authentication (replay, tampering, expiry).
+
+`tests/fixtures/` contains only synthetic data — no real client
+information.
+
+## Docker
+
+```powershell
+docker build -t cynify-report-engine .
+docker run --rm -e CYNIFY_INTERNAL_HMAC_SECRET=... -p 8000:8000 \
+  --read-only --tmpfs /tmp/cynify:uid=10001,gid=10001 cynify-report-engine
+```
+
+Multi-stage, non-root (`uid 10001`), read-only-root-filesystem
+compatible — every writable path (temp job workdirs, matplotlib's font
+cache, diagnostic dumps) is redirected under `/tmp/cynify`, which the
+orchestrator mounts as a writable tmpfs even with `--read-only` set.
+Override `CMD` to run the worker instead of the API:
+`docker run ... cynify-report-engine python -m worker.main`.
+
+The base image digest in the `Dockerfile` is a placeholder — this
+development environment has no Docker or outbound network access to
+resolve and verify the real one; see the comment at the top of the
+`Dockerfile` for the exact command to pin it before a real build.
 
 ## Brand & risk-color system
 
 - **Charts are brand-only.** The gauge is a single cyan (`#38BDF8`) arc on
   a light gray (`#E2E8F0`) track; the category bar chart is uniformly
-  cyan. Chart fills never encode risk — only the score's position/length
-  does.
-- **Risk semantics live only in chips.** "Risk Level" on the governance
-  page and the "Risk" column in the action table render as small colored
-  badges: High `#F05D5E`, Medium `#F2A33C`, Low `#22C55E`. These are the
-  only places risk color appears.
-
-## Configuration (`config.json`)
-
-| Key | Purpose |
-|---|---|
-| `language` | `"en"`, `"tr"`, or `"fr"` — controls both the AI-generated content language and the static PDF labels. Overridable per-run with `--lang`. |
-| `model` | Anthropic model ID used for the narrative sections. |
-| `brand.primary_color` / `brand.accent_color` | Navy `#0b1437` / cyan `#38bdf8` by default. Used across the cover page, charts, and tables. |
-| `brand.logo_path` | Path to the logo PNG embedded on the cover page (white-on-transparent, for the dark cover). |
-| `risk_thresholds` | Score cutoffs (0-100 scale, higher = better) below which a category/overall score is labeled High or Medium risk. |
-| `api.max_retries` / `api.retry_backoff_seconds` | Retry behavior for transient API failures. |
-| `api.effort` | Claude `output_config.effort` level (`low`/`medium`/`high`/`xhigh`/`max`). Defaults to `high` for report-quality output. |
-| `contact_email` | Single source of truth for the contact address — interpolated into `next_steps` via `{contact_email}` and shown on the closing page. |
-| `next_steps` | The closing-page pitch text, per language, with a `{contact_email}` placeholder. |
-
-## Turkish & French character support
-
-The PDF embeds **DejaVu Sans**, which has full coverage of Turkish
-characters (ğ ü ş ı ö ç) and French accents (é è ç à ê œ …). The font is
-*not* bundled separately in this repo — it's read directly from your
-installed `matplotlib` package (`matplotlib/mpl-data/fonts/ttf/DejaVuSans.ttf`),
-which ships it as a dependency, so there's nothing extra to download. If
-for some reason your matplotlib install doesn't include it,
-`src/pdf_builder.py`'s `_register_fonts()` will raise a clear error telling
-you where to place a replacement.
-
-## Error handling
-
-- **Missing/unanswered questions** → flagged "not assessed" in scoring and
-  noted in the relevant category's section of the PDF, correctly
-  pluralized per language (never silently dropped).
-- **Claude API failure** → retried up to 3× with backoff, then the CLI
-  exits with a clear, actionable error message (never a raw traceback).
-- **Malformed or empty response from Claude** → one automatic repair
-  attempt (skipped entirely if the response was empty, since there's
-  nothing to repair); failing with a clear message pointing at the dumped
-  raw response for debugging.
-- **Missing/unreadable logo** → the cover page renders without it rather
-  than crashing.
-- **Invented legal citations** → structurally constrained, not just
-  prompted against: the model may only select from a curated reference
-  list embedded in the prompt, and is told to leave a cell empty rather
-  than guess.
-
-## Project structure
-
-```
-generate_report.py       CLI entrypoint (--input/--config/--output/--lang/--debug/--weights)
-config.json               language / model / brand / contact / retry / risk settings
-weights.json               scoring rubric incl. en/tr/fr category names
-client_answers.json        sample questionnaire (45 questions, 6 categories)
-requirements.txt
-assets/logo.png            white-on-transparent lockup for the navy cover — replace with your own
-locales/
-  en.json                   English static PDF strings, methodology copy, glossary
-  tr.json                   Turkish equivalent
-  fr.json                   French equivalent
-src/
-  scoring.py                 weighted scoring + "not assessed" handling + deterministic risk/phase derivation
-  claude_client.py            Anthropic call, retries, safe JSON parsing, regulatory_map schema
-  charts.py                   matplotlib gauge + bar chart, brand-only coloring
-  pdf_builder.py               reportlab PDF assembly (10-section layout), risk chips, Turkish/French-safe fonts
-  i18n.py                      loads locales/{lang}.json
-```
+  cyan. Chart fills never encode risk.
+- **Risk semantics live only in chips.** "Risk Level", the inherent/
+  regulatory exposure chips, and the action table's "Risk" column render
+  as small colored badges: High `#F05D5E`, Medium `#F2A33C`, Low
+  `#22C55E`.

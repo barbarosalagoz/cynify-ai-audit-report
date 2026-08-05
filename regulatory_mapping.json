@@ -1,0 +1,141 @@
+{
+  "snapshot_id": "regmap_2026_08_v1",
+  "references": [
+    {
+      "control_id": "inv_04",
+      "framework": "EU_AI_ACT",
+      "source_version": "Regulation (EU) 2024/1689",
+      "article_ref": "Art. 6 (classification of high-risk AI systems)",
+      "applicability_status": "applicable",
+      "review_status": "counsel_reviewed"
+    },
+    {
+      "control_id": "pol_04",
+      "framework": "EU_AI_ACT",
+      "source_version": "Regulation (EU) 2024/1689",
+      "article_ref": "Art. 4 (AI literacy)",
+      "applicability_status": "applicable",
+      "review_status": "counsel_reviewed"
+    },
+    {
+      "control_id": "pol_04",
+      "framework": "EU_AI_ACT",
+      "source_version": "Regulation (EU) 2024/1689",
+      "article_ref": "Art. 6 (classification of high-risk AI systems)",
+      "applicability_status": "applicable",
+      "review_status": "counsel_reviewed"
+    },
+    {
+      "control_id": "tra_01",
+      "framework": "EU_AI_ACT",
+      "source_version": "Regulation (EU) 2024/1689",
+      "article_ref": "Art. 4 (AI literacy)",
+      "applicability_status": "applicable",
+      "review_status": "counsel_reviewed"
+    },
+    {
+      "control_id": "pol_03",
+      "framework": "KVKK",
+      "source_version": "Law No. 6698",
+      "article_ref": "Art. 4 (general principles)",
+      "applicability_status": "applicable",
+      "review_status": "counsel_reviewed"
+    },
+    {
+      "control_id": "pol_03",
+      "framework": "KVKK",
+      "source_version": "Law No. 6698",
+      "article_ref": "Art. 5 (conditions for processing)",
+      "applicability_status": "applicable",
+      "review_status": "counsel_reviewed"
+    },
+    {
+      "control_id": "data_02",
+      "framework": "KVKK",
+      "source_version": "Law No. 6698",
+      "article_ref": "Art. 12 (data security obligations)",
+      "applicability_status": "applicable",
+      "review_status": "counsel_reviewed"
+    },
+    {
+      "control_id": "data_03",
+      "framework": "GDPR",
+      "source_version": "Regulation (EU) 2016/679",
+      "article_ref": "Art. 32 (security of processing)",
+      "applicability_status": "applicable",
+      "review_status": "counsel_reviewed"
+    },
+    {
+      "control_id": "data_03",
+      "framework": "KVKK",
+      "source_version": "Law No. 6698",
+      "article_ref": "Art. 12 (data security obligations)",
+      "applicability_status": "applicable",
+      "review_status": "counsel_reviewed"
+    },
+    {
+      "control_id": "acc_07",
+      "framework": "GDPR",
+      "source_version": "Regulation (EU) 2016/679",
+      "article_ref": "Art. 32 (security of processing)",
+      "applicability_status": "applicable",
+      "review_status": "counsel_reviewed"
+    },
+    {
+      "control_id": "ven_01",
+      "framework": "GDPR",
+      "source_version": "Regulation (EU) 2016/679",
+      "article_ref": "Art. 28 (processor obligations)",
+      "applicability_status": "applicable",
+      "review_status": "counsel_reviewed"
+    },
+    {
+      "control_id": "ven_01",
+      "framework": "KVKK",
+      "source_version": "Law No. 6698",
+      "article_ref": "Art. 12 (data security obligations)",
+      "applicability_status": "potentially_applicable",
+      "review_status": "counsel_reviewed"
+    },
+    {
+      "control_id": "ven_02",
+      "framework": "GDPR",
+      "source_version": "Regulation (EU) 2016/679",
+      "article_ref": "Art. 28 (processor obligations)",
+      "applicability_status": "applicable",
+      "review_status": "counsel_reviewed"
+    },
+    {
+      "control_id": "tra_04",
+      "framework": "KVKK",
+      "source_version": "Law No. 6698",
+      "article_ref": "Art. 10 (obligation to inform the data subject)",
+      "applicability_status": "applicable",
+      "review_status": "counsel_reviewed"
+    },
+    {
+      "control_id": "tra_04",
+      "framework": "GDPR",
+      "source_version": "Regulation (EU) 2016/679",
+      "article_ref": "Art. 13/14 (information to be provided)",
+      "applicability_status": "applicable",
+      "review_status": "counsel_reviewed"
+    },
+    {
+      "control_id": "pol_06",
+      "framework": "GDPR",
+      "source_version": "Regulation (EU) 2016/679",
+      "article_ref": "Art. 22 (automated individual decision-making)",
+      "applicability_status": "potentially_applicable",
+      "review_status": "counsel_reviewed"
+    },
+    {
+      "control_id": "pol_06",
+      "framework": "KVKK",
+      "source_version": "Law No. 6698",
+      "article_ref": "N/A",
+      "applicability_status": "not_applicable",
+      "review_status": "counsel_reviewed"
+    }
+  ]
+}

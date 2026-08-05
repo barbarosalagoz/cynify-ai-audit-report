@@ -1,0 +1,21 @@
+{
+  "snapshot_id": "regmap_test_001",
+  "references": [
+    {
+      "control_id": "a_01",
+      "framework": "GDPR",
+      "source_version": "2016/679",
+      "article_ref": "Art. 32",
+      "applicability_status": "applicable",
+      "review_status": "counsel_reviewed"
+    },
+    {
+      "control_id": "a_02",
+      "framework": "GDPR",
+      "source_version": "2016/679",
+      "article_ref": "N/A",
+      "applicability_status": "not_applicable",
+      "review_status": "counsel_reviewed"
+    }
+  ]
+}

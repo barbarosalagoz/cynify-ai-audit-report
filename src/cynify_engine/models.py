@@ -1,0 +1,537 @@
+"""Strict Pydantic domain models for the Cynify report engine.
+
+Every object that crosses a trust boundary (client-submitted responses,
+Claude's narrative output, job/queue records) is a model defined here and
+validated on construction. Nothing downstream re-validates ad hoc -- if it
+parsed, it's trustworthy for the fields this module guarantees.
+
+Two categories of "missing data" are handled differently on purpose:
+  - A response that is genuinely absent for a question the template defines
+    is NOT a validation error -- it's the ordinary "not assessed" case,
+    handled by scoring.py/applicability.py as a scored-conservatively gap,
+    never as a verified failure (see scoring.py's module docstring).
+  - A response, category, or template record that is malformed (missing
+    required fields, referencing an ID that doesn't exist in the trusted
+    template, duplicated IDs, control characters, oversized text) IS a
+    validation error and is rejected outright by the models in this file.
+"""
+from __future__ import annotations
+
+import re
+from datetime import date, datetime
+from enum import Enum
+from typing import Optional
+
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+
+# ---------------------------------------------------------------------------
+# Configured limits -- single source of truth for "reject anything larger
+# than configured limits". Import these rather than repeating magic numbers.
+# ---------------------------------------------------------------------------
+MAX_NOTE_LENGTH = 2000
+MAX_QUESTION_TEXT_LENGTH = 500
+MAX_CLIENT_NAME_LENGTH = 200
+MAX_CATEGORIES = 20
+MAX_QUESTIONS_PER_CATEGORY = 100
+MAX_ACTIONS = 25
+MAX_GAP_BULLETS = 5
+MAX_ARTICLE_REFS = 10
+MAX_EXPLANATION_LENGTH = 1500
+MAX_ACTION_TITLE_LENGTH = 120
+MAX_ACTION_DESCRIPTION_LENGTH = 500
+MAX_EXECUTIVE_SUMMARY_LENGTH = 2000
+
+SUPPORTED_LOCALES: tuple[str, ...] = ("en", "tr", "fr")
+
+# Control characters, excluding the ordinary whitespace we want to allow
+# (tab \x09, newline \x0a, carriage return \x0d).
+_CONTROL_CHAR_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
+
+
+def reject_control_characters(value: str, field_name: str) -> str:
+    if _CONTROL_CHAR_RE.search(value):
+        raise ValueError(f"{field_name} contains control characters")
+    return value
+
+
+class StrictModel(BaseModel):
+    """Base class: forbids unknown fields everywhere by default, so a typo'd
+    or injected extra key fails validation instead of being silently
+    dropped or silently accepted."""
+
+    model_config = ConfigDict(extra="forbid")
+
+
+# ---------------------------------------------------------------------------
+# Enums
+# ---------------------------------------------------------------------------
+
+
+class AnswerValue(str, Enum):
+    YES = "yes"
+    NO = "no"
+    PARTIAL = "partial"
+    NOT_APPLICABLE = "not_applicable"
+    TEXT = "text"
+
+
+class ApplicabilityStatus(str, Enum):
+    APPLICABLE = "applicable"
+    POTENTIALLY_APPLICABLE = "potentially_applicable"
+    NOT_APPLICABLE = "not_applicable"
+
+
+class ReviewStatus(str, Enum):
+    COUNSEL_REVIEWED = "counsel_reviewed"
+    PENDING_REVIEW = "pending_review"
+
+
+class RegulatoryFramework(str, Enum):
+    KVKK = "KVKK"
+    EU_AI_ACT = "EU_AI_ACT"
+    GDPR = "GDPR"
+
+
+class ReportType(str, Enum):
+    AI_USAGE_RISK_AUDIT = "ai_usage_risk_audit"
+
+
+class ExposureLevel(str, Enum):
+    HIGH = "High"
+    MEDIUM = "Medium"
+    LOW = "Low"
+
+
+class ActionEffort(str, Enum):
+    S = "S"
+    M = "M"
+    L = "L"
+
+
+class ReportJobStatus(str, Enum):
+    QUEUED = "queued"
+    CLAIMED = "claimed"
+    GENERATING = "generating"
+    VALIDATING = "validating"
+    UPLOADING = "uploading"
+    READY = "ready"
+    FAILED = "failed"
+
+
+TERMINAL_JOB_STATUSES = frozenset({ReportJobStatus.READY, ReportJobStatus.FAILED})
+
+SCORE_VERSION = "1.0.0"
+ENGINE_VERSION = "2.0.0"
+
+
+# ---------------------------------------------------------------------------
+# Template (trusted) -- the canonical rubric. Loaded once from a trusted
+# snapshot file/table, never from client input.
+# ---------------------------------------------------------------------------
+
+
+class QuestionTemplate(StrictModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    question_id: str = Field(min_length=1, max_length=64)
+    question_text: str = Field(min_length=1, max_length=MAX_QUESTION_TEXT_LENGTH)
+    weight: float = Field(gt=0, le=10)
+
+    @field_validator("question_text")
+    @classmethod
+    def _clean_text(cls, v: str) -> str:
+        return reject_control_characters(v, "question_text")
+
+
+class CategoryTemplate(StrictModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    category_id: str = Field(min_length=1, max_length=64)
+    name: dict[str, str]
+    category_weight: float = Field(gt=0, le=100)
+    questions: list[QuestionTemplate] = Field(min_length=1, max_length=MAX_QUESTIONS_PER_CATEGORY)
+
+    @field_validator("questions")
+    @classmethod
+    def _unique_question_ids(cls, v: list[QuestionTemplate]) -> list[QuestionTemplate]:
+        ids = [q.question_id for q in v]
+        if len(ids) != len(set(ids)):
+            dupes = sorted({i for i in ids if ids.count(i) > 1})
+            raise ValueError(f"duplicate question_id(s) within category: {dupes}")
+        return v
+
+    @field_validator("name")
+    @classmethod
+    def _locale_coverage(cls, v: dict[str, str]) -> dict[str, str]:
+        missing = [loc for loc in SUPPORTED_LOCALES if loc not in v]
+        if missing:
+            raise ValueError(f"category name missing locale(s): {missing}")
+        return v
+
+
+class AssessmentTemplate(StrictModel):
+    """The trusted rubric snapshot (successor to weights.json)."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    template_id: str = Field(min_length=1, max_length=64)
+    template_version: str = Field(min_length=1, max_length=32)
+    categories: list[CategoryTemplate] = Field(min_length=1, max_length=MAX_CATEGORIES)
+
+    @field_validator("categories")
+    @classmethod
+    def _unique_category_ids(cls, v: list[CategoryTemplate]) -> list[CategoryTemplate]:
+        ids = [c.category_id for c in v]
+        if len(ids) != len(set(ids)):
+            dupes = sorted({i for i in ids if ids.count(i) > 1})
+            raise ValueError(f"duplicate category_id(s): {dupes}")
+        return v
+
+    def question_index(self) -> dict[str, dict[str, QuestionTemplate]]:
+        return {c.category_id: {q.question_id: q for q in c.questions} for c in self.categories}
+
+    def category_ids(self) -> set[str]:
+        return {c.category_id for c in self.categories}
+
+
+# ---------------------------------------------------------------------------
+# Client-submitted input
+# ---------------------------------------------------------------------------
+
+
+class Response(StrictModel):
+    """A single client-submitted answer.
+
+    Deliberately has no `question_text` field: canonical question text is
+    never accepted from client input, only looked up from the trusted
+    AssessmentTemplate by (category_id, question_id). This is what makes
+    "modified question text from client input" structurally impossible
+    rather than merely discouraged.
+    """
+
+    category_id: str = Field(min_length=1, max_length=64)
+    question_id: str = Field(min_length=1, max_length=64)
+    answer: AnswerValue
+    notes: str = Field(default="", max_length=MAX_NOTE_LENGTH)
+
+    @field_validator("notes")
+    @classmethod
+    def _clean_notes(cls, v: str) -> str:
+        return reject_control_characters(v, "notes")
+
+
+class AssessmentSnapshot(StrictModel):
+    """Immutable input snapshot: client identity + responses, meaningful
+    only in combination with a specific AssessmentTemplate version. A
+    ReportJob references one of these by ID -- never a live, mutable
+    response table queried mid-generation (see jobs.py)."""
+
+    assessment_id: str = Field(min_length=1, max_length=64)
+    org_id: str = Field(min_length=1, max_length=64)
+    client_name: str = Field(min_length=1, max_length=MAX_CLIENT_NAME_LENGTH)
+    audit_date: date
+    template_id: str = Field(min_length=1, max_length=64)
+    template_version: str = Field(min_length=1, max_length=32)
+    responses: list[Response] = Field(min_length=1)
+
+    @field_validator("client_name")
+    @classmethod
+    def _clean_client_name(cls, v: str) -> str:
+        return reject_control_characters(v, "client_name")
+
+    @field_validator("responses")
+    @classmethod
+    def _unique_responses(cls, v: list[Response]) -> list[Response]:
+        keys = [(r.category_id, r.question_id) for r in v]
+        if len(keys) != len(set(keys)):
+            dupes = sorted({k for k in keys if keys.count(k) > 1})
+            raise ValueError(f"duplicate (category_id, question_id) response(s): {dupes}")
+        return v
+
+    def validate_against_template(self, template: AssessmentTemplate) -> None:
+        """Cross-checks every response against the trusted template.
+        Responses naming a category_id or question_id the template doesn't
+        define are rejected outright -- this is the "unknown control ID"
+        rejection the spec requires, distinct from an ordinary unanswered
+        question (which simply has no Response object at all)."""
+        if template.template_id != self.template_id or template.template_version != self.template_version:
+            raise ValueError(
+                "assessment snapshot references template "
+                f"{self.template_id}@{self.template_version}, but was validated against "
+                f"{template.template_id}@{template.template_version}"
+            )
+        index = template.question_index()
+        for r in self.responses:
+            if r.category_id not in index:
+                raise ValueError(f"response references unknown category_id '{r.category_id}'")
+            if r.question_id not in index[r.category_id]:
+                raise ValueError(
+                    f"response references unknown question_id '{r.question_id}' "
+                    f"in category '{r.category_id}'"
+                )
+
+
+# ---------------------------------------------------------------------------
+# Deterministic scoring output (code-computed, never model-generated)
+# ---------------------------------------------------------------------------
+
+
+class ComponentScore(StrictModel):
+    label: str
+    value: float
+    weight: float
+    contribution: float
+    explanation: str
+
+
+class CategoryScore(StrictModel):
+    category_id: str
+    maturity: float = Field(ge=0, le=100)
+    coverage: float = Field(ge=0, le=100)
+    evidence_confidence: float = Field(ge=0, le=100)
+    answered_count: int = Field(ge=0)
+    not_assessed_count: int = Field(ge=0)
+    not_applicable_count: int = Field(ge=0)
+    informational_count: int = Field(ge=0)
+    components: list[ComponentScore]
+
+
+class DeterministicScore(StrictModel):
+    """The full, code-computed scoring result for one assessment snapshot.
+    Every number here is reproducible from (snapshot, template, config) --
+    nothing here is model-generated, and `score_version` is recorded so a
+    later change to the scoring formula never silently reinterprets an old
+    report's numbers."""
+
+    score_version: str = SCORE_VERSION
+    overall_maturity: float = Field(ge=0, le=100)
+    overall_coverage: float = Field(ge=0, le=100)
+    overall_evidence_confidence: float = Field(ge=0, le=100)
+    inherent_exposure: ExposureLevel
+    regulatory_exposure: ExposureLevel
+    categories: dict[str, CategoryScore]
+
+
+# ---------------------------------------------------------------------------
+# Findings & actions (deterministic; Claude only supplies wording later)
+# ---------------------------------------------------------------------------
+
+
+class Finding(StrictModel):
+    """A deterministic, code-derived gap tied to one response. The model
+    never invents findings -- it only narrates ones that already exist."""
+
+    finding_id: str = Field(min_length=1, max_length=64)
+    category_id: str
+    question_id: str
+    severity: ExposureLevel
+    basis: str  # e.g. "no" / "partial" / "not_assessed"
+
+
+class Action(StrictModel):
+    action_id: str = Field(min_length=1, max_length=64)
+    rank: int = Field(ge=1)
+    category_id: str
+    finding_ids: list[str] = Field(default_factory=list)
+    effort: ActionEffort
+    risk: ExposureLevel
+    phase: int = Field(ge=1, le=3)
+    owner: Optional[str] = Field(default=None, max_length=200)
+    due_date: Optional[date] = None
+
+    @field_validator("owner")
+    @classmethod
+    def _clean_owner(cls, v: Optional[str]) -> Optional[str]:
+        if v is None:
+            return v
+        return reject_control_characters(v, "owner")
+
+
+# ---------------------------------------------------------------------------
+# Regulatory mapping -- pre-resolved and versioned. Article selection lives
+# here, in data, never inside the Claude prompt (see regulatory.py).
+# ---------------------------------------------------------------------------
+
+
+class RegulatoryReference(StrictModel):
+    control_id: str = Field(min_length=1, max_length=64)  # a question_id
+    framework: RegulatoryFramework
+    source_version: str = Field(min_length=1, max_length=32)
+    article_ref: str = Field(min_length=1, max_length=64)
+    applicability_status: ApplicabilityStatus
+    review_status: ReviewStatus
+
+    @field_validator("article_ref")
+    @classmethod
+    def _clean_article_ref(cls, v: str) -> str:
+        return reject_control_characters(v, "article_ref")
+
+
+class RegulatoryMappingSnapshot(StrictModel):
+    """The versioned, pre-resolved regulatory mapping input."""
+
+    snapshot_id: str = Field(min_length=1, max_length=64)
+    references: list[RegulatoryReference] = Field(default_factory=list)
+
+    @field_validator("references")
+    @classmethod
+    def _unique_refs(cls, v: list[RegulatoryReference]) -> list[RegulatoryReference]:
+        keys = [(r.control_id, r.framework, r.article_ref) for r in v]
+        if len(keys) != len(set(keys)):
+            dupes = sorted({k for k in keys if keys.count(k) > 1})
+            raise ValueError(f"duplicate regulatory reference(s): {dupes}")
+        return v
+
+
+# ---------------------------------------------------------------------------
+# Narrative contract -- everything (and ONLY what) Claude may return.
+# ---------------------------------------------------------------------------
+
+# Phrases that assert a legal conclusion the model is not authorized to make
+# unless a specific, reviewed finding explicitly permits it (checked in
+# narrative.py, which has access to that review context; this module just
+# defines the phrase list both narrative.py and its tests import).
+PROHIBITED_UNAUTHORIZED_PHRASES: tuple[str, ...] = (
+    "direct violation",
+    "clearly illegal",
+    "guaranteed to result in a fine",
+)
+
+
+class NarrativeCategoryExplanation(StrictModel):
+    category_id: str
+    explanation: str = Field(min_length=1, max_length=MAX_EXPLANATION_LENGTH)
+
+    @field_validator("explanation")
+    @classmethod
+    def _clean(cls, v: str) -> str:
+        return reject_control_characters(v, "explanation")
+
+
+class NarrativeActionWording(StrictModel):
+    action_id: str
+    title: str = Field(min_length=1, max_length=MAX_ACTION_TITLE_LENGTH)
+    description: str = Field(min_length=1, max_length=MAX_ACTION_DESCRIPTION_LENGTH)
+
+    @field_validator("title", "description")
+    @classmethod
+    def _clean(cls, v: str) -> str:
+        return reject_control_characters(v, "action wording")
+
+
+class NarrativeOutput(StrictModel):
+    """Everything Claude is allowed to return. Deliberately excludes score,
+    risk severity, roadmap phase, legal articles, permissions, and report
+    status -- those are all deterministic and code-owned (see jobs.py,
+    findings.py, regulatory.py). Any of those keys appearing in a raw model
+    response is a schema violation at parse time, not just an ignored
+    field, because StrictModel forbids unknown/extra keys."""
+
+    executive_summary: str = Field(min_length=1, max_length=MAX_EXECUTIVE_SUMMARY_LENGTH)
+    category_explanations: list[NarrativeCategoryExplanation] = Field(min_length=1)
+    action_wording: list[NarrativeActionWording] = Field(min_length=1)
+    translated_locale: Optional[str] = None
+
+    @field_validator("executive_summary")
+    @classmethod
+    def _clean_summary(cls, v: str) -> str:
+        return reject_control_characters(v, "executive_summary")
+
+    @field_validator("category_explanations")
+    @classmethod
+    def _unique_categories(cls, v: list[NarrativeCategoryExplanation]) -> list[NarrativeCategoryExplanation]:
+        ids = [e.category_id for e in v]
+        if len(ids) != len(set(ids)):
+            dupes = sorted({i for i in ids if ids.count(i) > 1})
+            raise ValueError(f"duplicate category_id(s) in category_explanations: {dupes}")
+        return v
+
+    @field_validator("action_wording")
+    @classmethod
+    def _unique_actions(cls, v: list[NarrativeActionWording]) -> list[NarrativeActionWording]:
+        ids = [e.action_id for e in v]
+        if len(ids) != len(set(ids)):
+            dupes = sorted({i for i in ids if ids.count(i) > 1})
+            raise ValueError(f"duplicate action_id(s) in action_wording: {dupes}")
+        return v
+
+    @field_validator("translated_locale")
+    @classmethod
+    def _known_locale(cls, v: Optional[str]) -> Optional[str]:
+        if v is not None and v not in SUPPORTED_LOCALES:
+            raise ValueError(f"unsupported translated_locale '{v}'")
+        return v
+
+
+# ---------------------------------------------------------------------------
+# Report snapshot -- the single immutable bundle a worker renders from.
+# ---------------------------------------------------------------------------
+
+
+class ReportSnapshot(StrictModel):
+    snapshot_hash: str
+    engine_version: str = ENGINE_VERSION
+    template: AssessmentTemplate
+    assessment: AssessmentSnapshot
+    score: DeterministicScore
+    findings: list[Finding]
+    actions: list[Action] = Field(max_length=MAX_ACTIONS)
+    regulatory_mapping: RegulatoryMappingSnapshot
+    branding: dict
+    locale: str
+    generated_at: datetime
+
+    @field_validator("locale")
+    @classmethod
+    def _known_locale(cls, v: str) -> str:
+        if v not in SUPPORTED_LOCALES:
+            raise ValueError(f"unsupported locale '{v}'")
+        return v
+
+
+# ---------------------------------------------------------------------------
+# Job & artifact records
+# ---------------------------------------------------------------------------
+
+
+class ReportJob(StrictModel):
+    job_id: str = Field(min_length=1, max_length=64)
+    org_id: str = Field(min_length=1, max_length=64)
+    assessment_id: str = Field(min_length=1, max_length=64)
+    report_id: str = Field(min_length=1, max_length=64)
+    report_type: ReportType
+    locale: str
+    idempotency_key: str = Field(min_length=1, max_length=200)
+    status: ReportJobStatus = ReportJobStatus.QUEUED
+    correlation_id: str = Field(min_length=1, max_length=64)
+    created_at: datetime
+    updated_at: datetime
+    error_code: Optional[str] = Field(default=None, max_length=64)
+
+    @field_validator("locale")
+    @classmethod
+    def _known_locale(cls, v: str) -> str:
+        if v not in SUPPORTED_LOCALES:
+            raise ValueError(f"unsupported locale '{v}'")
+        return v
+
+
+class ReportArtifact(StrictModel):
+    report_id: str
+    job_id: str
+    org_id: str
+    assessment_id: str
+    storage_path: str
+    sha256: str = Field(min_length=64, max_length=64)
+    page_count: int = Field(gt=0)
+    byte_size: int = Field(gt=0)
+    locale: str
+    engine_version: str
+    generated_at: datetime
+
+    @field_validator("sha256")
+    @classmethod
+    def _hex(cls, v: str) -> str:
+        if not re.fullmatch(r"[0-9a-f]{64}", v):
+            raise ValueError("sha256 must be 64 lowercase hex characters")
+        return v

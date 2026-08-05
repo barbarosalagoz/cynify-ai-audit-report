@@ -1,19 +1,18 @@
 """Loads static PDF chrome content (English / Turkish / French) from
-locales/{lang}.json.
+locales/{lang}.json, bundled inside this package.
 
 Only covers text the code itself renders (headers, table columns, cover
 page, the methodology/glossary pages). AI-authored body content (executive
-summary, gap analysis, actions, regulatory mapping) is generated directly
-in the target language by the Claude prompt.
+summary, category explanations, action wording) is generated directly in
+the target language by the Claude prompt (see narrative.py).
 """
 from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Any
 
 SUPPORTED_LANGUAGES = ("en", "tr", "fr")
-_LOCALES_DIR = Path(__file__).resolve().parent.parent / "locales"
+_LOCALES_DIR = Path(__file__).resolve().parent / "locales"
 
 _cache: dict[str, dict] = {}
 
@@ -24,7 +23,7 @@ def _load(language: str) -> dict:
         if not path.is_file():
             if language == "en":
                 raise FileNotFoundError(f"Missing required locale file: {path}")
-            return _load("en")  # fall back to English rather than crash
+            return _load("en")
         with path.open("r", encoding="utf-8") as f:
             _cache[language] = json.load(f)
     return _cache[language]
@@ -39,7 +38,6 @@ def t(key: str, language: str) -> str:
 
 
 def roadmap_phase_label(phase: int, language: str) -> str:
-    """phase is 1, 2, or 3."""
     labels = _load(language).get("roadmap_phases", [])
     if 1 <= phase <= len(labels):
         return labels[phase - 1]
@@ -65,8 +63,7 @@ def not_assessed_line(count: int, language: str) -> str:
     """'N question(s) could not be assessed...', correctly pluralized.
 
     English and French both inflect the noun for count; Turkish doesn't
-    (no plural marker after a numeral — "1 soru" / "2 soru", never
-    "sorular"), so only the count itself varies there.
+    (no plural marker after a numeral), so only the count itself varies.
     """
     if language == "tr":
         return f"{count} soru değerlendirilemedi (yanıt verilmedi)"

@@ -1,20 +1,33 @@
 """Assembles the branded PDF report with reportlab.
 
+Preserves the visual language and page order from the CLI generator.
+Adapted to read from a ReportSnapshot (deterministic template/score/
+findings/actions/regulatory-mapping) plus a validated NarrativeOutput
+(executive summary, category explanations, action wording only) instead
+of the old free-form dicts.
+
+Two content-provenance rules carried over from the spec, both enforced by
+construction rather than convention:
+  - The "Gaps identified" list under each category is built ENTIRELY from
+    deterministic Finding objects (question text from the trusted
+    template + a basis of no/partial/not_assessed) -- never from Claude.
+  - The Regulatory Mapping table is built ENTIRELY from regulatory.py's
+    resolution of the pre-reviewed RegulatoryMappingSnapshot -- Claude
+    output has no article-reference field to render even if it tried.
+
 Font strategy: embeds DejaVu Sans, which matplotlib already ships as a
-dependency (mpl-data/fonts/ttf/). DejaVu Sans has full coverage of Turkish
-and French accented characters (ğ ü ş ı ö ç, é è ç à ê...), so no separate
-font download is required and the same font works for every report
-language.
+dependency (mpl-data/fonts/ttf/). DejaVu Sans covers Turkish and French
+accented characters, so no separate font download is required.
 
 Page order:
   1. Cover
-  2. About This Report & Methodology
-  3. Governance Score + Category Scores
+  2. Report Details & Methodology
+  3. Governance Score + Category Scores (+ coverage/evidence/exposure)
   4. Executive Summary
   5. Category Gap Analysis
   6. Regulatory Mapping
   7. 90-Day Roadmap
-  8. Prioritized Action Plan
+  8. Prioritized Action Plan (+ owner/due date)
   9. Glossary
   10. Next Steps / CTA
 """
@@ -46,15 +59,27 @@ from reportlab.platypus import (
 )
 
 from . import i18n
+from .findings import Finding
+from .models import ExposureLevel, NarrativeOutput, RegulatoryFramework, ReportSnapshot
+from .regulatory import NOT_APPLICABLE_DASH, CategoryRegulatoryMapping, MappingStatus, resolve_all
 from .scoring import risk_level
 
-# Risk semantics live ONLY here — as chip colors — never in chart fills.
+# Risk semantics live ONLY here -- as chip colors -- never in chart fills.
 RISK_COLORS = {
-    "High": "#F05D5E",
-    "Medium": "#F2A33C",
-    "Low": "#22C55E",
+    ExposureLevel.HIGH.value: "#F05D5E",
+    ExposureLevel.MEDIUM.value: "#F2A33C",
+    ExposureLevel.LOW.value: "#22C55E",
 }
-RISK_LABEL_KEYS = {"High": "risk_high", "Medium": "risk_medium", "Low": "risk_low"}
+RISK_LABEL_KEYS = {
+    ExposureLevel.HIGH.value: "risk_high",
+    ExposureLevel.MEDIUM.value: "risk_medium",
+    ExposureLevel.LOW.value: "risk_low",
+}
+BASIS_LABEL_KEYS = {
+    "no": "basis_no",
+    "partial": "basis_partial",
+    "not_assessed": "basis_not_assessed",
+}
 
 
 def _esc(text) -> str:
@@ -73,9 +98,7 @@ def _register_fonts() -> None:
         raise FileNotFoundError(
             "Could not find the bundled DejaVu Sans font inside your matplotlib "
             f"installation (looked in {mpl_font_dir}). This font is required for "
-            "correct Turkish and French character rendering. Reinstall matplotlib, "
-            "or place DejaVuSans.ttf / DejaVuSans-Bold.ttf somewhere and update "
-            "_register_fonts() in src/pdf_builder.py to point at them."
+            "correct Turkish and French character rendering."
         )
     pdfmetrics.registerFont(TTFont("DejaVu", str(regular)))
     pdfmetrics.registerFont(TTFont("DejaVu-Bold", str(bold)))
@@ -101,6 +124,10 @@ def _build_styles(brand: dict) -> dict:
     s["RiskLine"] = ParagraphStyle("RiskLine", fontName="DejaVu-Bold", fontSize=12, textColor=primary, alignment=TA_RIGHT)
     s["DisclaimerBody"] = ParagraphStyle("DisclaimerBody", fontName="DejaVu", fontSize=9.5, textColor=body_text, leading=14, alignment=TA_JUSTIFY)
     s["GlossaryTerm"] = ParagraphStyle("GlossaryTerm", fontName="DejaVu-Bold", fontSize=10.5, textColor=primary, spaceBefore=9, spaceAfter=2)
+    s["MetricLabel"] = ParagraphStyle("MetricLabel", fontName="DejaVu", fontSize=9, textColor=muted)
+    s["MetricValue"] = ParagraphStyle("MetricValue", fontName="DejaVu-Bold", fontSize=11, textColor=primary)
+    s["DetailKey"] = ParagraphStyle("DetailKey", fontName="DejaVu-Bold", fontSize=8.5, textColor=muted)
+    s["DetailValue"] = ParagraphStyle("DetailValue", fontName="DejaVu", fontSize=8.5, textColor=body_text)
     return s
 
 
@@ -120,13 +147,11 @@ def _wrap_text(canvas_obj, text: str, font_name: str, font_size: float, max_widt
     return lines
 
 
-def _make_cover_page_fn(config: dict, client_name: str, audit_date: str, language: str):
-    brand = config["brand"]
+def _make_cover_page_fn(brand: dict, consultancy_name: str, client_name: str, audit_date: str, language: str):
     primary = colors.HexColor(brand["primary_color"])
     accent = colors.HexColor(brand["accent_color"])
     text_on_dark = colors.HexColor(brand.get("text_on_dark", "#f8fafc"))
     logo_path = brand.get("logo_path")
-    consultancy_name = config.get("consultancy_name", "Cynify")
 
     def draw(canvas_obj, doc):
         canvas_obj.saveState()
@@ -135,7 +160,6 @@ def _make_cover_page_fn(config: dict, client_name: str, audit_date: str, languag
 
         canvas_obj.setFillColor(primary)
         canvas_obj.rect(0, 0, page_w, page_h, fill=1, stroke=0)
-
         canvas_obj.setFillColor(accent)
         canvas_obj.rect(0, page_h - 5 * mm, page_w, 5 * mm, fill=1, stroke=0)
 
@@ -147,19 +171,18 @@ def _make_cover_page_fn(config: dict, client_name: str, audit_date: str, languag
                 target_h = target_w * ih / iw
                 canvas_obj.drawImage(
                     reader, margin, page_h - 30 * mm - target_h,
-                    width=target_w, height=target_h,
-                    mask="auto", preserveAspectRatio=True,
+                    width=target_w, height=target_h, mask="auto", preserveAspectRatio=True,
                 )
             except Exception:
-                pass  # logo missing/unreadable — cover still renders without it
+                pass
 
-        title_lines = _wrap_text(canvas_obj, i18n.t("report_title", language), "DejaVu-Bold", 27, page_w - 2 * margin)
-        canvas_obj.setFont("DejaVu-Bold", 27)
+        title_lines = _wrap_text(canvas_obj, i18n.t("report_title", language), "DejaVu-Bold", 25, page_w - 2 * margin)
+        canvas_obj.setFont("DejaVu-Bold", 25)
         canvas_obj.setFillColor(text_on_dark)
-        y = page_h / 2 + 12 * mm + (len(title_lines) - 1) * 11 * mm
+        y = page_h / 2 + 12 * mm + (len(title_lines) - 1) * 10.5 * mm
         for line in title_lines:
             canvas_obj.drawString(margin, y, line)
-            y -= 11 * mm
+            y -= 10.5 * mm
 
         y -= 4 * mm
         canvas_obj.setFont("DejaVu", 13)
@@ -180,10 +203,8 @@ def _make_cover_page_fn(config: dict, client_name: str, audit_date: str, languag
     return draw
 
 
-def _make_footer_fn(config: dict, language: str):
-    brand = config["brand"]
+def _make_footer_fn(brand: dict, consultancy_name: str, language: str):
     muted = colors.HexColor(brand.get("muted_text", "#64748b"))
-    consultancy_name = config.get("consultancy_name", "Cynify")
 
     def draw(canvas_obj, doc):
         canvas_obj.saveState()
@@ -207,7 +228,7 @@ def _scaled_image(path: str, target_width: float) -> Image:
     return Image(path, width=target_width, height=height)
 
 
-def _risk_chip(risk_key: str, label_text: str, width: float, font_size: float = 9) -> Table:
+def _risk_chip(risk_value: str, label_text: str, width: float, font_size: float = 9) -> Table:
     style = ParagraphStyle(
         "Chip", fontName="DejaVu-Bold", fontSize=font_size,
         textColor=colors.white, alignment=TA_CENTER, leading=font_size + 2,
@@ -216,7 +237,7 @@ def _risk_chip(risk_key: str, label_text: str, width: float, font_size: float = 
     chip.setStyle(
         TableStyle(
             [
-                ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor(RISK_COLORS.get(risk_key, "#334155"))),
+                ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor(RISK_COLORS.get(risk_value, "#334155"))),
                 ("TOPPADDING", (0, 0), (-1, -1), 3),
                 ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
                 ("LEFTPADDING", (0, 0), (-1, -1), 4),
@@ -263,111 +284,185 @@ def _table_style(primary_hex: str) -> TableStyle:
     )
 
 
+def _localized_mapping_cell(mapping: CategoryRegulatoryMapping, framework: RegulatoryFramework, language: str) -> str:
+    status = mapping.status(framework)
+    if status == MappingStatus.RESOLVED:
+        return ", ".join(mapping.refs(framework))
+    if status == MappingStatus.NOT_APPLICABLE:
+        return NOT_APPLICABLE_DASH
+    return i18n.t("requires_legal_review", language)
+
+
+def _findings_by_category(findings: list[Finding]) -> dict[str, list[Finding]]:
+    grouped: dict[str, list[Finding]] = {}
+    for f in findings:
+        grouped.setdefault(f.category_id, []).append(f)
+    return grouped
+
+
 # ---------------------------------------------------------------------------
-# Section builders — each returns a list of flowables for one page/section.
+# Section builders
 # ---------------------------------------------------------------------------
 
 
-def _section_methodology(scoring_result: dict, styles: dict, language: str, brand: dict, doc_width: float) -> list:
+def _section_report_details_and_methodology(snapshot: ReportSnapshot, styles: dict, report_sha256: str | None) -> list:
+    language = snapshot.locale
+    brand = snapshot.branding
     meta = i18n.methodology(language)
-    elements = [Paragraph(i18n.t("methodology_title", language), styles["H1"])]
+    elements = [Paragraph(i18n.t("report_details_title", language), styles["H1"])]
+
+    scope = f"{snapshot.assessment.client_name} — {snapshot.assessment.audit_date.isoformat()}"
+    rows = [
+        (i18n.t("label_scope", language), scope),
+        (i18n.t("label_template", language), f"{snapshot.template.template_id} @ {snapshot.template.template_version}"),
+        (i18n.t("label_scoring_version", language), snapshot.score.score_version),
+        (i18n.t("label_regulatory_snapshot", language), snapshot.regulatory_mapping.snapshot_id),
+        (i18n.t("label_generated", language), snapshot.generated_at.date().isoformat()),
+        (i18n.t("label_reviewed", language), i18n.t("pending_review", language)),
+        (i18n.t("label_report_id", language), snapshot.snapshot_hash[:16]),
+    ]
+    if report_sha256:
+        rows.append((i18n.t("label_report_sha256", language), report_sha256))
+
+    detail_table = Table(
+        [[Paragraph(_esc(k), styles["DetailKey"]), Paragraph(_esc(v), styles["DetailValue"])] for k, v in rows],
+        colWidths=[45 * mm, 125 * mm],
+    )
+    detail_table.setStyle(
+        TableStyle(
+            [
+                ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
+                ("TOPPADDING", (0, 0), (-1, -1), 3),
+            ]
+        )
+    )
+    elements.append(detail_table)
+    elements.append(Spacer(1, 4 * mm))
 
     elements.append(Paragraph(i18n.t("methodology_intro_heading", language), styles["H2"]))
     elements.append(Paragraph(_esc(meta["intro"]), styles["Body"]))
 
     elements.append(Paragraph(i18n.t("methodology_categories_heading", language), styles["H2"]))
-    for cat_id, cat in scoring_result["categories"].items():
-        desc = i18n.category_description(cat_id, language)
-        elements.append(Paragraph(f'<b>{_esc(cat["name"])}</b> — {_esc(desc)}', styles["Bullet"]))
+    for cat in snapshot.template.categories:
+        name = cat.name.get(language, cat.name.get("en", cat.category_id))
+        desc = i18n.category_description(cat.category_id, language)
+        elements.append(Paragraph(f'<b>{_esc(name)}</b> — {_esc(desc)}', styles["Bullet"]))
 
     elements.append(Paragraph(i18n.t("methodology_scoring_heading", language), styles["H2"]))
     elements.append(Paragraph(_esc(meta["scoring_explanation"]), styles["Body"]))
 
     elements.append(Paragraph(i18n.t("methodology_disclaimer_heading", language), styles["H2"]))
-    elements.append(_callout_box(meta["disclaimer"], styles, doc_width, brand["accent_color"]))
+    elements.append(_callout_box(meta["disclaimer"], styles, 170 * mm, brand["accent_color"]))
 
     return elements
 
 
-def _section_governance_score(
-    scoring_result: dict, chart_paths: dict, styles: dict, language: str, thresholds: dict, doc_width: float
-) -> list:
-    overall_score = scoring_result["overall_score"]
-    risk_key = risk_level(overall_score, thresholds)
-    risk_label_text = i18n.t(RISK_LABEL_KEYS[risk_key], language)
+def _section_governance_score(snapshot: ReportSnapshot, chart_paths: dict, styles: dict, doc_width: float) -> list:
+    language = snapshot.locale
+    score = snapshot.score
+    inherent_key = score.inherent_exposure.value
+    regulatory_key = score.regulatory_exposure.value
 
     elements = [
         Paragraph(i18n.t("governance_score", language), styles["H1"]),
         _scaled_image(chart_paths["gauge"], target_width=95 * mm),
     ]
 
-    risk_row = Table(
-        [[Paragraph(f'{i18n.t("risk_level", language)}:', styles["RiskLine"]), _risk_chip(risk_key, risk_label_text, width=28 * mm, font_size=10)]],
-        colWidths=[38 * mm, 30 * mm],
+    metrics_table = Table(
+        [
+            [
+                Paragraph(i18n.t("coverage_label", language), styles["MetricLabel"]),
+                Paragraph(i18n.t("evidence_confidence_label", language), styles["MetricLabel"]),
+                Paragraph(i18n.t("inherent_exposure_label", language), styles["MetricLabel"]),
+                Paragraph(i18n.t("regulatory_exposure_label", language), styles["MetricLabel"]),
+            ],
+            [
+                Paragraph(f"{score.overall_coverage:.0f}%", styles["MetricValue"]),
+                Paragraph(f"{score.overall_evidence_confidence:.0f}%", styles["MetricValue"]),
+                _risk_chip(inherent_key, i18n.t(RISK_LABEL_KEYS[inherent_key], language), width=26 * mm, font_size=9),
+                _risk_chip(regulatory_key, i18n.t(RISK_LABEL_KEYS[regulatory_key], language), width=26 * mm, font_size=9),
+            ],
+        ],
+        colWidths=[doc_width / 4] * 4,
     )
-    risk_row.setStyle(
+    metrics_table.setStyle(
         TableStyle(
             [
+                ("ALIGN", (0, 0), (-1, -1), "CENTER"),
                 ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-                ("LEFTPADDING", (0, 0), (-1, -1), 0),
-                ("RIGHTPADDING", (1, 0), (1, 0), 0),
+                ("TOPPADDING", (0, 0), (-1, -1), 4),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 2),
             ]
         )
     )
-    risk_row.hAlign = "CENTER"
-    elements.append(risk_row)
+    elements.append(metrics_table)
     elements.append(Spacer(1, 4 * mm))
     elements.append(Paragraph(i18n.t("category_scores", language), styles["H2"]))
     elements.append(_scaled_image(chart_paths["bar"], target_width=doc_width))
     return elements
 
 
-def _section_executive_summary(ai_result: dict, styles: dict, language: str) -> list:
+def _section_executive_summary(narrative: NarrativeOutput, styles: dict, language: str) -> list:
     return [
         Paragraph(i18n.t("executive_summary", language), styles["H1"]),
-        Paragraph(_esc(ai_result["executive_summary"]).replace("\n", "<br/>"), styles["Body"]),
+        Paragraph(_esc(narrative.executive_summary).replace("\n", "<br/>"), styles["Body"]),
     ]
 
 
-def _section_gap_analysis(scoring_result: dict, ai_result: dict, styles: dict, language: str, thresholds: dict) -> list:
+def _section_gap_analysis(snapshot: ReportSnapshot, narrative: NarrativeOutput, styles: dict) -> list:
+    """'Gaps identified' is built entirely from deterministic Finding
+    objects (trusted template question text + basis) -- never from the
+    model. The single explanation paragraph per category is the only part
+    Claude contributes here."""
+    language = snapshot.locale
     elements = [Paragraph(i18n.t("gap_analysis", language), styles["H1"])]
-    gaps_by_category = {g["category_id"]: g for g in ai_result["category_gaps"]}
+    explanations = {e.category_id: e.explanation for e in narrative.category_explanations}
+    findings_by_cat = _findings_by_category(snapshot.findings)
+    question_index = snapshot.template.question_index()
 
-    for cat_id, cat in scoring_result["categories"].items():
-        gap_entry = gaps_by_category.get(cat_id, {})
-        score = cat["score"]
-        cat_risk = risk_level(score, thresholds)
-        header = f'{_esc(cat["name"])} <font color="{RISK_COLORS[cat_risk]}">({score:.0f}/100)</font>'
+    for cat in snapshot.template.categories:
+        cs = snapshot.score.categories[cat.category_id]
+        name = cat.name.get(language, cat.name.get("en", cat.category_id))
+        cat_risk = risk_level(cs.maturity, None).value
+        header = f'{_esc(name)} <font color="{RISK_COLORS[cat_risk]}">({cs.maturity:.0f}/100)</font>'
         elements.append(Paragraph(header, styles["H2"]))
 
-        gaps = gap_entry.get("gaps", [])
-        if gaps:
+        cat_findings = findings_by_cat.get(cat.category_id, [])
+        if cat_findings:
             elements.append(Paragraph(i18n.t("gaps_identified", language), styles["H3"]))
-            for gap in gaps:
-                elements.append(Paragraph(f"• {_esc(gap)}", styles["Bullet"]))
+            for finding in cat_findings:
+                question_text = question_index[cat.category_id][finding.question_id].question_text
+                basis_label = i18n.t(BASIS_LABEL_KEYS.get(finding.basis, finding.basis), language)
+                elements.append(Paragraph(f"• {_esc(question_text)} — {_esc(basis_label)}", styles["Bullet"]))
 
-        why = gap_entry.get("why_it_matters", "")
-        if why:
+        explanation = explanations.get(cat.category_id, "")
+        if explanation:
             elements.append(Paragraph(i18n.t("why_it_matters", language), styles["H3"]))
-            elements.append(Paragraph(_esc(why), styles["Body"]))
+            elements.append(Paragraph(_esc(explanation), styles["Body"]))
 
-        reg_notes = gap_entry.get("regulatory_notes", "")
-        if reg_notes:
-            elements.append(Paragraph(i18n.t("regulatory_notes", language), styles["H3"]))
-            elements.append(Paragraph(_esc(reg_notes), styles["Body"]))
-
-        not_assessed_count = len(cat.get("not_assessed", []))
-        if not_assessed_count:
-            elements.append(Paragraph(_esc(i18n.not_assessed_line(not_assessed_count, language)), styles["BodySmall"]))
+        if cs.not_assessed_count:
+            elements.append(Paragraph(_esc(i18n.not_assessed_line(cs.not_assessed_count, language)), styles["BodySmall"]))
 
         elements.append(Spacer(1, 3 * mm))
 
     return elements
 
 
-def _section_regulatory_mapping(scoring_result: dict, ai_result: dict, styles: dict, language: str, brand: dict) -> list:
-    elements = [Paragraph(i18n.t("regulatory_mapping_title", language), styles["H1"])]
-    reg_by_category = {r["category_id"]: r for r in ai_result.get("regulatory_map", [])}
+def _section_regulatory_mapping(snapshot: ReportSnapshot, styles: dict) -> list:
+    """Entirely deterministic: findings.py supplies the gap summaries,
+    regulatory.py resolves the pre-reviewed mapping. No narrative input."""
+    language = snapshot.locale
+    brand = snapshot.branding
+    elements = [
+        Paragraph(i18n.t("regulatory_mapping_title", language), styles["H1"]),
+        Paragraph(_esc(i18n.t("regulatory_notes", language)), styles["BodySmall"]),
+        Spacer(1, 2 * mm),
+    ]
+
+    resolved = resolve_all(snapshot.template, snapshot.regulatory_mapping)
+    findings_by_cat = _findings_by_category(snapshot.findings)
+    question_index = snapshot.template.question_index()
 
     header = [
         Paragraph(i18n.t("reg_col_category", language), styles["TableHeader"]),
@@ -378,20 +473,23 @@ def _section_regulatory_mapping(scoring_result: dict, ai_result: dict, styles: d
     ]
     table_data = [header]
 
-    for cat_id, cat in scoring_result["categories"].items():
-        entry = reg_by_category.get(cat_id, {})
-        gap_summary = entry.get("gap_summary", [])[:3]
-        gaps_html = "<br/>".join(f"• {_esc(g)}" for g in gap_summary) if gap_summary else "—"
-        kvkk = ", ".join(entry.get("kvkk_refs", [])) or "—"
-        ai_act = ", ".join(entry.get("ai_act_refs", [])) or "—"
-        gdpr = ", ".join(entry.get("gdpr_refs", [])) or "—"
+    for cat in snapshot.template.categories:
+        name = cat.name.get(language, cat.name.get("en", cat.category_id))
+        cat_findings = findings_by_cat.get(cat.category_id, [])[:3]
+        if cat_findings:
+            gaps_html = "<br/>".join(
+                f"• {_esc(question_index[cat.category_id][f.question_id].question_text)}" for f in cat_findings
+            )
+        else:
+            gaps_html = "—"
+        mapping = resolved[cat.category_id]
         table_data.append(
             [
-                Paragraph(_esc(cat["name"]), styles["TableCell"]),
+                Paragraph(_esc(name), styles["TableCell"]),
                 Paragraph(gaps_html, styles["TableCell"]),
-                Paragraph(_esc(kvkk), styles["TableCell"]),
-                Paragraph(_esc(ai_act), styles["TableCell"]),
-                Paragraph(_esc(gdpr), styles["TableCell"]),
+                Paragraph(_esc(_localized_mapping_cell(mapping, RegulatoryFramework.KVKK, language)), styles["TableCell"]),
+                Paragraph(_esc(_localized_mapping_cell(mapping, RegulatoryFramework.EU_AI_ACT, language)), styles["TableCell"]),
+                Paragraph(_esc(_localized_mapping_cell(mapping, RegulatoryFramework.GDPR, language)), styles["TableCell"]),
             ]
         )
 
@@ -402,15 +500,17 @@ def _section_regulatory_mapping(scoring_result: dict, ai_result: dict, styles: d
     return elements
 
 
-def _section_roadmap(scoring_result: dict, ai_result: dict, styles: dict, language: str, brand: dict, doc_width: float) -> list:
+def _section_roadmap(snapshot: ReportSnapshot, narrative: NarrativeOutput, styles: dict, doc_width: float) -> list:
+    language = snapshot.locale
+    brand = snapshot.branding
+    titles = {w.action_id: w.title for w in narrative.action_wording}
     elements = [Paragraph(i18n.t("roadmap_title", language), styles["H1"])]
 
     actions_by_phase: dict[int, list] = {1: [], 2: [], 3: []}
-    for action in ai_result["actions"]:
-        phase = action.get("phase", 2)
-        actions_by_phase.setdefault(phase, []).append(action)
+    for action in snapshot.actions:
+        actions_by_phase.setdefault(action.phase, []).append(action)
     for phase_actions in actions_by_phase.values():
-        phase_actions.sort(key=lambda a: a.get("rank", 999))
+        phase_actions.sort(key=lambda a: a.rank)
 
     header = [
         Paragraph(i18n.t("roadmap_col_phase", language), styles["TableHeader"]),
@@ -421,14 +521,13 @@ def _section_roadmap(scoring_result: dict, ai_result: dict, styles: dict, langua
         phase_label = i18n.roadmap_phase_label(phase, language)
         items = actions_by_phase.get(phase, [])
         if items:
-            actions_html = "<br/>".join(f'{_esc(a.get("rank", ""))}. {_esc(a.get("title", ""))}' for a in items)
+            actions_html = "<br/>".join(
+                f"{a.rank}. {_esc(titles.get(a.action_id, a.action_id))}" for a in items
+            )
         else:
             actions_html = "—"
         table_data.append(
-            [
-                Paragraph(f"<b>{_esc(phase_label)}</b>", styles["TableCell"]),
-                Paragraph(actions_html, styles["TableCell"]),
-            ]
+            [Paragraph(f"<b>{_esc(phase_label)}</b>", styles["TableCell"]), Paragraph(actions_html, styles["TableCell"])]
         )
 
     phase_col_width = 42 * mm
@@ -439,42 +538,54 @@ def _section_roadmap(scoring_result: dict, ai_result: dict, styles: dict, langua
     return elements
 
 
-def _section_action_plan(scoring_result: dict, ai_result: dict, styles: dict, language: str, brand: dict) -> list:
+def _section_action_plan(snapshot: ReportSnapshot, narrative: NarrativeOutput, styles: dict) -> list:
+    language = snapshot.locale
+    brand = snapshot.branding
+    wording = {w.action_id: w for w in narrative.action_wording}
+    category_names = {c.category_id: c.name.get(language, c.name.get("en", c.category_id)) for c in snapshot.template.categories}
     elements = [Paragraph(i18n.t("prioritized_actions", language), styles["H1"])]
-    category_name_lookup = {cid: c["name"] for cid, c in scoring_result["categories"].items()}
 
     header = [
         Paragraph(i18n.t("col_rank", language), styles["TableHeader"]),
         Paragraph(i18n.t("col_action", language), styles["TableHeader"]),
         Paragraph(i18n.t("col_category", language), styles["TableHeader"]),
         Paragraph(i18n.t("col_effort", language), styles["TableHeader"]),
+        Paragraph(i18n.t("col_owner", language), styles["TableHeader"]),
+        Paragraph(i18n.t("col_due_date", language), styles["TableHeader"]),
         Paragraph(i18n.t("col_risk", language), styles["TableHeader"]),
     ]
     table_data = [header]
 
-    for action in sorted(ai_result["actions"], key=lambda a: a.get("rank", 999))[:10]:
-        risk = action.get("risk", "")
-        risk_label_text = i18n.t(RISK_LABEL_KEYS.get(risk, ""), language)
-        cat_name = category_name_lookup.get(action.get("category_id"), action.get("category_id", ""))
-        action_html = f'<b>{_esc(action.get("title", ""))}</b><br/>{_esc(action.get("description", ""))}'
+    for action in sorted(snapshot.actions, key=lambda a: a.rank):
+        w = wording.get(action.action_id)
+        title = w.title if w else action.action_id
+        description = w.description if w else ""
+        risk_value = action.risk.value
+        risk_label_text = i18n.t(RISK_LABEL_KEYS.get(risk_value, ""), language)
+        cat_name = category_names.get(action.category_id, action.category_id)
+        owner = action.owner or i18n.t("unassigned", language)
+        due = action.due_date.isoformat() if action.due_date else "—"
+        action_html = f"<b>{_esc(title)}</b><br/>{_esc(description)}"
         table_data.append(
             [
-                Paragraph(_esc(action.get("rank", "")), styles["TableCell"]),
+                Paragraph(_esc(action.rank), styles["TableCell"]),
                 Paragraph(action_html, styles["TableCell"]),
                 Paragraph(_esc(cat_name), styles["TableCell"]),
-                Paragraph(_esc(action.get("effort", "")), styles["TableCell"]),
-                _risk_chip(risk, risk_label_text, width=16 * mm, font_size=8),
+                Paragraph(_esc(action.effort.value), styles["TableCell"]),
+                Paragraph(_esc(owner), styles["TableCell"]),
+                Paragraph(_esc(due), styles["TableCell"]),
+                _risk_chip(risk_value, risk_label_text, width=15 * mm, font_size=7.5),
             ]
         )
 
-    col_widths = [9 * mm, 78 * mm, 30 * mm, 15 * mm, 19 * mm]
+    col_widths = [8 * mm, 52 * mm, 24 * mm, 12 * mm, 20 * mm, 20 * mm, 17 * mm]
     table = Table(table_data, colWidths=col_widths, repeatRows=1)
     table.setStyle(_table_style(brand["primary_color"]))
     elements.append(table)
     return elements
 
 
-def _section_glossary(styles: dict, language: str) -> list:
+def _section_glossary(language: str, styles: dict) -> list:
     elements = [Paragraph(i18n.t("glossary_title", language), styles["H1"])]
     for entry in i18n.glossary(language):
         elements.append(Paragraph(f'<b>{_esc(entry["term"])}</b>', styles["GlossaryTerm"]))
@@ -482,7 +593,9 @@ def _section_glossary(styles: dict, language: str) -> list:
     return elements
 
 
-def _section_closing(config: dict, styles: dict, language: str, doc_width: float) -> list:
+def _section_closing(snapshot: ReportSnapshot, config: dict, styles: dict, doc_width: float) -> list:
+    language = snapshot.locale
+    brand = snapshot.branding
     contact_email = config.get("contact_email", "")
     next_steps_template = config.get("next_steps", {}).get(language, config.get("next_steps", {}).get("en", ""))
     next_steps_text = next_steps_template.replace("{contact_email}", contact_email)
@@ -492,7 +605,7 @@ def _section_closing(config: dict, styles: dict, language: str, doc_width: float
     closing_box.setStyle(
         TableStyle(
             [
-                ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor(config["brand"]["primary_color"])),
+                ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor(brand["primary_color"])),
                 ("LEFTPADDING", (0, 0), (-1, -1), 14),
                 ("RIGHTPADDING", (0, 0), (-1, -1), 14),
                 ("TOPPADDING", (0, 0), (-1, -1), 14),
@@ -504,7 +617,7 @@ def _section_closing(config: dict, styles: dict, language: str, doc_width: float
     elements.append(Spacer(1, 8 * mm))
     contact_style = ParagraphStyle(
         "Contact", parent=styles["Body"], alignment=TA_CENTER,
-        textColor=colors.HexColor(config["brand"]["accent_color"]), fontName="DejaVu-Bold", fontSize=12,
+        textColor=colors.HexColor(brand["accent_color"]), fontName="DejaVu-Bold", fontSize=12,
     )
     elements.append(Paragraph(f"{i18n.t('closing_contact', language)}: {_esc(contact_email)}", contact_style))
     return elements
@@ -512,18 +625,17 @@ def _section_closing(config: dict, styles: dict, language: str, doc_width: float
 
 def build_pdf(
     output_path: str,
-    config: dict,
-    client_name: str,
-    audit_date: str,
-    scoring_result: dict,
-    ai_result: dict,
+    snapshot: ReportSnapshot,
+    narrative: NarrativeOutput,
     chart_paths: dict,
+    config: dict,
+    report_sha256: str | None = None,
 ) -> None:
     _register_fonts()
-    language = config.get("language", "en")
-    brand = config["brand"]
-    thresholds = config["risk_thresholds"]
+    language = snapshot.locale
+    brand = snapshot.branding
     styles = _build_styles(brand)
+    consultancy_name = config.get("consultancy_name", "Cynify")
 
     doc = BaseDocTemplate(
         output_path,
@@ -532,45 +644,51 @@ def build_pdf(
         rightMargin=20 * mm,
         topMargin=20 * mm,
         bottomMargin=22 * mm,
-        title=f"{i18n.t('report_title', language)} — {client_name}",
-        author=config.get("consultancy_name", "Cynify"),
+        title=f"{i18n.t('report_title', language)} — {snapshot.assessment.client_name}",
+        author=consultancy_name,
     )
     content_frame = Frame(doc.leftMargin, doc.bottomMargin, doc.width, doc.height, id="content")
     cover_frame = Frame(0, 0, A4[0], A4[1], id="cover", leftPadding=0, rightPadding=0, topPadding=0, bottomPadding=0)
 
     doc.addPageTemplates(
         [
-            PageTemplate(id="Cover", frames=[cover_frame], onPage=_make_cover_page_fn(config, client_name, audit_date, language)),
-            PageTemplate(id="Content", frames=[content_frame], onPage=_make_footer_fn(config, language)),
+            PageTemplate(
+                id="Cover", frames=[cover_frame],
+                onPage=_make_cover_page_fn(
+                    brand, consultancy_name, snapshot.assessment.client_name,
+                    snapshot.assessment.audit_date.isoformat(), language,
+                ),
+            ),
+            PageTemplate(id="Content", frames=[content_frame], onPage=_make_footer_fn(brand, consultancy_name, language)),
         ]
     )
 
     story: list = [NextPageTemplate("Content"), PageBreak()]
 
-    story += _section_methodology(scoring_result, styles, language, brand, doc.width)
+    story += _section_report_details_and_methodology(snapshot, styles, report_sha256)
     story.append(PageBreak())
 
-    story += _section_governance_score(scoring_result, chart_paths, styles, language, thresholds, doc.width)
+    story += _section_governance_score(snapshot, chart_paths, styles, doc.width)
     story.append(PageBreak())
 
-    story += _section_executive_summary(ai_result, styles, language)
+    story += _section_executive_summary(narrative, styles, language)
     story.append(PageBreak())
 
-    story += _section_gap_analysis(scoring_result, ai_result, styles, language, thresholds)
+    story += _section_gap_analysis(snapshot, narrative, styles)
     story.append(PageBreak())
 
-    story += _section_regulatory_mapping(scoring_result, ai_result, styles, language, brand)
+    story += _section_regulatory_mapping(snapshot, styles)
     story.append(PageBreak())
 
-    story += _section_roadmap(scoring_result, ai_result, styles, language, brand, doc.width)
+    story += _section_roadmap(snapshot, narrative, styles, doc.width)
     story.append(PageBreak())
 
-    story += _section_action_plan(scoring_result, ai_result, styles, language, brand)
+    story += _section_action_plan(snapshot, narrative, styles)
     story.append(PageBreak())
 
-    story += _section_glossary(styles, language)
+    story += _section_glossary(language, styles)
     story.append(PageBreak())
 
-    story += _section_closing(config, styles, language, doc.width)
+    story += _section_closing(snapshot, config, styles, doc.width)
 
     doc.build(story)

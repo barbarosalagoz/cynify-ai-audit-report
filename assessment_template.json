@@ -1,293 +1,295 @@
 {
-  "client_name": "Acme Teknoloji A.Ş.",
-  "audit_date": "2026-08-01",
-  "auditor": "Cynify Compliance Team",
+  "template_id": "cynify_ai_usage_risk_audit",
+  "template_version": "1.0.0",
   "categories": [
     {
-      "id": "ai_tool_inventory",
-      "answers": [
+      "category_id": "ai_tool_inventory",
+      "name": {
+        "en": "AI Tool Inventory",
+        "tr": "Yapay Zeka Araç Envanteri",
+        "fr": "Inventaire des Outils d'IA"
+      },
+      "category_weight": 15,
+      "questions": [
         {
           "question_id": "inv_01",
           "question_text": "Does the organization maintain a current inventory of all AI tools in use?",
-          "answer": "partial",
-          "notes": "A spreadsheet exists for the marketing and engineering teams but is not company-wide and hasn't been updated in 4 months."
+          "weight": 1.5
         },
         {
           "question_id": "inv_02",
           "question_text": "Are employees prohibited from using unapproved (\"shadow AI\") tools?",
-          "answer": "no",
-          "notes": "No formal restriction. IT has noticed ChatGPT and Notion AI usage on personal accounts."
+          "weight": 1.0
         },
         {
           "question_id": "inv_03",
           "question_text": "Is there a process for employees to request approval of new AI tools?",
-          "answer": "no",
-          "notes": ""
+          "weight": 1.0
         },
         {
           "question_id": "inv_04",
           "question_text": "Are AI tools categorized by risk level (e.g., per EU AI Act risk tiers)?",
-          "answer": "no",
-          "notes": "No risk tiering exercise has been performed."
+          "weight": 1.5
         },
         {
           "question_id": "inv_05",
           "question_text": "Is the AI tool inventory reviewed and updated at least quarterly?",
-          "answer": "no",
-          "notes": ""
+          "weight": 1.0
         },
         {
           "question_id": "inv_06",
           "question_text": "Does the inventory record which business functions use each AI tool?",
-          "answer": "partial",
-          "notes": "Known for engineering (GitHub Copilot) but not for sales or customer support tooling."
+          "weight": 1.0
         },
         {
           "question_id": "inv_07",
           "question_text": "Are AI browser extensions and plugins included in the inventory?",
-          "answer": "no",
-          "notes": "Not currently tracked; several employees have installed AI writing extensions on Chrome."
+          "weight": 1.0
         }
       ]
     },
     {
-      "id": "data_input_practices",
-      "answers": [
+      "category_id": "data_input_practices",
+      "name": {
+        "en": "Data Input Practices",
+        "tr": "Veri Girişi Uygulamaları",
+        "fr": "Pratiques de Saisie des Données"
+      },
+      "category_weight": 20,
+      "questions": [
         {
           "question_id": "data_01",
           "question_text": "Are employees trained not to input customer PII into public AI tools?",
-          "answer": "partial",
-          "notes": "Covered briefly in the general security awareness deck, not AI-specific."
+          "weight": 1.5
         },
         {
           "question_id": "data_02",
           "question_text": "Is there a documented policy defining what data classifications may/may not be used with AI tools?",
-          "answer": "no",
-          "notes": ""
+          "weight": 1.5
         },
         {
           "question_id": "data_03",
           "question_text": "Are technical controls (DLP) in place to detect sensitive data being pasted into AI chat interfaces?",
-          "answer": "no",
-          "notes": "No DLP solution deployed for browser-based AI tools."
+          "weight": 1.5
         },
         {
           "question_id": "data_04",
           "question_text": "Has the organization assessed which AI tools train on user-submitted data by default?",
-          "answer": "no",
-          "notes": ""
+          "weight": 1.0
+        },
+        {
+          "question_id": "data_05",
+          "question_text": "Is there a defined data retention and deletion policy for content submitted to AI tools?",
+          "weight": 0.5
         },
         {
           "question_id": "data_06",
           "question_text": "Is there a process for anonymizing or pseudonymizing data before AI use?",
-          "answer": "no",
-          "notes": ""
+          "weight": 1.0
         },
         {
           "question_id": "data_07",
           "question_text": "Are AI-generated outputs reviewed for accidental data leakage before external use?",
-          "answer": "partial",
-          "notes": "Marketing manually reviews AI-drafted copy, but no formal review checklist exists."
+          "weight": 1.0
         },
         {
           "question_id": "data_08",
           "question_text": "Does the organization have visibility into third-party sub-processors used by AI vendors?",
-          "answer": "no",
-          "notes": "Sub-processor lists have not been requested from any AI vendor."
+          "weight": 1.0
         }
       ]
     },
     {
-      "id": "policy_governance",
-      "answers": [
+      "category_id": "policy_governance",
+      "name": {
+        "en": "Policy & Governance",
+        "tr": "Politika ve Yönetişim",
+        "fr": "Politique et Gouvernance"
+      },
+      "category_weight": 20,
+      "questions": [
         {
           "question_id": "pol_01",
           "question_text": "Does the organization have a written AI acceptable use policy?",
-          "answer": "no",
-          "notes": ""
+          "weight": 1.5
         },
         {
           "question_id": "pol_02",
           "question_text": "Is there a designated AI governance owner or committee?",
-          "answer": "no",
-          "notes": "IT Director has informally taken on AI questions but has no mandate or budget."
+          "weight": 1.5
         },
         {
           "question_id": "pol_03",
           "question_text": "Has a KVKK (Turkish data protection law) impact assessment been conducted for AI use?",
-          "answer": "no",
-          "notes": "General KVKK compliance program exists but has not been extended to AI tools specifically."
+          "weight": 1.5
         },
         {
           "question_id": "pol_04",
           "question_text": "Is the organization tracking EU AI Act applicability and risk classification for its AI systems?",
-          "answer": "no",
-          "notes": "Company sells into the EU market but has not assessed AI Act obligations."
+          "weight": 1.5
         },
         {
           "question_id": "pol_05",
           "question_text": "Are AI incidents (e.g., hallucinated outputs causing harm) documented and reported?",
-          "answer": "no",
-          "notes": ""
+          "weight": 1.0
         },
         {
           "question_id": "pol_06",
           "question_text": "Is there a policy governing the use of AI in HR decisions (hiring, performance)?",
-          "answer": "yes",
-          "notes": "HR has explicitly banned AI-assisted resume screening pending legal review."
+          "weight": 1.0
         },
         {
           "question_id": "pol_07",
           "question_text": "Does the policy require human review before AI-generated content is published externally?",
-          "answer": "partial",
-          "notes": "Followed informally by the marketing team, not documented as a requirement."
+          "weight": 1.0
         },
         {
           "question_id": "pol_08",
           "question_text": "Is the AI policy reviewed and updated at least annually?",
-          "answer": "no",
-          "notes": "No formal AI policy exists to review yet."
+          "weight": 0.5
         }
       ]
     },
     {
-      "id": "access_accounts",
-      "answers": [
+      "category_id": "access_accounts",
+      "name": {
+        "en": "Access & Accounts",
+        "tr": "Erişim ve Hesaplar",
+        "fr": "Accès et Comptes"
+      },
+      "category_weight": 15,
+      "questions": [
         {
           "question_id": "acc_01",
           "question_text": "Are AI tool accounts provisioned through centralized identity management (SSO)?",
-          "answer": "yes",
-          "notes": "GitHub Copilot and Microsoft Copilot are provisioned via Azure AD SSO."
+          "weight": 1.5
         },
         {
           "question_id": "acc_02",
           "question_text": "Is multi-factor authentication required for AI tool accounts?",
-          "answer": "yes",
-          "notes": "Enforced org-wide via Azure AD conditional access."
+          "weight": 1.5
         },
         {
           "question_id": "acc_03",
           "question_text": "Are AI tool accounts deprovisioned promptly when employees leave?",
-          "answer": "partial",
-          "notes": "SSO-linked accounts deprovision automatically; standalone tool accounts (e.g., personal ChatGPT Plus) are not tracked."
+          "weight": 1.0
         },
         {
           "question_id": "acc_04",
           "question_text": "Is access to AI tools restricted based on role/need (least privilege)?",
-          "answer": "no",
-          "notes": "GitHub Copilot is available to all engineering staff regardless of seniority or project sensitivity."
+          "weight": 1.0
         },
         {
           "question_id": "acc_05",
           "question_text": "Are personal (non-corporate) AI accounts prohibited for business use?",
-          "answer": "no",
-          "notes": ""
+          "weight": 1.0
         },
         {
           "question_id": "acc_06",
           "question_text": "Is there logging/audit trail of AI tool usage per account?",
-          "answer": "partial",
-          "notes": "Azure AD sign-in logs exist but no usage-level (prompt/output) logging."
+          "weight": 1.0
         },
         {
           "question_id": "acc_07",
           "question_text": "Are API keys for AI services stored in a secrets manager rather than in code/config files?",
-          "answer": "yes",
-          "notes": "Engineering uses Azure Key Vault for all service API keys, including the OpenAI and Anthropic keys."
+          "weight": 1.0
         }
       ]
     },
     {
-      "id": "vendor_assessment",
-      "answers": [
+      "category_id": "vendor_assessment",
+      "name": {
+        "en": "Vendor / Tool Assessment",
+        "tr": "Tedarikçi / Araç Değerlendirmesi",
+        "fr": "Évaluation des Fournisseurs / Outils"
+      },
+      "category_weight": 20,
+      "questions": [
         {
           "question_id": "ven_01",
           "question_text": "Are AI vendors required to sign a Data Processing Agreement (DPA)?",
-          "answer": "partial",
-          "notes": "DPA signed with Microsoft; not requested from smaller point-solution AI vendors."
+          "weight": 1.5
         },
         {
           "question_id": "ven_02",
           "question_text": "Has the organization reviewed each AI vendor's data retention and training policies?",
-          "answer": "no",
-          "notes": ""
+          "weight": 1.5
         },
         {
           "question_id": "ven_03",
           "question_text": "Are AI vendors assessed for SOC 2 / ISO 27001 or equivalent certification?",
-          "answer": "partial",
-          "notes": "Checked for Microsoft and GitHub; not checked for newer AI writing/marketing tools."
+          "weight": 1.0
         },
         {
           "question_id": "ven_04",
           "question_text": "Is there a vendor risk scoring process specific to AI tools?",
-          "answer": "no",
-          "notes": "General vendor risk process exists but doesn't have AI-specific criteria."
+          "weight": 1.0
         },
         {
           "question_id": "ven_05",
           "question_text": "Are data residency requirements (e.g., EU/Turkey data localization) verified for each AI vendor?",
-          "answer": "no",
-          "notes": ""
+          "weight": 1.5
         },
         {
           "question_id": "ven_06",
           "question_text": "Is there a documented process for offboarding an AI vendor (data deletion verification)?",
-          "answer": "no",
-          "notes": ""
+          "weight": 1.0
         },
         {
           "question_id": "ven_07",
           "question_text": "Are AI vendor contracts reviewed by legal/compliance before signature?",
-          "answer": "yes",
-          "notes": "Standard procurement process routes all new vendor contracts through legal, including AI vendors."
+          "weight": 1.0
+        },
+        {
+          "question_id": "ven_08",
+          "question_text": "Do AI vendor contracts include liability provisions specific to AI-generated errors or data breaches?",
+          "weight": 0.5
         }
       ]
     },
     {
-      "id": "training_awareness",
-      "answers": [
+      "category_id": "training_awareness",
+      "name": {
+        "en": "Training & Awareness",
+        "tr": "Eğitim ve Farkındalık",
+        "fr": "Formation et Sensibilisation"
+      },
+      "category_weight": 10,
+      "questions": [
         {
           "question_id": "tra_01",
           "question_text": "Do employees receive mandatory AI usage training upon onboarding?",
-          "answer": "no",
-          "notes": ""
+          "weight": 1.5
         },
         {
           "question_id": "tra_02",
           "question_text": "Is there recurring (at least annual) AI risk awareness training?",
-          "answer": "no",
-          "notes": ""
+          "weight": 1.0
         },
         {
           "question_id": "tra_03",
           "question_text": "Are employees trained to recognize AI hallucination risks in generated content?",
-          "answer": "no",
-          "notes": "Engineering team is informally aware; no formal training delivered."
+          "weight": 1.0
         },
         {
           "question_id": "tra_04",
           "question_text": "Is there specific training on KVKK/GDPR obligations when using AI tools?",
-          "answer": "no",
-          "notes": ""
+          "weight": 1.0
         },
         {
           "question_id": "tra_05",
           "question_text": "Are managers trained on appropriate AI use in performance/HR decisions?",
-          "answer": "no",
-          "notes": ""
+          "weight": 1.0
         },
         {
           "question_id": "tra_06",
           "question_text": "Is there a clear internal channel for employees to report AI misuse or concerns?",
-          "answer": "partial",
-          "notes": "General IT helpdesk can receive reports but there's no dedicated AI concerns channel."
+          "weight": 1.0
         },
         {
           "question_id": "tra_07",
           "question_text": "Does training completion get tracked and reported to leadership?",
-          "answer": "no",
-          "notes": "No AI-specific training exists yet to track."
+          "weight": 0.5
         }
       ]
     }
