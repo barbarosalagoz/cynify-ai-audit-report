@@ -1,0 +1,73 @@
+{
+  "strings": {
+    "report_title": "Yapay Zeka Kullanım Risk Denetim Raporu",
+    "prepared_for": "Hazırlanan Kurum",
+    "prepared_by": "Hazırlayan",
+    "report_date": "Rapor Tarihi",
+    "governance_score": "Genel Yönetişim Puanı",
+    "risk_level": "Risk Seviyesi",
+    "risk_high": "Yüksek",
+    "risk_medium": "Orta",
+    "risk_low": "Düşük",
+    "category_scores": "Kategori Skorları",
+    "executive_summary": "Yönetici Özeti",
+    "gap_analysis": "Kategori Bazlı Eksiklik Analizi",
+    "why_it_matters": "Neden önemli",
+    "gaps_identified": "Tespit edilen eksiklikler",
+    "regulatory_notes": "Mevzuat değerlendirmesi",
+    "prioritized_actions": "Öncelikli Eylem Planı",
+    "col_rank": "#",
+    "col_action": "Eylem",
+    "col_category": "Kategori",
+    "col_effort": "Efor",
+    "col_risk": "Risk",
+    "closing_title": "Sonraki Adımlar",
+    "closing_contact": "İletişim",
+    "page_of": "Sayfa",
+    "methodology_title": "Bu Rapor Hakkında ve Metodoloji",
+    "methodology_intro_heading": "Bu denetim neleri kapsar",
+    "methodology_categories_heading": "Altı Kategori",
+    "methodology_scoring_heading": "Puanlama Nasıl Çalışır",
+    "methodology_disclaimer_heading": "Kapsam ve Sorumluluk Reddi",
+    "regulatory_mapping_title": "Mevzuat Eşleştirmesi",
+    "reg_col_category": "Kategori",
+    "reg_col_gaps": "Temel Eksiklikler",
+    "reg_col_kvkk": "KVKK Maddeleri",
+    "reg_col_ai_act": "EU AI Act Maddeleri",
+    "reg_col_gdpr": "GDPR Maddeleri",
+    "roadmap_title": "90 Günlük Yol Haritası",
+    "roadmap_col_phase": "Aşama",
+    "roadmap_col_actions": "Eylemler",
+    "glossary_title": "Sözlük"
+  },
+  "roadmap_phases": [
+    "1. Aşama — 0–30. Günler",
+    "2. Aşama — 31–60. Günler",
+    "3. Aşama — 61–90. Günler"
+  ],
+  "methodology": {
+    "intro": "Bu rapor, yapay zeka kullanım riskinin altı kategorisini kapsayan, yapılandırılmış 45 soruluk bir denetime dayanmaktadır. Her yanıt ağırlıklı bir puanlama sistemine göre değerlendirilmiş ve 0 ile 100 arasında değişen kategori bazlı ve genel yönetişim puanlarına dönüştürülmüştür; daha yüksek puan daha güçlü bir yönetişim olgunluğunu ifade eder.",
+    "scoring_explanation": "Her sorunun, kendi kategorisi içindeki göreli önemini yansıtan bir ağırlığı vardır. \"Evet\" yanıtı tam puan, \"Kısmen\" yanıtı yarım puan, \"Hayır\" yanıtı ise sıfır puan alır. Yanıtsız bırakılan sorular \"değerlendirilemedi\" olarak işaretlenir ve ihtiyatlı bir yaklaşımla sıfır puan olarak değerlendirilir; çünkü yanıtlanmamış bir kontrolün uygulamada var olduğu varsayılamaz. Kategori puanları, ardından her kategorinin yapılandırılmış ağırlığı kullanılarak genel puana dönüştürülür.",
+    "disclaimer": "Bu rapor, denetim sırasında müşteri tarafından sağlanan yanıt ve notlara dayalı, belirli bir zaman noktasındaki değerlendirmedir. Bu yanıtların doğruluğunu bağımsız olarak teyit etmez ve hukuki tavsiye niteliği taşımaz. Cynify, bu raporda atıfta bulunulan mevzuat yükümlülükleri için bağımsız hukuki inceleme yapılmasını tavsiye eder.",
+    "category_descriptions": {
+      "ai_tool_inventory": "Kuruluşun hangi yapay zeka araçlarının, kimler tarafından ve hangi amaçla kullanıldığını bilip bilmediği.",
+      "data_input_practices": "Hassas veya özel bilgiler dahil olmak üzere ne tür verilerin yapay zeka araçlarıyla paylaşıldığı ve bunun hangi kontroller altında yapıldığı.",
+      "policy_governance": "Kuruluş genelinde yapay zeka kullanımına yönelik resmi politikaların, net sorumluluk sahiplerinin ve gözetim mekanizmalarının bulunup bulunmadığı.",
+      "access_accounts": "Yapay zeka araçlarına erişimin nasıl sağlandığı, doğrulandığı ve iptal edildiği.",
+      "vendor_assessment": "Yapay zeka tedarikçilerinin veri işleme, güvenlik ve sözleşmesel korumalar açısından değerlendirilip değerlendirilmediği.",
+      "training_awareness": "Çalışanların yapay zeka araçlarını güvenli şekilde kullanacak donanıma sahip olup olmadığı ve ilgili riskleri anlayıp anlamadığı."
+    }
+  },
+  "glossary": [
+    {"term": "Gölge Yapay Zeka (Shadow AI)", "definition": "Çalışanlar tarafından BT veya güvenlik ekiplerinin resmi incelemesi, onayı veya bilgisi olmadan benimsenen ve kullanılan yapay zeka araçları."},
+    {"term": "Veri İşleme Sözleşmesi (DPA)", "definition": "Bir veri sorumlusu ile veri işleyen arasında, kişisel verilerin nasıl işleneceğini ve korunacağını belirleyen sözleşme."},
+    {"term": "Veri Sorumlusu (Data Controller)", "definition": "Kişisel verilerin işlenme amaçlarını ve yöntemlerini belirleyen taraf."},
+    {"term": "Veri İşleyen (Data Processor)", "definition": "Kişisel verileri veri sorumlusu adına ve talimatları doğrultusunda işleyen taraf."},
+    {"term": "Özel Nitelikli Kişisel Veri", "definition": "Sağlık, biyometrik veya genetik veriler gibi kanun gereği ek koruma gerektiren kişisel veriler."},
+    {"term": "Yapay Zeka Okuryazarlığı (AI Literacy)", "definition": "Yapay zeka sistemlerinin nasıl çalıştığını, risklerini ve sorumlu şekilde nasıl kullanılacağını anlamak için gereken bilgi ve beceriler — EU AI Act kapsamında özel bir yükümlülüktür."},
+    {"term": "Risk Katmanlandırması (Risk Tiering)", "definition": "Orantılı kontroller uygulayabilmek için yapay zeka sistemlerinin veya araçlarının potansiyel etki ya da zarar düzeyine göre sınıflandırılması."},
+    {"term": "Veri Kaybı Önleme (DLP)", "definition": "Hassas verilerin kuruluş sistemlerinden dışarı çıkmasını tespit eden ve engelleyen teknik kontroller."},
+    {"term": "İnsan Gözetimi (Human Oversight)", "definition": "Bir kişinin bir yapay zeka sisteminin çıktısını veya kararını anlamlı şekilde inceleyebilmesi, müdahale edebilmesi veya geçersiz kılabilmesi gerekliliği."},
+    {"term": "Alt İşleyen (Sub-processor)", "definition": "Veri işleyen tarafından, işlemenin bir kısmını veri sorumlusu adına yürütmek üzere görevlendirilen üçüncü taraf."}
+  ]
+}

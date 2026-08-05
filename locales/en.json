@@ -1,0 +1,73 @@
+{
+  "strings": {
+    "report_title": "AI Usage Risk Audit Report",
+    "prepared_for": "Prepared for",
+    "prepared_by": "Prepared by",
+    "report_date": "Report Date",
+    "governance_score": "AI Governance Score",
+    "risk_level": "Risk Level",
+    "risk_high": "High",
+    "risk_medium": "Medium",
+    "risk_low": "Low",
+    "category_scores": "Category Scores",
+    "executive_summary": "Executive Summary",
+    "gap_analysis": "Category Gap Analysis",
+    "why_it_matters": "Why it matters",
+    "gaps_identified": "Gaps identified",
+    "regulatory_notes": "Regulatory considerations",
+    "prioritized_actions": "Prioritized Action Plan",
+    "col_rank": "#",
+    "col_action": "Action",
+    "col_category": "Category",
+    "col_effort": "Effort",
+    "col_risk": "Risk",
+    "closing_title": "Next Steps",
+    "closing_contact": "Contact",
+    "page_of": "Page",
+    "methodology_title": "About This Report & Methodology",
+    "methodology_intro_heading": "What this audit covers",
+    "methodology_categories_heading": "The Six Categories",
+    "methodology_scoring_heading": "How Scoring Works",
+    "methodology_disclaimer_heading": "Scope & Disclaimer",
+    "regulatory_mapping_title": "Regulatory Mapping",
+    "reg_col_category": "Category",
+    "reg_col_gaps": "Key Gaps",
+    "reg_col_kvkk": "KVKK Articles",
+    "reg_col_ai_act": "EU AI Act Articles",
+    "reg_col_gdpr": "GDPR Articles",
+    "roadmap_title": "90-Day Roadmap",
+    "roadmap_col_phase": "Phase",
+    "roadmap_col_actions": "Actions",
+    "glossary_title": "Glossary"
+  },
+  "roadmap_phases": [
+    "Phase 1 — Days 0–30",
+    "Phase 2 — Days 31–60",
+    "Phase 3 — Days 61–90"
+  ],
+  "methodology": {
+    "intro": "This report is based on a structured 45-question audit covering six categories of AI usage risk. Each answer was scored against a weighted rubric and combined into category-level and overall governance scores from 0 to 100, where a higher score indicates stronger governance maturity.",
+    "scoring_explanation": "Each question carries a weight reflecting its relative importance within its category. A \"Yes\" answer scores full points, \"Partial\" scores half points, and \"No\" scores zero. Questions left unanswered are flagged as \"not assessed\" and are scored conservatively as zero, since an unanswered control cannot be assumed to be in place. Category scores are then combined into an overall score using each category's configured weight.",
+    "disclaimer": "This is a point-in-time assessment based solely on the answers and notes provided by the client at the time of the audit. It does not independently verify the accuracy of those answers, and does not constitute legal advice. Cynify recommends independent legal review of any regulatory obligations referenced in this report.",
+    "category_descriptions": {
+      "ai_tool_inventory": "Whether the organization knows which AI tools are in use, by whom, and for what.",
+      "data_input_practices": "What kinds of data — including sensitive or proprietary information — get shared with AI tools, and under what controls.",
+      "policy_governance": "Whether formal policies, clear ownership, and oversight exist for AI use across the organization.",
+      "access_accounts": "How AI tool access is provisioned, authenticated, and revoked.",
+      "vendor_assessment": "Whether AI vendors are vetted for data handling, security, and contractual protections.",
+      "training_awareness": "Whether employees are equipped to use AI tools safely and understand the associated risks."
+    }
+  },
+  "glossary": [
+    {"term": "Shadow AI", "definition": "AI tools adopted and used by employees without formal review, approval, or visibility from IT or security teams."},
+    {"term": "DPA (Data Processing Agreement)", "definition": "A contract between a data controller and a data processor that sets out how personal data will be processed and protected."},
+    {"term": "Data Controller", "definition": "The entity that determines the purposes and means of processing personal data."},
+    {"term": "Data Processor", "definition": "The entity that processes personal data on behalf of, and under the instructions of, a data controller."},
+    {"term": "Special Category Data", "definition": "Personal data requiring extra protection under law, such as health, biometric, or genetic data."},
+    {"term": "AI Literacy", "definition": "The knowledge and skills needed to understand how AI systems work, their risks, and how to use them responsibly — a specific obligation under the EU AI Act."},
+    {"term": "Risk Tiering", "definition": "Classifying AI systems or tools by their potential impact or harm, in order to apply proportionate controls."},
+    {"term": "DLP (Data Loss Prevention)", "definition": "Technical controls that detect and block sensitive data from leaving an organization's systems."},
+    {"term": "Human Oversight", "definition": "The requirement that a person can meaningfully review, intervene in, or override an AI system's output or decision."},
+    {"term": "Sub-processor", "definition": "A third party engaged by a data processor to carry out part of the processing on the controller's behalf."}
+  ]
+}

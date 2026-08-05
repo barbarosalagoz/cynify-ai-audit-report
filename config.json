@@ -1,0 +1,34 @@
+{
+  "language": "en",
+  "model": "claude-sonnet-4-6",
+  "consultancy_name": "Cynify",
+  "consultancy_tagline": {
+    "en": "AI Governance & Compliance Consultancy",
+    "tr": "Yapay Zeka Yönetişimi ve Uyum Danışmanlığı",
+    "fr": "Conseil en Gouvernance et Conformité IA"
+  },
+  "contact_email": "hello@cynify.io",
+  "next_steps": {
+    "en": "Ready to close these gaps? Cynify's implementation team can help you stand up a compliant AI governance program in as little as 6 weeks — covering policy drafting, tool vetting, and staff training. Contact us at {contact_email} to schedule a follow-up consultation.",
+    "tr": "Bu eksiklikleri kapatmaya hazır mısınız? Cynify uygulama ekibi; politika hazırlama, aracı değerlendirme ve personel eğitimini kapsayan uyumlu bir yapay zeka yönetişim programını 6 hafta gibi kısa bir sürede kurmanıza yardımcı olabilir. Görüşme planlamak için {contact_email} adresinden bize ulaşın.",
+    "fr": "Prêt à combler ces lacunes ? L'équipe de mise en œuvre de Cynify peut vous aider à mettre en place un programme de gouvernance de l'IA conforme en aussi peu que 6 semaines — couvrant la rédaction de politiques, l'évaluation des outils et la formation du personnel. Contactez-nous à {contact_email} pour planifier une consultation de suivi."
+  },
+  "brand": {
+    "primary_color": "#0b1437",
+    "accent_color": "#38bdf8",
+    "text_on_dark": "#f8fafc",
+    "muted_text": "#64748b",
+    "logo_path": "assets/logo.png"
+  },
+  "risk_thresholds": {
+    "high_risk_max_score": 39,
+    "medium_risk_max_score": 69
+  },
+  "api": {
+    "max_retries": 3,
+    "retry_backoff_seconds": 2,
+    "max_tokens": 16000,
+    "effort": "high"
+  },
+  "weights_path": "weights.json"
+}

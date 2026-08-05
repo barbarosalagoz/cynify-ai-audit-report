@@ -1,0 +1,73 @@
+{
+  "strings": {
+    "report_title": "Rapport d'Audit des Risques liés à l'Usage de l'IA",
+    "prepared_for": "Préparé pour",
+    "prepared_by": "Préparé par",
+    "report_date": "Date du Rapport",
+    "governance_score": "Score de Gouvernance IA",
+    "risk_level": "Niveau de Risque",
+    "risk_high": "Élevé",
+    "risk_medium": "Moyen",
+    "risk_low": "Faible",
+    "category_scores": "Scores par Catégorie",
+    "executive_summary": "Résumé Exécutif",
+    "gap_analysis": "Analyse des Lacunes par Catégorie",
+    "why_it_matters": "Pourquoi c'est important",
+    "gaps_identified": "Lacunes identifiées",
+    "regulatory_notes": "Considérations réglementaires",
+    "prioritized_actions": "Plan d'Actions Prioritaires",
+    "col_rank": "#",
+    "col_action": "Action",
+    "col_category": "Catégorie",
+    "col_effort": "Effort",
+    "col_risk": "Risque",
+    "closing_title": "Prochaines Étapes",
+    "closing_contact": "Contact",
+    "page_of": "Page",
+    "methodology_title": "À Propos de ce Rapport et Méthodologie",
+    "methodology_intro_heading": "Ce que couvre cet audit",
+    "methodology_categories_heading": "Les Six Catégories",
+    "methodology_scoring_heading": "Fonctionnement du Score",
+    "methodology_disclaimer_heading": "Portée et Avertissement",
+    "regulatory_mapping_title": "Cartographie Réglementaire",
+    "reg_col_category": "Catégorie",
+    "reg_col_gaps": "Principales Lacunes",
+    "reg_col_kvkk": "Articles KVKK",
+    "reg_col_ai_act": "Articles de l'EU AI Act",
+    "reg_col_gdpr": "Articles RGPD",
+    "roadmap_title": "Feuille de Route sur 90 Jours",
+    "roadmap_col_phase": "Phase",
+    "roadmap_col_actions": "Actions",
+    "glossary_title": "Glossaire"
+  },
+  "roadmap_phases": [
+    "Phase 1 — Jours 0–30",
+    "Phase 2 — Jours 31–60",
+    "Phase 3 — Jours 61–90"
+  ],
+  "methodology": {
+    "intro": "Ce rapport s'appuie sur un audit structuré de 45 questions couvrant six catégories de risque lié à l'usage de l'IA. Chaque réponse a été évaluée selon un référentiel pondéré et combinée en scores de gouvernance par catégorie et globaux, sur une échelle de 0 à 100, où un score plus élevé indique une meilleure maturité de gouvernance.",
+    "scoring_explanation": "Chaque question comporte une pondération reflétant son importance relative au sein de sa catégorie. Une réponse « Oui » obtient la totalité des points, « Partiel » obtient la moitié, et « Non » obtient zéro point. Les questions restées sans réponse sont signalées comme « non évaluées » et sont, par prudence, notées à zéro, une mesure non renseignée ne pouvant être présumée en place. Les scores par catégorie sont ensuite combinés en un score global selon la pondération propre à chaque catégorie.",
+    "disclaimer": "Il s'agit d'une évaluation à un instant donné, fondée uniquement sur les réponses et notes fournies par le client au moment de l'audit. Ce rapport ne vérifie pas de manière indépendante l'exactitude de ces réponses et ne constitue pas un avis juridique. Cynify recommande de faire réaliser un examen juridique indépendant des obligations réglementaires mentionnées dans ce rapport.",
+    "category_descriptions": {
+      "ai_tool_inventory": "Si l'organisation sait quels outils d'IA sont utilisés, par qui, et à quelles fins.",
+      "data_input_practices": "Quels types de données — y compris des informations sensibles ou propriétaires — sont partagés avec des outils d'IA, et sous quels contrôles.",
+      "policy_governance": "Si des politiques formelles, une responsabilité claire et une supervision existent pour l'usage de l'IA au sein de l'organisation.",
+      "access_accounts": "Comment l'accès aux outils d'IA est attribué, authentifié et révoqué.",
+      "vendor_assessment": "Si les fournisseurs d'IA sont évalués quant au traitement des données, à la sécurité et aux protections contractuelles.",
+      "training_awareness": "Si les collaborateurs sont en mesure d'utiliser les outils d'IA en toute sécurité et comprennent les risques associés."
+    }
+  },
+  "glossary": [
+    {"term": "IA fantôme (Shadow AI)", "definition": "Outils d'IA adoptés et utilisés par des collaborateurs sans examen, approbation ou visibilité formelle de la part des équipes informatiques ou sécurité."},
+    {"term": "DPA (Accord de traitement des données)", "definition": "Contrat entre un responsable du traitement et un sous-traitant définissant les modalités de traitement et de protection des données personnelles."},
+    {"term": "Responsable du traitement (Data Controller)", "definition": "L'entité qui détermine les finalités et les moyens du traitement des données personnelles."},
+    {"term": "Sous-traitant (Data Processor)", "definition": "L'entité qui traite des données personnelles pour le compte et selon les instructions d'un responsable du traitement."},
+    {"term": "Données sensibles (catégories particulières)", "definition": "Données personnelles nécessitant une protection renforcée, telles que les données de santé, biométriques ou génétiques."},
+    {"term": "Maîtrise de l'IA (AI Literacy)", "definition": "Les connaissances et compétences nécessaires pour comprendre le fonctionnement des systèmes d'IA, leurs risques, et les utiliser de manière responsable — obligation spécifique prévue par l'EU AI Act."},
+    {"term": "Hiérarchisation des risques (Risk Tiering)", "definition": "Classification des systèmes ou outils d'IA selon leur impact ou risque potentiel, afin d'appliquer des contrôles proportionnés."},
+    {"term": "DLP (Prévention de la perte de données)", "definition": "Contrôles techniques détectant et empêchant la sortie de données sensibles des systèmes de l'organisation."},
+    {"term": "Supervision humaine (Human Oversight)", "definition": "L'exigence qu'une personne puisse examiner de manière significative, intervenir sur, ou annuler le résultat ou la décision d'un système d'IA."},
+    {"term": "Sous-traitant ultérieur (Sub-processor)", "definition": "Tiers engagé par un sous-traitant pour effectuer une partie du traitement pour le compte du responsable du traitement."}
+  ]
+}
