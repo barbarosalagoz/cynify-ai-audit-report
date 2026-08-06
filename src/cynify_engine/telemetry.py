@@ -34,7 +34,7 @@ class _JsonFormatter(logging.Formatter):
             "message": record.getMessage(),
             "time": self.formatTime(record, "%Y-%m-%dT%H:%M:%S%z"),
         }
-        for key in ("correlation_id", "org_id", "job_id", "report_id", "event"):
+        for key in ("correlation_id", "org_id", "job_id", "report_id", "evidence_id", "event"):
             value = getattr(record, key, None)
             if value is not None:
                 payload[key] = value
@@ -63,6 +63,7 @@ def log_event(
     org_id: Optional[str] = None,
     job_id: Optional[str] = None,
     report_id: Optional[str] = None,
+    evidence_id: Optional[str] = None,
 ) -> None:
     """Structured logging helper. Deliberately takes no free-form `extra`
     text field -- only IDs -- so there is no accidental path for a raw
@@ -75,6 +76,7 @@ def log_event(
             "org_id": org_id,
             "job_id": job_id,
             "report_id": report_id,
+            "evidence_id": evidence_id,
             "event": event,
         },
     )
