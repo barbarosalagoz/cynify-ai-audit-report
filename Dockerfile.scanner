@@ -1,0 +1,45 @@
+# syntax=docker/dockerfile:1
+
+ARG BASE_IMAGE=python:3.12-slim@sha256:646fb0bca3dd3ea1bcc6feb72c17ed16eed6e10cffc732fcc1478bd3e7f02d7b
+
+FROM ${BASE_IMAGE} AS dependencies
+
+WORKDIR /build
+COPY requirements-scanner-lock.txt ./
+
+RUN python -m pip install \
+      --disable-pip-version-check \
+      --no-cache-dir \
+      --prefix=/install \
+      -r requirements-scanner-lock.txt
+
+FROM ${BASE_IMAGE} AS runtime
+
+RUN groupadd --gid 10001 cynify \
+    && useradd \
+      --uid 10001 \
+      --gid cynify \
+      --no-create-home \
+      --shell /usr/sbin/nologin \
+      cynify \
+    && mkdir -p /app/src/cynify_engine /tmp/cynify \
+    && chown -R cynify:cynify /app /tmp/cynify
+
+COPY --from=dependencies /install /usr/local
+COPY --chown=cynify:cynify src/evidence_scanner/ /app/src/evidence_scanner/
+COPY --chown=cynify:cynify src/cynify_engine/__init__.py /app/src/cynify_engine/__init__.py
+COPY --chown=cynify:cynify src/cynify_engine/telemetry.py /app/src/cynify_engine/telemetry.py
+
+WORKDIR /app
+
+ENV PYTHONPATH=/app/src \
+    PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    TMPDIR=/tmp/cynify \
+    CYNIFY_SCANNER_TEMP_ROOT=/tmp/cynify/evidence-scanner
+
+USER 10001:10001
+
+STOPSIGNAL SIGTERM
+
+CMD ["python", "-m", "evidence_scanner.main"]

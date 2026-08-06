@@ -26,6 +26,36 @@ def _required(name: str) -> str:
     return value
 
 
+def _required_secret(name: str) -> str:
+    """Read a secret from either NAME or an absolute NAME_FILE path."""
+
+    direct_value = os.environ.get(name, "").strip()
+    file_name = os.environ.get(f"{name}_FILE", "").strip()
+
+    if direct_value and file_name:
+        raise ScannerConfigError(
+            f"set only one of {name} or {name}_FILE"
+        )
+
+    if file_name:
+        secret_path = Path(file_name)
+        if not secret_path.is_absolute():
+            raise ScannerConfigError(f"{name}_FILE must be an absolute path")
+        try:
+            direct_value = secret_path.read_text(encoding="utf-8").strip()
+        except (OSError, UnicodeError) as exc:
+            raise ScannerConfigError(
+                f"{name}_FILE could not be read"
+            ) from exc
+
+    if not direct_value:
+        raise ScannerConfigError(
+            f"{name} or {name}_FILE is required"
+        )
+
+    return direct_value
+
+
 def _int_env(name: str, default: int, minimum: int, maximum: int) -> int:
     raw = os.environ.get(name)
     if raw is None or not raw.strip():
@@ -103,7 +133,9 @@ class ScannerConfig:
         )
         return cls(
             supabase_url=_required("SUPABASE_URL"),
-            supabase_service_role_key=_required("SUPABASE_SERVICE_ROLE_KEY"),
+            supabase_service_role_key=_required_secret(
+                "SUPABASE_SERVICE_ROLE_KEY"
+            ),
             worker_id=os.environ.get(
                 "CYNIFY_SCANNER_WORKER_ID", default_worker_id
             ).strip(),

@@ -1,0 +1,74 @@
+name: cynify-evidence-scanner
+
+services:
+  clamav:
+    image: clamav/clamav:1.5@sha256:d06c1d6a451d616e1dd79b42f44c8c8c291bba9cf4e75ebc4d0e43c1c6dd87bb
+    restart: unless-stopped
+    expose:
+      - "3310"
+    volumes:
+      - clamav-db:/var/lib/clamav
+    networks:
+      - scanner-private
+    mem_limit: 4g
+    healthcheck:
+      test: ["CMD-SHELL", "clamdcheck.sh"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 6m
+
+  scanner:
+    image: cynify/evidence-scanner:local
+    build:
+      context: .
+      dockerfile: Dockerfile.scanner
+    restart: unless-stopped
+    depends_on:
+      clamav:
+        condition: service_healthy
+        restart: true
+    init: true
+    user: "10001:10001"
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp/cynify:rw,noexec,nosuid,nodev,size=33554432,mode=0700,uid=10001,gid=10001
+    environment:
+      SUPABASE_URL: https://gykafqopgohudagvmtnw.supabase.co
+      SUPABASE_SERVICE_ROLE_KEY_FILE: /run/secrets/supabase_service_role_key
+      CYNIFY_SCANNER_WORKER_ID: scanner-staging-docker-1
+      CYNIFY_SCANNER_POLL_SECONDS: "5"
+      CYNIFY_SCANNER_LEASE_SECONDS: "180"
+      CYNIFY_SCANNER_HEARTBEAT_SECONDS: "45"
+      CYNIFY_SCANNER_RPC_TIMEOUT_SECONDS: "20"
+      CYNIFY_SCANNER_DOWNLOAD_TIMEOUT_SECONDS: "60"
+      CYNIFY_SCANNER_MAX_FILE_BYTES: "10485760"
+      CYNIFY_SCANNER_TEMP_ROOT: /tmp/cynify/evidence-scanner
+      CLAMD_HOST: clamav
+      CLAMD_PORT: "3310"
+      CLAMD_TIMEOUT_SECONDS: "60"
+    secrets:
+      - supabase_service_role_key
+    networks:
+      - scanner-private
+    mem_limit: 256m
+    pids_limit: 128
+    stop_grace_period: 75s
+
+secrets:
+  supabase_service_role_key:
+    environment: SUPABASE_SERVICE_ROLE_KEY
+
+volumes:
+  clamav-db:
+    external: true
+    name: cynify-clamav-db-local
+
+networks:
+  scanner-private:
+    name: cynify-evidence-scanner-private
+    driver: bridge
