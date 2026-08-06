@@ -61,7 +61,7 @@ services:
 
 secrets:
   supabase_service_role_key:
-    environment: SUPABASE_SERVICE_ROLE_KEY
+    file: "${CYNIFY_SUPABASE_SECRET_FILE}"
 
 volumes:
   clamav-db:

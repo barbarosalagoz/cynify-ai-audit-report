@@ -52,10 +52,87 @@ if ($LASTEXITCODE -ne 0) {
     }
 }
 
+$secretDirectory = Join-Path `
+    $env:LOCALAPPDATA `
+    "Cynify\scanner-secrets"
+
+$secretFile = Join-Path `
+    $secretDirectory `
+    "supabase_service_role_key.txt"
+
+function Set-RestrictedDirectoryAcl {
+    param(
+        [Parameter(Mandatory = $true)]
+        [string] $Path
+    )
+
+    $currentSid = [System.Security.Principal.WindowsIdentity]::GetCurrent().User
+    $systemSid = New-Object `
+        System.Security.Principal.SecurityIdentifier `
+        "S-1-5-18"
+
+    $security = New-Object `
+        System.Security.AccessControl.DirectorySecurity
+
+    $security.SetAccessRuleProtection($true, $false)
+
+    foreach ($sid in @($currentSid, $systemSid)) {
+        $rule = New-Object `
+            System.Security.AccessControl.FileSystemAccessRule `
+            $sid,
+            "FullControl",
+            "ContainerInherit,ObjectInherit",
+            "None",
+            "Allow"
+
+        [void] $security.AddAccessRule($rule)
+    }
+
+    [System.IO.Directory]::SetAccessControl($Path, $security)
+}
+
+function Set-RestrictedFileAcl {
+    param(
+        [Parameter(Mandatory = $true)]
+        [string] $Path
+    )
+
+    $currentSid = [System.Security.Principal.WindowsIdentity]::GetCurrent().User
+    $systemSid = New-Object `
+        System.Security.Principal.SecurityIdentifier `
+        "S-1-5-18"
+
+    $security = New-Object `
+        System.Security.AccessControl.FileSecurity
+
+    $security.SetAccessRuleProtection($true, $false)
+
+    foreach ($sid in @($currentSid, $systemSid)) {
+        $rule = New-Object `
+            System.Security.AccessControl.FileSystemAccessRule `
+            $sid,
+            "FullControl",
+            "Allow"
+
+        [void] $security.AddAccessRule($rule)
+    }
+
+    [System.IO.File]::SetAccessControl($Path, $security)
+}
+
+[System.IO.Directory]::CreateDirectory($secretDirectory) | Out-Null
+Set-RestrictedDirectoryAcl -Path $secretDirectory
+
 Write-Host ""
 Write-Host "Legacy Supabase service_role anahtarını maskeli alana yapıştırın."
-Write-Host "Anahtar Compose secret olarak /run/secrets altında bağlanacak."
-Write-Host "Image katmanına, Git'e veya bir .env dosyasına yazılmayacak."
+Write-Host ""
+Write-Host "Docker Desktop bu Windows sürümünde environment-backed secret'ı"
+Write-Host "read-only scanner ile bağlayamadığı için anahtar, repo dışında"
+Write-Host "ACL ile korunan yerel bir dosyada tutulacak ve container'a"
+Write-Host "/run/secrets altında salt okunur Compose secret olarak bağlanacak."
+Write-Host ""
+Write-Host "Yerel secret yolu:"
+Write-Host "  $secretFile"
 Write-Host ""
 
 $secureKey = Read-Host "SUPABASE_SERVICE_ROLE_KEY" -AsSecureString
@@ -74,13 +151,26 @@ try {
         throw "Legacy JWT service_role anahtarı bekleniyor; sb_secret_ kullanmayın."
     }
 
-    $env:SUPABASE_SERVICE_ROLE_KEY = $plainKey
+    [System.IO.File]::WriteAllText(
+        $secretFile,
+        $plainKey,
+        [System.Text.UTF8Encoding]::new($false)
+    )
+    Set-RestrictedFileAcl -Path $secretFile
+
+    $env:CYNIFY_SUPABASE_SECRET_FILE = $secretFile.Replace("\", "/")
 
     Write-Host ""
     Write-Host "Compose yapılandırması doğrulanıyor..."
     docker compose -f $composeFile config --quiet
     if ($LASTEXITCODE -ne 0) {
         throw "Compose yapılandırması geçersiz."
+    }
+
+    Write-Host "Önceki kısmi stack temizleniyor..."
+    docker compose -f $composeFile down --remove-orphans
+    if ($LASTEXITCODE -ne 0) {
+        throw "Önceki kısmi stack temizlenemedi."
     }
 
     Write-Host "Scanner image build edilip stack başlatılıyor..."
@@ -90,7 +180,10 @@ try {
     }
 }
 finally {
-    Remove-Item Env:SUPABASE_SERVICE_ROLE_KEY -ErrorAction SilentlyContinue
+    Remove-Item `
+        Env:CYNIFY_SUPABASE_SECRET_FILE `
+        -ErrorAction SilentlyContinue
+
     $plainKey = $null
 
     if ($bstr -ne [IntPtr]::Zero) {
@@ -108,6 +201,7 @@ while ((Get-Date) -lt $deadline) {
     $clamId = (
         docker compose -f $composeFile ps -q clamav
     ).Trim()
+
     $scannerId = (
         docker compose -f $composeFile ps -q scanner
     ).Trim()
@@ -116,11 +210,15 @@ while ((Get-Date) -lt $deadline) {
         $clamHealth = docker inspect `
             --format "{{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}" `
             $clamId
+
         $scannerRunning = docker inspect `
             --format "{{.State.Running}}" `
             $scannerId
 
-        if ($clamHealth -eq "healthy" -and $scannerRunning -eq "true") {
+        if (
+            $clamHealth -eq "healthy" -and
+            $scannerRunning -eq "true"
+        ) {
             $ready = $true
             break
         }
@@ -134,13 +232,16 @@ Write-Host ""
 
 if (-not $ready) {
     Write-Host "Stack 15 dakika içinde hazır olmadı."
-    docker compose -f $composeFile ps
+    docker compose -f $composeFile ps -a
+
     Write-Host ""
     Write-Host "ClamAV son logları:"
     docker compose -f $composeFile logs --tail 120 clamav
+
     Write-Host ""
     Write-Host "Scanner son logları:"
     docker compose -f $composeFile logs --tail 120 scanner
+
     throw "Scanner stack readiness testi başarısız."
 }
 
@@ -156,9 +257,14 @@ Write-Host "Sürekli çalışan staging scanner stack hazır."
 Write-Host "ClamAV portu host'a yayınlanmadı."
 Write-Host "Production ve Lovable deployment'ına dokunulmadı."
 Write-Host ""
+Write-Host "Yerel secret dosyası:"
+Write-Host "  $secretFile"
+Write-Host ""
 Write-Host "Durum:"
 Write-Host "  docker compose -f compose.scanner.yml ps"
 Write-Host "Log:"
 Write-Host "  docker compose -f compose.scanner.yml logs -f scanner"
 Write-Host "Durdur:"
 Write-Host "  docker compose -f compose.scanner.yml stop"
+Write-Host "Secret'ı silmek için önce stack'i durdurun, ardından:"
+Write-Host "  Remove-Item `"$secretFile`" -Force"

@@ -40,8 +40,11 @@ Review and intentionally update both digests during dependency maintenance.
 - `no-new-privileges` is enabled.
 - ClamAV signatures persist in the external
   `cynify-clamav-db-local` Docker volume.
-- The service-role key is mounted as a Compose secret under `/run/secrets`.
-  It is not copied into the image or committed to Git.
+- The service-role key is mounted as a file-backed Compose secret under
+  `/run/secrets`. The source is stored outside the repository under the
+  current Windows user's local application-data directory and protected with
+  an ACL limited to that user and `SYSTEM`.
+- The secret is not copied into the image or committed to Git.
 
 The bridge network still permits outbound HTTPS. The scanner requires it for
 Supabase, and FreshClam requires it for signature updates.
@@ -56,8 +59,11 @@ powershell -ExecutionPolicy Bypass -File `
 ```
 
 The script requests the legacy JWT `service_role` key through a masked prompt.
-It removes the earlier smoke-test container, reuses the existing ClamAV
-signature volume, builds the scanner image, and waits for both services.
+Docker Desktop currently rejects an environment-backed Compose secret for this
+read-only service, so the script writes the key to an ACL-restricted file
+outside the repository and uses the supported file-backed Compose secret
+source. It removes the earlier smoke-test container, reuses the existing
+ClamAV signature volume, builds the scanner image, and waits for both services.
 
 ## Operations
 
@@ -79,6 +85,7 @@ Do not:
 - publish ClamAV port `3310`;
 - place the service-role key in `compose.scanner.yml`;
 - place it in a tracked `.env` file;
+- weaken the ACL on the local secret file;
 - pass it as a command-line argument;
 - use this staging configuration for production without a separate Supabase
   project/secret and an infrastructure review.
