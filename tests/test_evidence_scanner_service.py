@@ -61,7 +61,7 @@ def _job() -> ScanJob:
             "evidence_id": evidence_id,
             "organization_id": organization_id,
             "storage_bucket": "evidence",
-            "storage_path": f"{organization_id}/{evidence_id}/evidence.ext",
+            "storage_path": f"{organization_id}/{evidence_id}/evidence.pdf",
             "original_name": "policy.pdf",
             "declared_mime_type": "application/pdf",
             "expected_size_bytes": len(data),

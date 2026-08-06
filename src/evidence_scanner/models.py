@@ -9,6 +9,17 @@ from uuid import UUID
 ScanOutcome = Literal["clean", "infected", "quarantined", "failed"]
 
 
+_STORAGE_EXTENSION_BY_MIME = {
+    "application/pdf": "pdf",
+    "image/png": "png",
+    "image/jpeg": "jpg",
+    "text/plain": "txt",
+    "text/csv": "csv",
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document": "docx",
+    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": "xlsx",
+}
+
+
 class InvalidScanJob(ValueError):
     """Raised when the database returns a malformed or unsafe job payload."""
 
@@ -45,7 +56,7 @@ class ScanJob:
             bucket = str(payload["storage_bucket"])
             path = str(payload["storage_path"])
             original_name = str(payload["original_name"])
-            declared_mime = str(payload["declared_mime_type"])
+            declared_mime = str(payload["declared_mime_type"]).strip().lower()
         except (KeyError, TypeError, ValueError) as exc:
             raise InvalidScanJob("claim response is missing required fields") from exc
 
@@ -61,6 +72,8 @@ class ScanJob:
             raise InvalidScanJob("original_name is invalid")
         if not declared_mime or len(declared_mime) > 255:
             raise InvalidScanJob("declared_mime_type is invalid")
+        if declared_mime not in _STORAGE_EXTENSION_BY_MIME:
+            raise InvalidScanJob("declared_mime_type is unsupported")
 
         return cls(
             job_id=_uuid_text(payload.get("job_id"), "job_id"),
@@ -80,7 +93,11 @@ class ScanJob:
 
     @property
     def expected_storage_path(self) -> str:
-        return f"{self.organization_id}/{self.evidence_id}/evidence.ext"
+        extension = _STORAGE_EXTENSION_BY_MIME[self.declared_mime_type]
+        return (
+            f"{self.organization_id}/{self.evidence_id}/"
+            f"evidence.{extension}"
+        )
 
 
 @dataclass(frozen=True)

@@ -8,7 +8,8 @@ HTTP endpoint and does not change the report-generation worker.
 - The browser can reserve/upload evidence but cannot claim or complete scan jobs.
 - `SUPABASE_SERVICE_ROLE_KEY` exists only in the scanner runtime.
 - The worker accepts only the bucket/path returned by the database claim RPC and
-  verifies the canonical `organization_id/evidence_id/evidence.ext` path.
+  verifies the canonical MIME-derived path, such as
+  `organization_id/evidence_id/evidence.txt` or `evidence.pdf`.
 - Files stay private and unavailable to ordinary users until the database status
   is `clean`.
 - ClamAV TCP port 3310 must stay on a private container/network boundary. clamd
