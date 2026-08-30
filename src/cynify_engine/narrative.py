@@ -47,7 +47,15 @@ DEFAULT_MODEL = "claude-sonnet-4-6"
 
 MAX_INPUT_CHARS = 60_000
 MAX_OUTPUT_TOKENS = 16_000
-HARD_TIMEOUT_SECONDS = 45.0
+# The narrative is requested with max_output_tokens=16k and routinely returns
+# ~3k tokens, which takes over a minute of wall clock. A 45s ceiling silently
+# made Turkish unrenderable: every attempt timed out at exactly 45s, burned all
+# three retries, and surfaced as `narrative_validation_failed` -- a misleading
+# name for what was a transport timeout. English finished just under the line,
+# so the same bug looked locale-specific. The request is streamed (below) so a
+# long generation cannot trip a response timeout; this ceiling is now a genuine
+# upper bound on a stuck stream rather than a limit the happy path runs into.
+HARD_TIMEOUT_SECONDS = 180.0
 MAX_RETRIES = 3
 BASE_BACKOFF_SECONDS = 1.5
 
@@ -541,12 +549,18 @@ class NarrativeClient:
         raw_text: Optional[str] = None
         for attempt in range(1, self.config.max_retries + 1):
             try:
-                message = self._client.messages.create(
+                # Streamed rather than a single blocking response: at this
+                # max_tokens a non-streaming call is the documented way to hit
+                # request timeouts, and it did. The result is identical -- the
+                # final assembled message -- but the connection stays alive
+                # while the model generates.
+                with self._client.messages.stream(
                     model=self.config.model,
                     max_tokens=self.config.max_output_tokens,
                     system=system,
                     messages=[{"role": "user", "content": user}],
-                )
+                ) as stream:
+                    message = stream.get_final_message()
                 raw_text = "".join(b.text for b in message.content if getattr(b, "type", None) == "text")
                 write_diagnostic_dump(
                     "narrative_response",

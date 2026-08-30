@@ -49,17 +49,37 @@ def _fake_message(text: str, stop_reason: str = "end_turn"):
     return m
 
 
+class _FakeStream:
+    """Context manager matching the SDK's streaming helper.
+
+    The client streams the narrative rather than issuing one blocking request,
+    so the fake has to expose the same surface: `messages.stream(...)` as a
+    context manager whose `get_final_message()` returns the assembled message.
+    """
+
+    def __init__(self, item):
+        self._item = item
+
+    def __enter__(self):
+        if isinstance(self._item, Exception):
+            raise self._item
+        return self
+
+    def __exit__(self, *exc_info):
+        return False
+
+    def get_final_message(self):
+        return self._item
+
+
 class _FakeMessages:
     def __init__(self, responses):
         self._responses = list(responses)
         self.calls = []
 
-    def create(self, **kwargs):
+    def stream(self, **kwargs):
         self.calls.append(kwargs)
-        item = self._responses.pop(0)
-        if isinstance(item, Exception):
-            raise item
-        return item
+        return _FakeStream(self._responses.pop(0))
 
 
 class _FakeAnthropicClient:
