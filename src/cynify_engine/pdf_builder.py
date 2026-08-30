@@ -33,6 +33,7 @@ Page order:
 """
 from __future__ import annotations
 
+import math
 from pathlib import Path
 from xml.sax.saxutils import escape as xml_escape
 
@@ -41,6 +42,7 @@ from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_RIGHT
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.units import mm
+from reportlab.graphics.shapes import Circle, Drawing, Line, String, Wedge
 from reportlab.lib.utils import ImageReader
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
@@ -152,6 +154,8 @@ def _build_styles(brand: dict) -> dict:
     s["MetricValue"] = ParagraphStyle("MetricValue", fontName=FONT_SEMIBOLD, fontSize=11, textColor=primary)
     s["DetailKey"] = ParagraphStyle("DetailKey", fontName=FONT_SEMIBOLD, fontSize=8.5, textColor=muted)
     # Hanging indent: wrapped lines align to the text, not under the bullet.
+    s["MiniCatName"] = ParagraphStyle("MiniCatName", fontName=FONT_MEDIUM, fontSize=9, textColor=primary, leading=11.5)
+    s["MiniCatBand"] = ParagraphStyle("MiniCatBand", fontName=FONT_REGULAR, fontSize=8, textColor=muted, leading=10.5)
     s["TableBullet"] = ParagraphStyle(
         "TableBullet", fontName=FONT_REGULAR, fontSize=8.5, textColor=body_text,
         leading=12.5, leftIndent=8, bulletIndent=0, spaceAfter=3,
@@ -304,6 +308,107 @@ def _toc_flowables(language: str, styles: dict, accent) -> list:
         ("LINEBELOW", (0, 0), (-1, -2), 0.4, colors.HexColor("#E2E8F0")),
     ]))
     return [Paragraph(_esc(i18n.t("report_title", language)), styles["TocHeading"]), Spacer(1, 8 * mm), table]
+
+
+class _Gauge(Flowable):
+    """Semicircular score gauge, drawn as vector.
+
+    Replaces a 220 dpi matplotlib PNG. Being native vector means it is sharp at
+    any zoom and in print, and -- the reason that matters more -- it is set in
+    the report's own font and palette rather than matplotlib's, so the chart
+    stops looking like a picture pasted into the document.
+
+    Band boundaries are drawn as notches through the arc, so the verdict band
+    is legible from the shape alone and not only from the label beneath.
+    """
+
+    def __init__(self, score: float, boundaries: tuple[float, ...], primary, accent,
+                 width: float, height: float, show_value: bool = True, label: str = ""):
+        super().__init__()
+        self.score, self.boundaries = score, boundaries
+        self.primary, self.accent = primary, accent
+        self.width, self.height = width, height
+        self.show_value, self.label = show_value, label
+
+    def wrap(self, *_):
+        return self.width, self.height
+
+    def draw(self):
+        c = self.canv
+        track = colors.HexColor("#E2E8F0")
+        cx = self.width / 2
+        pad = 2 * mm
+        # Reserve room BELOW the arc centre for the value and "/100", which sit
+        # under it. Deriving the radius from the full height alone pushed that
+        # text past the bottom of the flowable and into whatever followed.
+        text_space = 13 * mm if self.show_value else 1.5 * mm
+        cy = pad + text_space
+        r_out = min(self.width / 2 - pad, self.height - cy - pad)
+        r_in = r_out * 0.70
+
+        pct = max(0.0, min(100.0, float(self.score))) / 100.0
+
+        # Track, then value, then a white core: two full wedges overlaid and
+        # cored out in one pass gives a clean annulus without needing an
+        # annular-wedge primitive.
+        c.setFillColor(track)
+        c.wedge(cx - r_out, cy - r_out, cx + r_out, cy + r_out, 0, 180, fill=1, stroke=0)
+        if pct > 0.004:
+            c.setFillColor(self.accent)
+            c.wedge(cx - r_out, cy - r_out, cx + r_out, cy + r_out, 180 - 180 * pct, 180 * pct, fill=1, stroke=0)
+        c.setFillColor(colors.white)
+        c.circle(cx, cy, r_in, fill=1, stroke=0)
+
+        # Band notches, drawn on top of the annulus.
+        c.setStrokeColor(colors.white)
+        c.setLineWidth(1.4 if r_out > 20 * mm else 0.9)
+        for b in self.boundaries:
+            ang = math.radians(180 - 180 * (b / 100.0))
+            c.line(cx + r_in * math.cos(ang), cy + r_in * math.sin(ang),
+                   cx + r_out * math.cos(ang), cy + r_out * math.sin(ang))
+
+        if self.show_value:
+            size = r_out * 0.62
+            c.setFont(FONT_SEMIBOLD, size)
+            c.setFillColor(self.primary)
+            txt = f"{self.score:.0f}"
+            c.drawCentredString(cx, cy + 1 * mm, txt)
+            c.setFont(FONT_REGULAR, size * 0.30)
+            c.setFillColor(colors.HexColor("#64748B"))
+            c.drawCentredString(cx, cy - size * 0.42, "/100")
+        elif self.label:
+            c.setFont(FONT_SEMIBOLD, 9)
+            c.setFillColor(self.primary)
+            c.drawCentredString(cx, cy + 0.5 * mm, self.label)
+
+
+class _VerdictBlock(Flowable):
+    """The band verdict, framed in the corner-bracket device.
+
+    One of exactly two places the motif appears. This is the sentence a reader
+    takes away from the report -- "Kritik - 25/100" -- and it was previously
+    set in 11pt bold body text, indistinguishable from a caption.
+    """
+
+    def __init__(self, text: str, primary, accent, width: float):
+        super().__init__()
+        self.text, self.primary, self.accent = text, primary, accent
+        self.width, self.height = width, 18 * mm
+
+    def wrap(self, availWidth, availHeight):
+        self.width = availWidth
+        return self.width, self.height
+
+    def draw(self):
+        c = self.canv
+        size = 16
+        c.setFont(FONT_SEMIBOLD, size)
+        tw = c.stringWidth(self.text, FONT_SEMIBOLD, size)
+        bw = tw + 16 * mm
+        bx = (self.width - bw) / 2
+        _draw_brackets(c, bx, 2 * mm, bw, 13 * mm, self.accent, arm=4 * mm, lw=1.3)
+        c.setFillColor(self.primary)
+        c.drawCentredString(self.width / 2, 6.4 * mm, self.text)
 
 
 def _make_cover_page_fn(
@@ -677,10 +782,16 @@ def _section_governance_score(snapshot: ReportSnapshot, chart_paths: dict, style
 
     elements = [
         _opener(2, i18n.t("governance_score", language), styles),
-        _scaled_image(chart_paths["gauge"], target_width=95 * mm),
-        Paragraph(
-            f'<b>{_esc(i18n.t("band_" + band_key, language))}</b> — {score.overall_maturity:.0f}/100',
-            styles["MetricValue"],
+        _Gauge(
+            score.overall_maturity,
+            (high_max + 1, medium_max + 1, float(STRONG_BAND_MIN)),
+            _OPENER_CTX["primary"], _OPENER_CTX["accent"],
+            width=doc_width, height=58 * mm,
+        ),
+        Spacer(1, 2 * mm),
+        _VerdictBlock(
+            f'{i18n.t("band_" + band_key, language)} — {score.overall_maturity:.0f}/100',
+            _OPENER_CTX["primary"], _OPENER_CTX["accent"], doc_width,
         ),
         Paragraph(
             _esc(
@@ -727,8 +838,58 @@ def _section_governance_score(snapshot: ReportSnapshot, chart_paths: dict, style
     )
     elements.append(metrics_table)
     elements.append(Spacer(1, 4 * mm))
-    elements.append(Paragraph(i18n.t("category_scores", language), styles["H2"]))
-    elements.append(_scaled_image(chart_paths["bar"], target_width=doc_width))
+    # Category scores as small versions of the score gauge rather than a bar
+    # chart: one visual language for "a score out of 100" everywhere in the
+    # report, and the category page rhymes with the flagship score above. The
+    # big gauge stays the hero -- these are a third its size and carry no
+    # centred value, only the number and band beside them.
+    cells = []
+    for cat in snapshot.template.categories:
+        cs = score.categories.get(cat.category_id)
+        cat_score = cs.maturity if cs else 0.0
+        cat_band = maturity_band(cat_score, thresholds)
+        name = cat.name.get(language, cat.name.get("en", cat.category_id))
+        cells.append([
+            _Gauge(
+                cat_score, (high_max + 1, medium_max + 1, float(STRONG_BAND_MIN)),
+                _OPENER_CTX["primary"], _OPENER_CTX["accent"],
+                width=26 * mm, height=15 * mm, show_value=False,
+                label=f"{cat_score:.0f}",
+            ),
+            [
+                Paragraph(_esc(name), styles["MiniCatName"]),
+                Paragraph(
+                    f'{_esc(i18n.t("band_" + cat_band, language))} · {cat_score:.0f}/100',
+                    styles["MiniCatBand"],
+                ),
+            ],
+        ])
+
+    rows, pair = [], []
+    for cell in cells:
+        pair.extend(cell)
+        if len(pair) == 4:
+            rows.append(pair)
+            pair = []
+    if pair:
+        pair.extend([""] * (4 - len(pair)))
+        rows.append(pair)
+
+    col = doc_width / 2
+    grid = Table(rows, colWidths=[27 * mm, col - 27 * mm, 27 * mm, col - 27 * mm])
+    grid.setStyle(TableStyle([
+        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+        ("LEFTPADDING", (0, 0), (-1, -1), 0),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 4),
+        ("TOPPADDING", (0, 0), (-1, -1), 5),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+    ]))
+    # The heading must never separate from the grid it labels.
+    elements.append(KeepTogether([
+        Paragraph(i18n.t("category_scores", language), styles["H2"]),
+        Spacer(1, 2 * mm),
+        grid,
+    ]))
     return elements
 
 
