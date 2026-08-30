@@ -151,6 +151,11 @@ def _build_styles(brand: dict) -> dict:
     s["MetricLabel"] = ParagraphStyle("MetricLabel", fontName=FONT_REGULAR, fontSize=9, textColor=muted)
     s["MetricValue"] = ParagraphStyle("MetricValue", fontName=FONT_SEMIBOLD, fontSize=11, textColor=primary)
     s["DetailKey"] = ParagraphStyle("DetailKey", fontName=FONT_SEMIBOLD, fontSize=8.5, textColor=muted)
+    # Hanging indent: wrapped lines align to the text, not under the bullet.
+    s["TableBullet"] = ParagraphStyle(
+        "TableBullet", fontName=FONT_REGULAR, fontSize=8.5, textColor=body_text,
+        leading=12.5, leftIndent=8, bulletIndent=0, spaceAfter=3,
+    )
     s["TocHeading"] = ParagraphStyle("TocHeading", fontName=FONT_SEMIBOLD, fontSize=19, textColor=primary, spaceAfter=2)
     s["TocNumber"] = ParagraphStyle("TocNumber", fontName=FONT_SEMIBOLD, fontSize=10.5, textColor=accent, leading=15)
     s["TocEntry"] = ParagraphStyle("TocEntry", fontName=FONT_MEDIUM, fontSize=11, textColor=primary, leading=15)
@@ -499,20 +504,29 @@ def _callout_box(text: str, styles: dict, width: float, accent_hex: str) -> Tabl
     return box
 
 
-def _table_style(primary_hex: str) -> TableStyle:
-    return TableStyle(
-        [
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor(primary_hex)),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-            ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#f8fafc")]),
-            ("GRID", (0, 0), (-1, -1), 0.4, colors.HexColor("#e2e8f0")),
-            ("VALIGN", (0, 0), (-1, -1), "TOP"),
-            ("LEFTPADDING", (0, 0), (-1, -1), 5),
-            ("RIGHTPADDING", (0, 0), (-1, -1), 5),
-            ("TOPPADDING", (0, 0), (-1, -1), 7),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 7),
-        ]
-    )
+def _table_style(primary_hex: str, *, zebra: bool = True) -> TableStyle:
+    """Horizontal rules only, and room to breathe.
+
+    The previous style drew a full grid at 0.4pt with 5pt side padding, which
+    is what produced the wall-of-text density: every cell was boxed, and text
+    sat almost against its border. Vertical rules carry no information when the
+    columns are already aligned -- the row rules and the zebra do that work.
+    """
+    cmds = [
+        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor(primary_hex)),
+        ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+        ("VALIGN", (0, 0), (-1, -1), "TOP"),
+        ("LEFTPADDING", (0, 0), (-1, -1), 7),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 7),
+        ("TOPPADDING", (0, 0), (-1, -1), 8),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
+        # Row separators only. No vertical rules, no outer box.
+        ("LINEBELOW", (0, 0), (-1, -2), 0.4, colors.HexColor("#E2E8F0")),
+        ("LINEBELOW", (0, -1), (-1, -1), 0.8, colors.HexColor("#CBD5E1")),
+    ]
+    if zebra:
+        cmds.append(("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#F8FAFC")]))
+    return TableStyle(cmds)
 
 
 def _localized_mapping_cell(mapping: CategoryRegulatoryMapping, framework: RegulatoryFramework, language: str) -> str:
@@ -812,23 +826,30 @@ def _section_regulatory_mapping(snapshot: ReportSnapshot, styles: dict) -> list:
         name = cat.name.get(language, cat.name.get("en", cat.category_id))
         cat_findings = findings_by_cat.get(cat.category_id, [])[:3]
         if cat_findings:
-            gaps_html = "<br/>".join(
-                f"• {_esc(question_index[cat.category_id][f.question_id].text(language))}" for f in cat_findings
-            )
+            gaps_cell = [
+                Paragraph(
+                    _esc(question_index[cat.category_id][f.question_id].text(language)),
+                    styles["TableBullet"], bulletText="\u2022",
+                )
+                for f in cat_findings
+            ]
         else:
-            gaps_html = "—"
+            gaps_cell = [Paragraph("\u2014", styles["TableCell"])]
         mapping = resolved[cat.category_id]
         table_data.append(
             [
                 Paragraph(_esc(name), styles["TableCell"]),
-                Paragraph(gaps_html, styles["TableCell"]),
+                gaps_cell,
                 Paragraph(_mapping_cell_markup(mapping, RegulatoryFramework.KVKK, language), styles["TableCell"]),
                 Paragraph(_mapping_cell_markup(mapping, RegulatoryFramework.EU_AI_ACT, language), styles["TableCell"]),
                 Paragraph(_mapping_cell_markup(mapping, RegulatoryFramework.GDPR, language), styles["TableCell"]),
             ]
         )
 
-    col_widths = [30 * mm, 52 * mm, 24 * mm, 32 * mm, 24 * mm]
+    # Width follows information density: the gaps column carries multi-line
+    # question text, the three framework columns usually carry one short
+    # phrase. The old split gave the framework columns half the table.
+    col_widths = [28 * mm, 74 * mm, 24 * mm, 24 * mm, 24 * mm]
     table = Table(table_data, colWidths=col_widths, repeatRows=1)
     table.setStyle(_table_style(brand["primary_color"]))
     elements.append(table)
