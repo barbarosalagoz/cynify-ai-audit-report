@@ -182,7 +182,7 @@ TERMINAL_JOB_STATUSES = frozenset({ReportJobStatus.READY, ReportJobStatus.FAILED
 #   snapshot_id     -- regulatory_mapping.json's citation snapshot.
 # See CHANGELOG.md "Version axes".
 SCORE_VERSION = "1.0.0"
-ENGINE_VERSION = "2.1.0"
+ENGINE_VERSION = "2.2.0"
 
 
 # ---------------------------------------------------------------------------

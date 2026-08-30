@@ -12,6 +12,79 @@ weights and the question set may differ. `AssessmentSnapshot.validate_against_te
 enforces that an assessment is only ever scored against the exact
 `template_id@template_version` it was captured under.
 
+## 2.2.0 — visual redesign of the report (31 August 2026)
+
+**Rendering only.** The deterministic content layer is untouched: scoring,
+findings, regulatory mapping, applicability, horizon and narrative are byte-for
+-byte the same code. All 257 tests pass. The only test changes are four
+page-count assertions and one palette fixture, both described below.
+
+### Typography
+
+Inter replaces DejaVu Sans and ships **inside the package** at
+`src/cynify_engine/fonts/`. The previous face was loaded from
+`matplotlib.get_data_path()/fonts/ttf` -- the report's typeface was an accident
+of a charting dependency, and would have changed or vanished with a matplotlib
+upgrade. Fonts are the official Inter 4.1 static TTFs from the upstream
+release, not woff2 conversions. All twelve Turkish codepoints were verified in
+the font's cmap and again in rasterised output.
+
+`_upper()` applies Turkish casing rules. `str.upper()` turned "tarihi" into
+"TARIHI"; in Turkish the dotted/dotless i is a letter distinction, not an
+accent, so the label read as a different word. Now "TARİHİ".
+
+### Charts
+
+The gauge and category chart were matplotlib PNGs at 220 dpi. They are now
+drawn as native vector with ReportLab primitives -- sharp in print, and set in
+the report's own font and palette instead of matplotlib's. Band boundaries are
+notches through the arc. Category bars become small gauges, so one visual
+language covers every "score out of 100" in the report.
+
+**matplotlib is removed from the dependency list.** Nothing imports it.
+
+### Layout
+
+- Cover: title anchored to a three-zone rhythm rather than floating mid-page;
+  metadata as an aligned label/value block carrying the report id; the AI
+  notice as a ruled note. It also no longer truncates -- the previous version
+  drew only the first wrapped line, so a longer Turkish notice lost its tail.
+- Numbered section openers and a static contents page (names and numbers, no
+  page numbers). Built from existing i18n title keys: no new user-visible
+  strings.
+- Footer names its own section, page number right, report id beneath.
+- Tables: row rules instead of a full grid, 7/8pt padding, and mapping column
+  widths that follow information density -- the three framework columns held
+  half the table to repeat one phrase.
+- Corner-bracket motif in exactly two places: the score verdict and section
+  numbers.
+- Pagination hygiene verified in both locales by per-page text extraction. No
+  page in either locale falls below 150 characters of body content.
+
+### Page counts
+
+TR 20 -> 19, EN 21 -> 18. The contents page adds one; the score section
+collapsing from two pages to one, and the tighter tables, remove more.
+
+### Declared scoped exception — brand palette
+
+`config.json`'s brand palette moves from `#0b1437` / `#38bdf8` to
+**`#0B1B33` / `#38A8E8`**, aligning the report with the site, the LinkedIn
+banner and the brand assets. The previous values were Lovable-era Tailwind
+defaults, not chosen brand colours. This is one data field rather than pure
+rendering, approved and recorded here rather than smuggled in. The test brand
+fixture and the chart fallbacks move with it.
+
+### Test changes
+
+- Four page-count assertions 13 -> 14 (`test_pdf_rendering.py`,
+  `test_jobs.py`): the contents page is a real extra page, and those counts are
+  pinned precisely so a page change cannot pass silently.
+- One palette fixture in `conftest.py`, per the exception above.
+
+No scoring, findings, mapping, narrative, horizon or applicability test
+changed.
+
 ## Version axes
 
 Four numbers appear in every report, and they move on different clocks. Earlier
