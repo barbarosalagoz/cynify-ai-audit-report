@@ -143,7 +143,7 @@ def _build_styles(brand: dict) -> dict:
     s["H3"] = ParagraphStyle("H3", fontName=FONT_SEMIBOLD, fontSize=10.5, textColor=accent, spaceAfter=3, spaceBefore=8)
     s["Body"] = ParagraphStyle("Body", fontName=FONT_REGULAR, fontSize=10, textColor=body_text, leading=15, spaceAfter=6, alignment=TA_JUSTIFY)
     s["BodySmall"] = ParagraphStyle("BodySmall", fontName=FONT_REGULAR, fontSize=8.5, textColor=muted, leading=12, spaceAfter=4)
-    s["Bullet"] = ParagraphStyle("Bullet", parent=s["Body"], leftIndent=12, alignment=0, spaceAfter=3)
+    s["Bullet"] = ParagraphStyle("Bullet", parent=s["Body"], leftIndent=12, bulletIndent=2, alignment=0, spaceAfter=3)
     s["TableHeader"] = ParagraphStyle("TableHeader", fontName=FONT_SEMIBOLD, fontSize=9, textColor=colors.white, leading=11)
     s["TableCell"] = ParagraphStyle("TableCell", fontName=FONT_REGULAR, fontSize=8.5, textColor=body_text, leading=11.5)
     s["ClosingBody"] = ParagraphStyle("ClosingBody", fontName=FONT_REGULAR, fontSize=11, textColor=colors.white, leading=16, alignment=TA_JUSTIFY)
@@ -934,12 +934,21 @@ def _section_gap_analysis(snapshot: ReportSnapshot, narrative: NarrativeOutput, 
             for finding in cat_findings:
                 question_text = question_index[cat.category_id][finding.question_id].text(language)
                 basis_label = i18n.t(BASIS_LABEL_KEYS.get(finding.basis, finding.basis), language)
-                block.append(Paragraph(f"• {_esc(question_text)} — {_esc(basis_label)}", styles["Bullet"]))
+                block.append(
+                    Paragraph(
+                        f"{_esc(question_text)} — {_esc(basis_label)}",
+                        styles["Bullet"], bulletText="\u2022",
+                    )
+                )
 
         # Only the header plus the first two lines are held together. Binding
         # the whole category would push long ones onto a fresh page and leave
         # half-empty pages behind.
-        elements.append(KeepTogether(block[:3]))
+        # A category heading landing in the last centimetres of a page leaves
+        # the reader with a title and nothing under it. Require room for the
+        # heading plus real content, or start the category on the next page.
+        elements.append(CondPageBreak(34 * mm))
+        elements.append(KeepTogether(block[:4]))
         elements.extend(block[3:])
 
         explanation = explanations.get(cat.category_id, "")
