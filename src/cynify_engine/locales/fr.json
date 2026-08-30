@@ -76,19 +76,50 @@
       "policy_governance": "Si des politiques formelles, une responsabilité claire et une supervision existent pour l'usage de l'IA au sein de l'organisation.",
       "access_accounts": "Comment l'accès aux outils d'IA est attribué, authentifié et révoqué.",
       "vendor_assessment": "Si les fournisseurs d'IA sont évalués quant au traitement des données, à la sécurité et aux protections contractuelles.",
-      "training_awareness": "Si les collaborateurs sont en mesure d'utiliser les outils d'IA en toute sécurité et comprennent les risques associés."
+      "training_awareness": "Si les collaborateurs sont en mesure d'utiliser les outils d'IA en toute sécurité et comprennent les risques associés.",
+      "ai_act_transparency": "Si les personnes sont informées qu'elles ont affaire à un système d'IA : information avant le premier échange, marquage des contenus de synthèse et dossier de décision étayant chaque allégation de transparence."
     }
   },
   "glossary": [
-    {"term": "IA fantôme (Shadow AI)", "definition": "Outils d'IA adoptés et utilisés par des collaborateurs sans examen, approbation ou visibilité formelle de la part des équipes informatiques ou sécurité."},
-    {"term": "DPA (Accord de traitement des données)", "definition": "Contrat entre un responsable du traitement et un sous-traitant définissant les modalités de traitement et de protection des données personnelles."},
-    {"term": "Responsable du traitement (Data Controller)", "definition": "L'entité qui détermine les finalités et les moyens du traitement des données personnelles."},
-    {"term": "Sous-traitant (Data Processor)", "definition": "L'entité qui traite des données personnelles pour le compte et selon les instructions d'un responsable du traitement."},
-    {"term": "Données sensibles (catégories particulières)", "definition": "Données personnelles nécessitant une protection renforcée, telles que les données de santé, biométriques ou génétiques."},
-    {"term": "Maîtrise de l'IA (AI Literacy)", "definition": "Les connaissances et compétences nécessaires pour comprendre le fonctionnement des systèmes d'IA, leurs risques, et les utiliser de manière responsable — obligation spécifique prévue par l'EU AI Act."},
-    {"term": "Hiérarchisation des risques (Risk Tiering)", "definition": "Classification des systèmes ou outils d'IA selon leur impact ou risque potentiel, afin d'appliquer des contrôles proportionnés."},
-    {"term": "DLP (Prévention de la perte de données)", "definition": "Contrôles techniques détectant et empêchant la sortie de données sensibles des systèmes de l'organisation."},
-    {"term": "Supervision humaine (Human Oversight)", "definition": "L'exigence qu'une personne puisse examiner de manière significative, intervenir sur, ou annuler le résultat ou la décision d'un système d'IA."},
-    {"term": "Sous-traitant ultérieur (Sub-processor)", "definition": "Tiers engagé par un sous-traitant pour effectuer une partie du traitement pour le compte du responsable du traitement."}
+    {
+      "term": "IA fantôme (Shadow AI)",
+      "definition": "Outils d'IA adoptés et utilisés par des collaborateurs sans examen, approbation ou visibilité formelle de la part des équipes informatiques ou sécurité."
+    },
+    {
+      "term": "DPA (Accord de traitement des données)",
+      "definition": "Contrat entre un responsable du traitement et un sous-traitant définissant les modalités de traitement et de protection des données personnelles."
+    },
+    {
+      "term": "Responsable du traitement (Data Controller)",
+      "definition": "L'entité qui détermine les finalités et les moyens du traitement des données personnelles."
+    },
+    {
+      "term": "Sous-traitant (Data Processor)",
+      "definition": "L'entité qui traite des données personnelles pour le compte et selon les instructions d'un responsable du traitement."
+    },
+    {
+      "term": "Données sensibles (catégories particulières)",
+      "definition": "Données personnelles nécessitant une protection renforcée, telles que les données de santé, biométriques ou génétiques."
+    },
+    {
+      "term": "Maîtrise de l'IA (AI Literacy)",
+      "definition": "Les connaissances et compétences nécessaires pour comprendre le fonctionnement des systèmes d'IA, leurs risques, et les utiliser de manière responsable — obligation spécifique prévue par l'EU AI Act."
+    },
+    {
+      "term": "Hiérarchisation des risques (Risk Tiering)",
+      "definition": "Classification des systèmes ou outils d'IA selon leur impact ou risque potentiel, afin d'appliquer des contrôles proportionnés."
+    },
+    {
+      "term": "DLP (Prévention de la perte de données)",
+      "definition": "Contrôles techniques détectant et empêchant la sortie de données sensibles des systèmes de l'organisation."
+    },
+    {
+      "term": "Supervision humaine (Human Oversight)",
+      "definition": "L'exigence qu'une personne puisse examiner de manière significative, intervenir sur, ou annuler le résultat ou la décision d'un système d'IA."
+    },
+    {
+      "term": "Sous-traitant ultérieur (Sub-processor)",
+      "definition": "Tiers engagé par un sous-traitant pour effectuer une partie du traitement pour le compte du responsable du traitement."
+    }
   ]
 }

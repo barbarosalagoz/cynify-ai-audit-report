@@ -92,6 +92,37 @@ class RegulatoryFramework(str, Enum):
     GDPR = "GDPR"
 
 
+class PenaltyTier(str, Enum):
+    """The Art. 99 penalty band a regulatory reference sits in.
+
+    Carried as report CONTEXT only. It is deliberately NOT an input to
+    severity: findings.py derives severity from the client's answer alone
+    (no/partial/not_assessed), and must keep doing so. A large penalty
+    ceiling is a fact about the article, not evidence about this client's
+    control -- letting it raise severity would manufacture urgency the
+    assessment data does not support. test_regulatory.py asserts that no
+    scoring or findings code path reads this field.
+    """
+
+    ART_5_PROHIBITED = "art_5_prohibited"  # EUR 35M / 7%
+    GENERAL = "general"  # EUR 15M / 3% -- most breaches, incl. Art. 50 and GPAI
+    MISLEADING_INFO = "misleading_info"  # EUR 7.5M / 1%
+
+
+class AccessMode(str, Enum):
+    """Whether a control can be assessed without client system access.
+
+    OUTSIDE_IN controls are testable from public surfaces alone and are what
+    the Article 50 Quick Check sells: no access, no NDA, no evidence request.
+    EVIDENCE controls need something the client hands over. The split is a
+    property of the control itself, not of any one citation, which is why it
+    lives on QuestionTemplate rather than on RegulatoryReference.
+    """
+
+    OUTSIDE_IN = "outside_in"
+    EVIDENCE = "evidence"
+
+
 class ReportType(str, Enum):
     AI_USAGE_RISK_AUDIT = "ai_usage_risk_audit"
 
@@ -137,10 +168,26 @@ class QuestionTemplate(StrictModel):
     question_text: str = Field(min_length=1, max_length=MAX_QUESTION_TEXT_LENGTH)
     weight: float = Field(gt=0, le=10)
 
+    # Defaults keep every pre-existing template entry valid under
+    # extra="forbid": a question that says nothing about access is an
+    # evidence-based control, and one that says nothing about activation is
+    # in force already.
+    access: AccessMode = AccessMode.EVIDENCE
+    activates_on: Optional[date] = None
+
     @field_validator("question_text")
     @classmethod
     def _clean_text(cls, v: str) -> str:
         return reject_control_characters(v, "question_text")
+
+    def is_active(self, as_of: date) -> bool:
+        """A control with a future activation date is dormant: it is not yet
+        law, so it must not be scored, must not raise a finding, and must not
+        appear in the report as a gap. `as_of` is always passed explicitly --
+        never read from the clock here -- so that a report re-run for a past
+        audit date reproduces exactly, and so tests can simulate either side
+        of an activation date without mocking time."""
+        return self.activates_on is None or as_of >= self.activates_on
 
 
 class CategoryTemplate(StrictModel):
@@ -189,6 +236,26 @@ class AssessmentTemplate(StrictModel):
 
     def question_index(self) -> dict[str, dict[str, QuestionTemplate]]:
         return {c.category_id: {q.question_id: q for q in c.questions} for c in self.categories}
+
+    def questions_by_access(
+        self, access: AccessMode, as_of: Optional[date] = None
+    ) -> list[tuple[str, QuestionTemplate]]:
+        """(category_id, question) pairs for one access mode, in template
+        order. The OUTSIDE_IN subset is the Article 50 Quick Check's scope --
+        the controls assessable from public surfaces with no client system
+        access -- so it has to be derivable from the catalog itself rather
+        than duplicated in a product-side list that would drift from it.
+
+        Passing `as_of` filters out controls not yet in force on that date,
+        so a Quick Check run before 2 Dec 2026 does not scope in prohibitions
+        that do not yet apply.
+        """
+        return [
+            (c.category_id, q)
+            for c in self.categories
+            for q in c.questions
+            if q.access is access and (as_of is None or q.is_active(as_of))
+        ]
 
     def category_ids(self) -> set[str]:
         return {c.category_id for c in self.categories}
@@ -361,10 +428,25 @@ class RegulatoryReference(StrictModel):
     applicability_status: ApplicabilityStatus
     review_status: ReviewStatus
 
+    # Report context only -- see PenaltyTier's docstring for why this must
+    # never reach severity derivation.
+    penalty_tier: Optional[PenaltyTier] = None
+
+    # Phase D (Turkiye dual annotation) schema support. Deliberately empty
+    # for now: the Turkish operational sources could not be verified, and an
+    # unverified annotation is exactly what this engine refuses to emit. The
+    # field exists so Phase D can be filled in without a migration.
+    tr_annotation: Optional[str] = None
+
     @field_validator("article_ref")
     @classmethod
     def _clean_article_ref(cls, v: str) -> str:
         return reject_control_characters(v, "article_ref")
+
+    @field_validator("tr_annotation")
+    @classmethod
+    def _clean_tr_annotation(cls, v: Optional[str]) -> Optional[str]:
+        return v if v is None else reject_control_characters(v, "tr_annotation")
 
 
 class RegulatoryMappingSnapshot(StrictModel):

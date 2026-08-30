@@ -22,6 +22,7 @@ class QuestionState(str, Enum):
     NOT_ASSESSED = "not_assessed"  # no response object at all
     NOT_APPLICABLE = "not_applicable"  # response explicitly marked N/A
     INFORMATIONAL = "informational"  # free-text response
+    NOT_YET_IN_FORCE = "not_yet_in_force"  # control's activation date is after audit_date
 
 
 @dataclass(frozen=True)
@@ -34,12 +35,23 @@ class QuestionClassification:
 
 
 def classify(template: AssessmentTemplate, assessment: AssessmentSnapshot) -> list[QuestionClassification]:
+    """Activation is evaluated against `assessment.audit_date` -- never
+    against the wall clock -- so that re-running a report for a past audit
+    reproduces the verdicts that audit reached, and so a control that
+    activates tomorrow never silently appears in yesterday's findings."""
     response_index = {(r.category_id, r.question_id): r for r in assessment.responses}
     out: list[QuestionClassification] = []
     for category in template.categories:
         for question in category.questions:
             response = response_index.get((category.category_id, question.question_id))
-            if response is None:
+            # Checked before the response is read at all: a control that is
+            # not yet law cannot be a gap, and must not become one merely
+            # because nobody answered a question about it. Answering it early
+            # doesn't change that either -- the obligation is what is dormant,
+            # not the client's diligence.
+            if not question.is_active(assessment.audit_date):
+                state = QuestionState.NOT_YET_IN_FORCE
+            elif response is None:
                 state = QuestionState.NOT_ASSESSED
             elif response.answer == AnswerValue.NOT_APPLICABLE:
                 state = QuestionState.NOT_APPLICABLE

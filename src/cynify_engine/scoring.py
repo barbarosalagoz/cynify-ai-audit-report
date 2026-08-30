@@ -92,7 +92,12 @@ def _score_one_category(category_id: str, classifications: list) -> CategoryScor
                     ),
                 )
             )
-        elif c.state == QuestionState.NOT_APPLICABLE:
+        elif c.state in (QuestionState.NOT_APPLICABLE, QuestionState.NOT_YET_IN_FORCE):
+            # Both are excluded from maturity and coverage identically: they
+            # carry no weight and cannot lower a score. They share
+            # not_applicable_count because CategoryScore's shape is part of
+            # the report contract; the ComponentScore explanation below keeps
+            # the two distinguishable in the evidence trail.
             not_applicable += 1
             components.append(
                 ComponentScore(
@@ -100,7 +105,12 @@ def _score_one_category(category_id: str, classifications: list) -> CategoryScor
                     value=0.0,
                     weight=w,
                     contribution=0.0,
-                    explanation="Marked not applicable -- excluded from maturity and coverage.",
+                    explanation=(
+                        "Not yet in force on the audit date -- excluded from maturity "
+                        "and coverage; not a gap."
+                        if c.state == QuestionState.NOT_YET_IN_FORCE
+                        else "Marked not applicable -- excluded from maturity and coverage."
+                    ),
                 )
             )
         else:  # INFORMATIONAL

@@ -76,19 +76,50 @@
       "policy_governance": "Kuruluş genelinde yapay zeka kullanımına yönelik resmi politikaların, net sorumluluk sahiplerinin ve gözetim mekanizmalarının bulunup bulunmadığı.",
       "access_accounts": "Yapay zeka araçlarına erişimin nasıl sağlandığı, doğrulandığı ve iptal edildiği.",
       "vendor_assessment": "Yapay zeka tedarikçilerinin veri işleme, güvenlik ve sözleşmesel korumalar açısından değerlendirilip değerlendirilmediği.",
-      "training_awareness": "Çalışanların yapay zeka araçlarını güvenli şekilde kullanacak donanıma sahip olup olmadığı ve ilgili riskleri anlayıp anlamadığı."
+      "training_awareness": "Çalışanların yapay zeka araçlarını güvenli şekilde kullanacak donanıma sahip olup olmadığı ve ilgili riskleri anlayıp anlamadığı.",
+      "ai_act_transparency": "Kişilere bir yapay zekâ sistemiyle muhatap olduklarının bildirilip bildirilmediği: ilk etkileşimden önce bilgilendirme, sentetik içeriğin işaretlenmesi ve her şeffaflık iddiasının dayandığı karar dosyası."
     }
   },
   "glossary": [
-    {"term": "Gölge Yapay Zeka (Shadow AI)", "definition": "Çalışanlar tarafından BT veya güvenlik ekiplerinin resmi incelemesi, onayı veya bilgisi olmadan benimsenen ve kullanılan yapay zeka araçları."},
-    {"term": "Veri İşleme Sözleşmesi (DPA)", "definition": "Bir veri sorumlusu ile veri işleyen arasında, kişisel verilerin nasıl işleneceğini ve korunacağını belirleyen sözleşme."},
-    {"term": "Veri Sorumlusu (Data Controller)", "definition": "Kişisel verilerin işlenme amaçlarını ve yöntemlerini belirleyen taraf."},
-    {"term": "Veri İşleyen (Data Processor)", "definition": "Kişisel verileri veri sorumlusu adına ve talimatları doğrultusunda işleyen taraf."},
-    {"term": "Özel Nitelikli Kişisel Veri", "definition": "Sağlık, biyometrik veya genetik veriler gibi kanun gereği ek koruma gerektiren kişisel veriler."},
-    {"term": "Yapay Zeka Okuryazarlığı (AI Literacy)", "definition": "Yapay zeka sistemlerinin nasıl çalıştığını, risklerini ve sorumlu şekilde nasıl kullanılacağını anlamak için gereken bilgi ve beceriler — EU AI Act kapsamında özel bir yükümlülüktür."},
-    {"term": "Risk Katmanlandırması (Risk Tiering)", "definition": "Orantılı kontroller uygulayabilmek için yapay zeka sistemlerinin veya araçlarının potansiyel etki ya da zarar düzeyine göre sınıflandırılması."},
-    {"term": "Veri Kaybı Önleme (DLP)", "definition": "Hassas verilerin kuruluş sistemlerinden dışarı çıkmasını tespit eden ve engelleyen teknik kontroller."},
-    {"term": "İnsan Gözetimi (Human Oversight)", "definition": "Bir kişinin bir yapay zeka sisteminin çıktısını veya kararını anlamlı şekilde inceleyebilmesi, müdahale edebilmesi veya geçersiz kılabilmesi gerekliliği."},
-    {"term": "Alt İşleyen (Sub-processor)", "definition": "Veri işleyen tarafından, işlemenin bir kısmını veri sorumlusu adına yürütmek üzere görevlendirilen üçüncü taraf."}
+    {
+      "term": "Gölge Yapay Zeka (Shadow AI)",
+      "definition": "Çalışanlar tarafından BT veya güvenlik ekiplerinin resmi incelemesi, onayı veya bilgisi olmadan benimsenen ve kullanılan yapay zeka araçları."
+    },
+    {
+      "term": "Veri İşleme Sözleşmesi (DPA)",
+      "definition": "Bir veri sorumlusu ile veri işleyen arasında, kişisel verilerin nasıl işleneceğini ve korunacağını belirleyen sözleşme."
+    },
+    {
+      "term": "Veri Sorumlusu (Data Controller)",
+      "definition": "Kişisel verilerin işlenme amaçlarını ve yöntemlerini belirleyen taraf."
+    },
+    {
+      "term": "Veri İşleyen (Data Processor)",
+      "definition": "Kişisel verileri veri sorumlusu adına ve talimatları doğrultusunda işleyen taraf."
+    },
+    {
+      "term": "Özel Nitelikli Kişisel Veri",
+      "definition": "Sağlık, biyometrik veya genetik veriler gibi kanun gereği ek koruma gerektiren kişisel veriler."
+    },
+    {
+      "term": "Yapay Zeka Okuryazarlığı (AI Literacy)",
+      "definition": "Yapay zeka sistemlerinin nasıl çalıştığını, risklerini ve sorumlu şekilde nasıl kullanılacağını anlamak için gereken bilgi ve beceriler — EU AI Act kapsamında özel bir yükümlülüktür."
+    },
+    {
+      "term": "Risk Katmanlandırması (Risk Tiering)",
+      "definition": "Orantılı kontroller uygulayabilmek için yapay zeka sistemlerinin veya araçlarının potansiyel etki ya da zarar düzeyine göre sınıflandırılması."
+    },
+    {
+      "term": "Veri Kaybı Önleme (DLP)",
+      "definition": "Hassas verilerin kuruluş sistemlerinden dışarı çıkmasını tespit eden ve engelleyen teknik kontroller."
+    },
+    {
+      "term": "İnsan Gözetimi (Human Oversight)",
+      "definition": "Bir kişinin bir yapay zeka sisteminin çıktısını veya kararını anlamlı şekilde inceleyebilmesi, müdahale edebilmesi veya geçersiz kılabilmesi gerekliliği."
+    },
+    {
+      "term": "Alt İşleyen (Sub-processor)",
+      "definition": "Veri işleyen tarafından, işlemenin bir kısmını veri sorumlusu adına yürütmek üzere görevlendirilen üçüncü taraf."
+    }
   ]
 }

@@ -76,19 +76,50 @@
       "policy_governance": "Whether formal policies, clear ownership, and oversight exist for AI use across the organization.",
       "access_accounts": "How AI tool access is provisioned, authenticated, and revoked.",
       "vendor_assessment": "Whether AI vendors are vetted for data handling, security, and contractual protections.",
-      "training_awareness": "Whether employees are equipped to use AI tools safely and understand the associated risks."
+      "training_awareness": "Whether employees are equipped to use AI tools safely and understand the associated risks.",
+      "ai_act_transparency": "Whether people are told they are dealing with an AI system: disclosure before the first exchange, marking of synthetic content, and the decision file behind each transparency claim."
     }
   },
   "glossary": [
-    {"term": "Shadow AI", "definition": "AI tools adopted and used by employees without formal review, approval, or visibility from IT or security teams."},
-    {"term": "DPA (Data Processing Agreement)", "definition": "A contract between a data controller and a data processor that sets out how personal data will be processed and protected."},
-    {"term": "Data Controller", "definition": "The entity that determines the purposes and means of processing personal data."},
-    {"term": "Data Processor", "definition": "The entity that processes personal data on behalf of, and under the instructions of, a data controller."},
-    {"term": "Special Category Data", "definition": "Personal data requiring extra protection under law, such as health, biometric, or genetic data."},
-    {"term": "AI Literacy", "definition": "The knowledge and skills needed to understand how AI systems work, their risks, and how to use them responsibly — a specific obligation under the EU AI Act."},
-    {"term": "Risk Tiering", "definition": "Classifying AI systems or tools by their potential impact or harm, in order to apply proportionate controls."},
-    {"term": "DLP (Data Loss Prevention)", "definition": "Technical controls that detect and block sensitive data from leaving an organization's systems."},
-    {"term": "Human Oversight", "definition": "The requirement that a person can meaningfully review, intervene in, or override an AI system's output or decision."},
-    {"term": "Sub-processor", "definition": "A third party engaged by a data processor to carry out part of the processing on the controller's behalf."}
+    {
+      "term": "Shadow AI",
+      "definition": "AI tools adopted and used by employees without formal review, approval, or visibility from IT or security teams."
+    },
+    {
+      "term": "DPA (Data Processing Agreement)",
+      "definition": "A contract between a data controller and a data processor that sets out how personal data will be processed and protected."
+    },
+    {
+      "term": "Data Controller",
+      "definition": "The entity that determines the purposes and means of processing personal data."
+    },
+    {
+      "term": "Data Processor",
+      "definition": "The entity that processes personal data on behalf of, and under the instructions of, a data controller."
+    },
+    {
+      "term": "Special Category Data",
+      "definition": "Personal data requiring extra protection under law, such as health, biometric, or genetic data."
+    },
+    {
+      "term": "AI Literacy",
+      "definition": "The knowledge and skills needed to understand how AI systems work, their risks, and how to use them responsibly — a specific obligation under the EU AI Act."
+    },
+    {
+      "term": "Risk Tiering",
+      "definition": "Classifying AI systems or tools by their potential impact or harm, in order to apply proportionate controls."
+    },
+    {
+      "term": "DLP (Data Loss Prevention)",
+      "definition": "Technical controls that detect and block sensitive data from leaving an organization's systems."
+    },
+    {
+      "term": "Human Oversight",
+      "definition": "The requirement that a person can meaningfully review, intervene in, or override an AI system's output or decision."
+    },
+    {
+      "term": "Sub-processor",
+      "definition": "A third party engaged by a data processor to carry out part of the processing on the controller's behalf."
+    }
   ]
 }
