@@ -539,7 +539,7 @@ def _section_gap_analysis(snapshot: ReportSnapshot, narrative: NarrativeOutput, 
         if cat_findings:
             block.append(Paragraph(i18n.t("gaps_identified", language), styles["H3"]))
             for finding in cat_findings:
-                question_text = question_index[cat.category_id][finding.question_id].question_text
+                question_text = question_index[cat.category_id][finding.question_id].text(language)
                 basis_label = i18n.t(BASIS_LABEL_KEYS.get(finding.basis, finding.basis), language)
                 block.append(Paragraph(f"• {_esc(question_text)} — {_esc(basis_label)}", styles["Bullet"]))
 
@@ -595,7 +595,7 @@ def _section_regulatory_mapping(snapshot: ReportSnapshot, styles: dict) -> list:
         cat_findings = findings_by_cat.get(cat.category_id, [])[:3]
         if cat_findings:
             gaps_html = "<br/>".join(
-                f"• {_esc(question_index[cat.category_id][f.question_id].question_text)}" for f in cat_findings
+                f"• {_esc(question_index[cat.category_id][f.question_id].text(language))}" for f in cat_findings
             )
         else:
             gaps_html = "—"

@@ -4,7 +4,7 @@
   "client_name": "Acme Teknoloji A.Ş.",
   "audit_date": "2026-08-30",
   "template_id": "cynify_ai_usage_risk_audit",
-  "template_version": "1.5.0",
+  "template_version": "1.6.0",
   "responses": [
     {
       "category_id": "ai_tool_inventory",

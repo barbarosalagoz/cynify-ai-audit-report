@@ -1,6 +1,6 @@
 {
   "template_id": "cynify_ai_usage_risk_audit",
-  "template_version": "1.5.0",
+  "template_version": "1.6.0",
   "categories": [
     {
       "category_id": "ai_tool_inventory",
@@ -13,42 +13,74 @@
       "questions": [
         {
           "question_id": "inv_01",
-          "question_text": "Does the organization maintain a current inventory of all AI tools in use?",
+          "question_text": {
+            "en": "Does the organization maintain a current inventory of all AI tools in use?",
+            "tr": "Kuruluş, kullanılan tüm yapay zekâ araçlarının güncel bir envanterini tutuyor mu?",
+            "fr": "L'organisation tient-elle un inventaire à jour de tous les outils d'IA utilisés ?"
+          },
           "weight": 1.5
         },
         {
           "question_id": "inv_02",
-          "question_text": "Are employees prohibited from using unapproved (\"shadow AI\") tools?",
+          "question_text": {
+            "en": "Are employees prohibited from using unapproved (\"shadow AI\") tools?",
+            "tr": "Çalışanların onaylanmamış (\"gölge yapay zekâ\") araçları kullanması yasak mı?",
+            "fr": "Les employés ont-ils l'interdiction d'utiliser des outils non approuvés (« IA fantôme ») ?"
+          },
           "weight": 1.0
         },
         {
           "question_id": "inv_03",
-          "question_text": "Is there a process for employees to request approval of new AI tools?",
+          "question_text": {
+            "en": "Is there a process for employees to request approval of new AI tools?",
+            "tr": "Çalışanların yeni yapay zekâ araçları için onay talep edebileceği bir süreç var mı?",
+            "fr": "Existe-t-il un processus permettant aux employés de demander l'approbation de nouveaux outils d'IA ?"
+          },
           "weight": 1.0
         },
         {
           "question_id": "inv_04",
-          "question_text": "Are AI tools categorized by risk level (e.g., per EU AI Act risk tiers)?",
+          "question_text": {
+            "en": "Are AI tools categorized by risk level (e.g., per EU AI Act risk tiers)?",
+            "tr": "Yapay zekâ araçları risk seviyesine göre sınıflandırılıyor mu (örneğin AB Yapay Zekâ Yasası risk kademelerine göre)?",
+            "fr": "Les outils d'IA sont-ils classés par niveau de risque (par exemple selon les niveaux de risque du règlement européen sur l'IA) ?"
+          },
           "weight": 1.5
         },
         {
           "question_id": "inv_05",
-          "question_text": "Is the AI tool inventory reviewed and updated at least quarterly?",
+          "question_text": {
+            "en": "Is the AI tool inventory reviewed and updated at least quarterly?",
+            "tr": "Yapay zekâ araç envanteri en az üç ayda bir gözden geçirilip güncelleniyor mu?",
+            "fr": "L'inventaire des outils d'IA est-il revu et mis à jour au moins tous les trimestres ?"
+          },
           "weight": 1.0
         },
         {
           "question_id": "inv_06",
-          "question_text": "Does the inventory record which business functions use each AI tool?",
+          "question_text": {
+            "en": "Does the inventory record which business functions use each AI tool?",
+            "tr": "Envanter, her bir yapay zekâ aracını hangi iş birimlerinin kullandığını kaydediyor mu?",
+            "fr": "L'inventaire enregistre-t-il quelles fonctions métier utilisent chaque outil d'IA ?"
+          },
           "weight": 1.0
         },
         {
           "question_id": "inv_07",
-          "question_text": "Are AI browser extensions and plugins included in the inventory?",
+          "question_text": {
+            "en": "Are AI browser extensions and plugins included in the inventory?",
+            "tr": "Yapay zekâ tarayıcı uzantıları ve eklentileri envantere dahil ediliyor mu?",
+            "fr": "Les extensions de navigateur et les plugins d'IA sont-ils inclus dans l'inventaire ?"
+          },
           "weight": 1.0
         },
         {
           "question_id": "inv_08",
-          "question_text": "Does the AI system register record, for every system, the model or provider behind it, its purpose, whether the organization acts as provider or deployer, and its risk tier?",
+          "question_text": {
+            "en": "Does the AI system register record, for every system, the model or provider behind it, its purpose, whether the organization acts as provider or deployer, and its risk tier?",
+            "tr": "Yapay zekâ sistem kaydı, her sistem için arkasındaki modeli veya sağlayıcıyı, amacını, kuruluşun sağlayıcı mı yoksa uygulayıcı mı olduğunu ve risk kademesini kaydediyor mu?",
+            "fr": "Le registre des systèmes d'IA consigne-t-il, pour chaque système, le modèle ou le fournisseur sous-jacent, sa finalité, le rôle de l'organisation (fournisseur ou déployeur) et son niveau de risque ?"
+          },
           "weight": 1.5,
           "access": "evidence"
         }
@@ -65,42 +97,74 @@
       "questions": [
         {
           "question_id": "data_01",
-          "question_text": "Are employees trained not to input customer PII into public AI tools?",
+          "question_text": {
+            "en": "Are employees trained not to input customer PII into public AI tools?",
+            "tr": "Çalışanlar, müşterilere ait kişisel verileri herkese açık yapay zekâ araçlarına girmemeleri konusunda eğitiliyor mu?",
+            "fr": "Les employés sont-ils formés à ne pas saisir de données personnelles de clients dans des outils d'IA publics ?"
+          },
           "weight": 1.5
         },
         {
           "question_id": "data_02",
-          "question_text": "Is there a documented policy defining what data classifications may/may not be used with AI tools?",
+          "question_text": {
+            "en": "Is there a documented policy defining what data classifications may/may not be used with AI tools?",
+            "tr": "Hangi veri sınıflandırmalarının yapay zekâ araçlarıyla kullanılabileceğini ve kullanılamayacağını tanımlayan yazılı bir politika var mı?",
+            "fr": "Existe-t-il une politique documentée définissant quelles classifications de données peuvent ou non être utilisées avec des outils d'IA ?"
+          },
           "weight": 1.5
         },
         {
           "question_id": "data_03",
-          "question_text": "Are technical controls (DLP) in place to detect sensitive data being pasted into AI chat interfaces?",
+          "question_text": {
+            "en": "Are technical controls (DLP) in place to detect sensitive data being pasted into AI chat interfaces?",
+            "tr": "Hassas verilerin yapay zekâ sohbet arayüzlerine yapıştırılmasını tespit edecek teknik kontroller (DLP) mevcut mu?",
+            "fr": "Des contrôles techniques (DLP) sont-ils en place pour détecter le collage de données sensibles dans les interfaces de conversation d'IA ?"
+          },
           "weight": 1.5
         },
         {
           "question_id": "data_04",
-          "question_text": "Has the organization assessed which AI tools train on user-submitted data by default?",
+          "question_text": {
+            "en": "Has the organization assessed which AI tools train on user-submitted data by default?",
+            "tr": "Kuruluş, hangi yapay zekâ araçlarının varsayılan olarak kullanıcı tarafından girilen veriler üzerinde eğitim yaptığını değerlendirdi mi?",
+            "fr": "L'organisation a-t-elle évalué quels outils d'IA s'entraînent par défaut sur les données soumises par les utilisateurs ?"
+          },
           "weight": 1.0
         },
         {
           "question_id": "data_05",
-          "question_text": "Is there a defined data retention and deletion policy for content submitted to AI tools?",
+          "question_text": {
+            "en": "Is there a defined data retention and deletion policy for content submitted to AI tools?",
+            "tr": "Yapay zekâ araçlarına gönderilen içerik için tanımlanmış bir veri saklama ve silme politikası var mı?",
+            "fr": "Existe-t-il une politique définie de conservation et de suppression des contenus soumis aux outils d'IA ?"
+          },
           "weight": 0.5
         },
         {
           "question_id": "data_06",
-          "question_text": "Is there a process for anonymizing or pseudonymizing data before AI use?",
+          "question_text": {
+            "en": "Is there a process for anonymizing or pseudonymizing data before AI use?",
+            "tr": "Verilerin yapay zekâ kullanımından önce anonimleştirilmesi veya takma adlandırılması için bir süreç var mı?",
+            "fr": "Existe-t-il un processus d'anonymisation ou de pseudonymisation des données avant leur utilisation par l'IA ?"
+          },
           "weight": 1.0
         },
         {
           "question_id": "data_07",
-          "question_text": "Are AI-generated outputs reviewed for accidental data leakage before external use?",
+          "question_text": {
+            "en": "Are AI-generated outputs reviewed for accidental data leakage before external use?",
+            "tr": "Yapay zekâ üretimi çıktılar, dışarıda kullanılmadan önce kazara veri sızıntısı açısından inceleniyor mu?",
+            "fr": "Les sorties générées par l'IA sont-elles vérifiées contre les fuites accidentelles de données avant tout usage externe ?"
+          },
           "weight": 1.0
         },
         {
           "question_id": "data_08",
-          "question_text": "Does the organization have visibility into third-party sub-processors used by AI vendors?",
+          "question_text": {
+            "en": "Does the organization have visibility into third-party sub-processors used by AI vendors?",
+            "tr": "Kuruluş, yapay zekâ tedarikçilerinin kullandığı üçüncü taraf alt işleyicileri görebiliyor mu?",
+            "fr": "L'organisation a-t-elle une visibilité sur les sous-traitants ultérieurs utilisés par les fournisseurs d'IA ?"
+          },
           "weight": 1.0
         }
       ]
@@ -116,59 +180,103 @@
       "questions": [
         {
           "question_id": "pol_01",
-          "question_text": "Does the organization have a written AI acceptable use policy?",
+          "question_text": {
+            "en": "Does the organization have a written AI acceptable use policy?",
+            "tr": "Kuruluşun yazılı bir yapay zekâ kabul edilebilir kullanım politikası var mı?",
+            "fr": "L'organisation dispose-t-elle d'une politique écrite d'usage acceptable de l'IA ?"
+          },
           "weight": 1.5
         },
         {
           "question_id": "pol_02",
-          "question_text": "Is there a designated AI governance owner or committee?",
+          "question_text": {
+            "en": "Is there a designated AI governance owner or committee?",
+            "tr": "Belirlenmiş bir yapay zekâ yönetişim sorumlusu veya komitesi var mı?",
+            "fr": "Un responsable ou un comité de gouvernance de l'IA est-il désigné ?"
+          },
           "weight": 1.5
         },
         {
           "question_id": "pol_03",
-          "question_text": "Has a KVKK (Turkish data protection law) impact assessment been conducted for AI use?",
+          "question_text": {
+            "en": "Has a KVKK (Turkish data protection law) impact assessment been conducted for AI use?",
+            "tr": "Yapay zekâ kullanımı için KVKK kapsamında bir etki değerlendirmesi yapıldı mı?",
+            "fr": "Une analyse d'impact au titre de la KVKK (loi turque sur la protection des données) a-t-elle été menée pour l'usage de l'IA ?"
+          },
           "weight": 1.5
         },
         {
           "question_id": "pol_04",
-          "question_text": "Is the organization tracking EU AI Act applicability and risk classification for its AI systems?",
+          "question_text": {
+            "en": "Is the organization tracking EU AI Act applicability and risk classification for its AI systems?",
+            "tr": "Kuruluş, yapay zekâ sistemleri için AB Yapay Zekâ Yasası'nın uygulanabilirliğini ve risk sınıflandırmasını takip ediyor mu?",
+            "fr": "L'organisation suit-elle l'applicabilité du règlement européen sur l'IA et la classification des risques de ses systèmes d'IA ?"
+          },
           "weight": 1.5
         },
         {
           "question_id": "pol_05",
-          "question_text": "Are AI incidents (e.g., hallucinated outputs causing harm) documented and reported?",
+          "question_text": {
+            "en": "Are AI incidents (e.g., hallucinated outputs causing harm) documented and reported?",
+            "tr": "Yapay zekâ olayları (örneğin zarara yol açan halüsinasyon çıktıları) kayıt altına alınıp raporlanıyor mu?",
+            "fr": "Les incidents liés à l'IA (par exemple des sorties hallucinées causant un préjudice) sont-ils documentés et signalés ?"
+          },
           "weight": 1.0
         },
         {
           "question_id": "pol_06",
-          "question_text": "Is there a policy governing the use of AI in HR decisions (hiring, performance)?",
+          "question_text": {
+            "en": "Is there a policy governing the use of AI in HR decisions (hiring, performance)?",
+            "tr": "İnsan kaynakları kararlarında (işe alım, performans) yapay zekâ kullanımını düzenleyen bir politika var mı?",
+            "fr": "Existe-t-il une politique encadrant l'usage de l'IA dans les décisions RH (recrutement, performance) ?"
+          },
           "weight": 1.0
         },
         {
           "question_id": "pol_07",
-          "question_text": "Does the policy require human review before AI-generated content is published externally?",
+          "question_text": {
+            "en": "Does the policy require human review before AI-generated content is published externally?",
+            "tr": "Politika, yapay zekâ üretimi içeriğin dışarıya yayımlanmasından önce insan incelemesini zorunlu kılıyor mu?",
+            "fr": "La politique exige-t-elle une revue humaine avant toute publication externe de contenu généré par l'IA ?"
+          },
           "weight": 1.0
         },
         {
           "question_id": "pol_08",
-          "question_text": "Is the AI policy reviewed and updated at least annually?",
+          "question_text": {
+            "en": "Is the AI policy reviewed and updated at least annually?",
+            "tr": "Yapay zekâ politikası en az yılda bir gözden geçirilip güncelleniyor mu?",
+            "fr": "La politique d'IA est-elle revue et mise à jour au moins une fois par an ?"
+          },
           "weight": 0.5
         },
         {
           "question_id": "pol_09",
-          "question_text": "Has the organization screened its AI systems against the prohibited practices in Article 5 of the EU AI Act, recording for each whether the cumulative conditions of a prohibition are met and whether an exception applies?",
+          "question_text": {
+            "en": "Has the organization screened its AI systems against the prohibited practices in Article 5 of the EU AI Act, recording for each whether the cumulative conditions of a prohibition are met and whether an exception applies?",
+            "tr": "Kuruluş, yapay zekâ sistemlerini AB Yapay Zekâ Yasası'nın 5. maddesindeki yasaklı uygulamalara karşı taradı ve her biri için yasağın kümülatif koşullarının karşılanıp karşılanmadığını ve bir istisnanın uygulanıp uygulanmadığını kayda geçirdi mi?",
+            "fr": "L'organisation a-t-elle examiné ses systèmes d'IA au regard des pratiques interdites par l'article 5 du règlement européen sur l'IA, en consignant pour chacun si les conditions cumulatives d'une interdiction sont réunies et si une exception s'applique ?"
+          },
           "weight": 1.5,
           "access": "evidence"
         },
         {
           "question_id": "pol_10",
-          "question_text": "Do the organization's publicly visible AI features and their published descriptions show no indication of a practice prohibited under Article 5 of the EU AI Act?",
+          "question_text": {
+            "en": "Do the organization's publicly visible AI features and their published descriptions show no indication of a practice prohibited under Article 5 of the EU AI Act?",
+            "tr": "Kuruluşun herkese açık yapay zekâ özellikleri ve bunların yayımlanmış açıklamaları, AB Yapay Zekâ Yasası'nın 5. maddesi kapsamında yasaklanmış bir uygulamaya ilişkin herhangi bir belirti taşımıyor mu?",
+            "fr": "Les fonctionnalités d'IA visibles publiquement de l'organisation et leurs descriptions publiées sont-elles exemptes de tout indice d'une pratique interdite par l'article 5 du règlement européen sur l'IA ?"
+          },
           "weight": 1.0,
           "access": "outside_in"
         },
         {
           "question_id": "pol_11",
-          "question_text": "Has the organization confirmed that no AI system it provides or deploys generates or manipulates non-consensual intimate imagery or child sexual abuse material, as prohibited by Article 5(1), points (ba) and (bb)?",
+          "question_text": {
+            "en": "Has the organization confirmed that no AI system it provides or deploys generates or manipulates non-consensual intimate imagery or child sexual abuse material, as prohibited by Article 5(1), points (ba) and (bb)?",
+            "tr": "Kuruluş, sağladığı veya uyguladığı hiçbir yapay zekâ sisteminin, 5(1) maddesinin (ba) ve (bb) bentlerinde yasaklandığı üzere, rıza dışı mahrem görüntü veya çocuk cinsel istismarı materyali üretmediğini ya da bunları manipüle etmediğini teyit etti mi?",
+            "fr": "L'organisation a-t-elle confirmé qu'aucun système d'IA qu'elle fournit ou déploie ne génère ni ne manipule d'images intimes non consenties ou de matériel pédocriminel, tels qu'interdits par l'article 5, paragraphe 1, points b bis) et b ter) ?"
+          },
           "weight": 1.5,
           "access": "evidence",
           "activates_on": "2026-12-02"
@@ -186,56 +294,92 @@
       "questions": [
         {
           "question_id": "trn_01",
-          "question_text": "Is a person told that they are interacting with an AI system before their first exchange with it, in a clear and distinguishable form, unless that is obvious from the context?",
+          "question_text": {
+            "en": "Is a person told that they are interacting with an AI system before their first exchange with it, in a clear and distinguishable form, unless that is obvious from the context?",
+            "tr": "Bağlamdan açıkça anlaşılmadığı sürece, kişiye bir yapay zekâ sistemiyle etkileşimde olduğu, ilk alışverişten önce açık ve ayırt edilebilir biçimde bildiriliyor mu?",
+            "fr": "Sauf si cela ressort clairement du contexte, la personne est-elle informée qu'elle interagit avec un système d'IA avant son premier échange, sous une forme claire et distinguable ?"
+          },
           "weight": 1.5,
           "access": "outside_in"
         },
         {
           "question_id": "trn_02",
-          "question_text": "Is published deepfake or other synthetic image, audio or video content disclosed as artificially generated or manipulated at the point a viewer first encounters it?",
+          "question_text": {
+            "en": "Is published deepfake or other synthetic image, audio or video content disclosed as artificially generated or manipulated at the point a viewer first encounters it?",
+            "tr": "Yayımlanan derin sahte veya diğer sentetik görsel, ses ya da video içeriği, izleyicinin onunla ilk karşılaştığı noktada yapay olarak üretilmiş veya değiştirilmiş olarak bildiriliyor mu?",
+            "fr": "Les contenus publiés de type hypertrucage ou autres images, sons ou vidéos synthétiques sont-ils signalés comme générés ou manipulés artificiellement dès le premier contact du spectateur avec eux ?"
+          },
           "weight": 1.5,
           "access": "outside_in"
         },
         {
           "question_id": "trn_03",
-          "question_text": "Is AI-generated text published to inform the public on matters of public interest disclosed as such, unless a documented human review process and a named person holding editorial responsibility apply?",
+          "question_text": {
+            "en": "Is AI-generated text published to inform the public on matters of public interest disclosed as such, unless a documented human review process and a named person holding editorial responsibility apply?",
+            "tr": "Kamuyu kamu yararına konularda bilgilendirmek amacıyla yayımlanan yapay zekâ üretimi metin, belgelenmiş bir insan inceleme süreci ve editoryal sorumluluğu taşıyan adı belirtilmiş bir kişi bulunmadığı sürece, bu niteliğiyle bildiriliyor mu?",
+            "fr": "Les textes générés par IA et publiés dans le but d'informer le public sur des questions d'intérêt public sont-ils signalés comme tels, sauf lorsqu'un processus documenté de revue humaine et une personne nommément responsable de la publication s'appliquent ?"
+          },
           "weight": 1.5,
           "access": "outside_in"
         },
         {
           "question_id": "trn_04",
-          "question_text": "Do generative AI systems the organization provides mark their outputs in a machine-readable format using more than one technique, for example signed metadata together with a watermark or provenance record?",
+          "question_text": {
+            "en": "Do generative AI systems the organization provides mark their outputs in a machine-readable format using more than one technique, for example signed metadata together with a watermark or provenance record?",
+            "tr": "Kuruluşun sağladığı üretken yapay zekâ sistemleri, çıktılarını birden fazla teknik kullanarak makine tarafından okunabilir biçimde işaretliyor mu; örneğin imzalı üst veri ile birlikte filigran veya köken kaydı?",
+            "fr": "Les systèmes d'IA générative fournis par l'organisation marquent-ils leurs sorties dans un format lisible par machine en recourant à plusieurs techniques, par exemple des métadonnées signées associées à un filigrane ou à un enregistrement de provenance ?"
+          },
           "weight": 1.5,
           "access": "evidence"
         },
         {
           "question_id": "trn_05",
-          "question_text": "Is the market-placement date of each generative AI system recorded, establishing whether it falls inside the transitional period for machine-readable marking that ends on 2 December 2026?",
+          "question_text": {
+            "en": "Is the market-placement date of each generative AI system recorded, establishing whether it falls inside the transitional period for machine-readable marking that ends on 2 December 2026?",
+            "tr": "Her üretken yapay zekâ sisteminin piyasaya arz tarihi, makine tarafından okunabilir işaretleme için 2 Aralık 2026'da sona eren geçiş dönemine girip girmediğini ortaya koyacak biçimde kayıt altına alınıyor mu?",
+            "fr": "La date de mise sur le marché de chaque système d'IA générative est-elle consignée, permettant d'établir s'il relève de la période transitoire de marquage lisible par machine qui s'achève le 2 décembre 2026 ?"
+          },
           "weight": 1.0,
           "access": "evidence"
         },
         {
           "question_id": "trn_06",
-          "question_text": "Is machine-readable marking now implemented on every generative AI system the organization provides, including those placed on the market before 2 August 2026?",
+          "question_text": {
+            "en": "Is machine-readable marking now implemented on every generative AI system the organization provides, including those placed on the market before 2 August 2026?",
+            "tr": "Makine tarafından okunabilir işaretleme, 2 Ağustos 2026'dan önce piyasaya sürülenler dâhil olmak üzere kuruluşun sağladığı her üretken yapay zekâ sisteminde artık uygulanıyor mu?",
+            "fr": "Le marquage lisible par machine est-il désormais mis en œuvre sur chaque système d'IA générative fourni par l'organisation, y compris ceux mis sur le marché avant le 2 août 2026 ?"
+          },
           "weight": 1.5,
           "access": "evidence",
           "activates_on": "2026-12-02"
         },
         {
           "question_id": "trn_07",
-          "question_text": "Are people exposed to an emotion recognition or biometric categorisation system informed of its operation before or at the time they are exposed to it?",
+          "question_text": {
+            "en": "Are people exposed to an emotion recognition or biometric categorisation system informed of its operation before or at the time they are exposed to it?",
+            "tr": "Duygu tanıma veya biyometrik sınıflandırma sistemine maruz kalan kişiler, sistemin işleyişi hakkında maruz kalmadan önce veya maruz kaldıkları anda bilgilendiriliyor mu?",
+            "fr": "Les personnes exposées à un système de reconnaissance des émotions ou de catégorisation biométrique sont-elles informées de son fonctionnement avant ou au moment de leur exposition ?"
+          },
           "weight": 1.0,
           "access": "evidence"
         },
         {
           "question_id": "trn_08",
-          "question_text": "Where the organization deploys a third-party generative AI system, are the provider's machine-readable marks preserved rather than stripped or suppressed by its own front-end or publishing pipeline?",
+          "question_text": {
+            "en": "Where the organization deploys a third-party generative AI system, are the provider's machine-readable marks preserved rather than stripped or suppressed by its own front-end or publishing pipeline?",
+            "tr": "Kuruluş üçüncü taraf bir üretken yapay zekâ sistemi kullandığında, sağlayıcının makine tarafından okunabilir işaretleri kendi ön yüzü veya yayın hattı tarafından kaldırılmak ya da bastırılmak yerine korunuyor mu?",
+            "fr": "Lorsque l'organisation déploie un système d'IA générative tiers, les marques lisibles par machine du fournisseur sont-elles préservées plutôt que supprimées ou masquées par son propre front-end ou sa chaîne de publication ?"
+          },
           "weight": 1.0,
           "access": "evidence"
         },
         {
           "question_id": "trn_09",
-          "question_text": "Does the organization hold a written Article 50 decision file per system, recording placement rationale, approved wording, alternatives considered, who approved it and when, and a review trigger?",
+          "question_text": {
+            "en": "Does the organization hold a written Article 50 decision file per system, recording placement rationale, approved wording, alternatives considered, who approved it and when, and a review trigger?",
+            "tr": "Kuruluş, her sistem için konumlandırma gerekçesini, onaylanan metni, değerlendirilen alternatifleri, onaylayanı ve onay tarihini ve bir inceleme tetikleyicisini kaydeden yazılı bir Madde 50 karar dosyası tutuyor mu?",
+            "fr": "L'organisation tient-elle, pour chaque système, un dossier de décision écrit au titre de l'article 50, consignant la justification du placement, la formulation approuvée, les alternatives envisagées, l'auteur et la date de l'approbation, ainsi qu'un déclencheur de réexamen ?"
+          },
           "weight": 1.5,
           "access": "evidence"
         }
@@ -252,37 +396,65 @@
       "questions": [
         {
           "question_id": "acc_01",
-          "question_text": "Are AI tool accounts provisioned through centralized identity management (SSO)?",
+          "question_text": {
+            "en": "Are AI tool accounts provisioned through centralized identity management (SSO)?",
+            "tr": "Yapay zekâ araç hesapları merkezî kimlik yönetimi (SSO) üzerinden mi açılıyor?",
+            "fr": "Les comptes des outils d'IA sont-ils provisionnés via une gestion centralisée des identités (SSO) ?"
+          },
           "weight": 1.5
         },
         {
           "question_id": "acc_02",
-          "question_text": "Is multi-factor authentication required for AI tool accounts?",
+          "question_text": {
+            "en": "Is multi-factor authentication required for AI tool accounts?",
+            "tr": "Yapay zekâ araç hesapları için çok faktörlü kimlik doğrulama zorunlu mu?",
+            "fr": "L'authentification multifacteur est-elle exigée pour les comptes des outils d'IA ?"
+          },
           "weight": 1.5
         },
         {
           "question_id": "acc_03",
-          "question_text": "Are AI tool accounts deprovisioned promptly when employees leave?",
+          "question_text": {
+            "en": "Are AI tool accounts deprovisioned promptly when employees leave?",
+            "tr": "Çalışanlar ayrıldığında yapay zekâ araç hesapları gecikmeden kapatılıyor mu?",
+            "fr": "Les comptes des outils d'IA sont-ils désactivés sans délai au départ d'un employé ?"
+          },
           "weight": 1.0
         },
         {
           "question_id": "acc_04",
-          "question_text": "Is access to AI tools restricted based on role/need (least privilege)?",
+          "question_text": {
+            "en": "Is access to AI tools restricted based on role/need (least privilege)?",
+            "tr": "Yapay zekâ araçlarına erişim role ve ihtiyaca göre kısıtlanıyor mu (en az ayrıcalık)?",
+            "fr": "L'accès aux outils d'IA est-il restreint selon le rôle et le besoin (moindre privilège) ?"
+          },
           "weight": 1.0
         },
         {
           "question_id": "acc_05",
-          "question_text": "Are personal (non-corporate) AI accounts prohibited for business use?",
+          "question_text": {
+            "en": "Are personal (non-corporate) AI accounts prohibited for business use?",
+            "tr": "Kişisel (kuruma ait olmayan) yapay zekâ hesaplarının iş amaçlı kullanımı yasak mı?",
+            "fr": "L'usage professionnel de comptes d'IA personnels (non professionnels) est-il interdit ?"
+          },
           "weight": 1.0
         },
         {
           "question_id": "acc_06",
-          "question_text": "Is there logging/audit trail of AI tool usage per account?",
+          "question_text": {
+            "en": "Is there logging/audit trail of AI tool usage per account?",
+            "tr": "Hesap bazında yapay zekâ aracı kullanımına ilişkin günlük kaydı veya denetim izi tutuluyor mu?",
+            "fr": "Existe-t-il une journalisation ou une piste d'audit de l'utilisation des outils d'IA par compte ?"
+          },
           "weight": 1.0
         },
         {
           "question_id": "acc_07",
-          "question_text": "Are API keys for AI services stored in a secrets manager rather than in code/config files?",
+          "question_text": {
+            "en": "Are API keys for AI services stored in a secrets manager rather than in code/config files?",
+            "tr": "Yapay zekâ hizmetlerine ait API anahtarları, kod veya yapılandırma dosyaları yerine bir sır yöneticisinde mi saklanıyor?",
+            "fr": "Les clés d'API des services d'IA sont-elles stockées dans un gestionnaire de secrets plutôt que dans le code ou les fichiers de configuration ?"
+          },
           "weight": 1.0
         }
       ]
@@ -298,42 +470,74 @@
       "questions": [
         {
           "question_id": "ven_01",
-          "question_text": "Are AI vendors required to sign a Data Processing Agreement (DPA)?",
+          "question_text": {
+            "en": "Are AI vendors required to sign a Data Processing Agreement (DPA)?",
+            "tr": "Yapay zekâ tedarikçilerinden bir Veri İşleme Sözleşmesi (DPA) imzalamaları isteniyor mu?",
+            "fr": "Les fournisseurs d'IA sont-ils tenus de signer un accord de traitement des données (DPA) ?"
+          },
           "weight": 1.5
         },
         {
           "question_id": "ven_02",
-          "question_text": "Has the organization reviewed each AI vendor's data retention and training policies?",
+          "question_text": {
+            "en": "Has the organization reviewed each AI vendor's data retention and training policies?",
+            "tr": "Kuruluş, her yapay zekâ tedarikçisinin veri saklama ve model eğitimi politikalarını inceledi mi?",
+            "fr": "L'organisation a-t-elle examiné les politiques de conservation des données et d'entraînement de chaque fournisseur d'IA ?"
+          },
           "weight": 1.5
         },
         {
           "question_id": "ven_03",
-          "question_text": "Are AI vendors assessed for SOC 2 / ISO 27001 or equivalent certification?",
+          "question_text": {
+            "en": "Are AI vendors assessed for SOC 2 / ISO 27001 or equivalent certification?",
+            "tr": "Yapay zekâ tedarikçileri SOC 2 / ISO 27001 veya eşdeğer sertifikasyon açısından değerlendiriliyor mu?",
+            "fr": "Les fournisseurs d'IA sont-ils évalués au regard d'une certification SOC 2 / ISO 27001 ou équivalente ?"
+          },
           "weight": 1.0
         },
         {
           "question_id": "ven_04",
-          "question_text": "Is there a vendor risk scoring process specific to AI tools?",
+          "question_text": {
+            "en": "Is there a vendor risk scoring process specific to AI tools?",
+            "tr": "Yapay zekâ araçlarına özgü bir tedarikçi risk puanlama süreci var mı?",
+            "fr": "Existe-t-il un processus de notation du risque fournisseur propre aux outils d'IA ?"
+          },
           "weight": 1.0
         },
         {
           "question_id": "ven_05",
-          "question_text": "Are data residency requirements (e.g., EU/Turkey data localization) verified for each AI vendor?",
+          "question_text": {
+            "en": "Are data residency requirements (e.g., EU/Turkey data localization) verified for each AI vendor?",
+            "tr": "Veri yerleşimi gereklilikleri (örneğin AB/Türkiye veri yerelleştirmesi) her yapay zekâ tedarikçisi için doğrulanıyor mu?",
+            "fr": "Les exigences de localisation des données (par exemple la localisation UE/Turquie) sont-elles vérifiées pour chaque fournisseur d'IA ?"
+          },
           "weight": 1.5
         },
         {
           "question_id": "ven_06",
-          "question_text": "Is there a documented process for offboarding an AI vendor (data deletion verification)?",
+          "question_text": {
+            "en": "Is there a documented process for offboarding an AI vendor (data deletion verification)?",
+            "tr": "Bir yapay zekâ tedarikçisiyle ilişkiyi sonlandırmak için belgelenmiş bir süreç (veri silme doğrulaması) var mı?",
+            "fr": "Existe-t-il un processus documenté de sortie d'un fournisseur d'IA (vérification de la suppression des données) ?"
+          },
           "weight": 1.0
         },
         {
           "question_id": "ven_07",
-          "question_text": "Are AI vendor contracts reviewed by legal/compliance before signature?",
+          "question_text": {
+            "en": "Are AI vendor contracts reviewed by legal/compliance before signature?",
+            "tr": "Yapay zekâ tedarikçi sözleşmeleri imzalanmadan önce hukuk/uyum birimi tarafından inceleniyor mu?",
+            "fr": "Les contrats des fournisseurs d'IA sont-ils examinés par le service juridique ou conformité avant signature ?"
+          },
           "weight": 1.0
         },
         {
           "question_id": "ven_08",
-          "question_text": "Do AI vendor contracts include liability provisions specific to AI-generated errors or data breaches?",
+          "question_text": {
+            "en": "Do AI vendor contracts include liability provisions specific to AI-generated errors or data breaches?",
+            "tr": "Yapay zekâ tedarikçi sözleşmeleri, yapay zekâ kaynaklı hatalara veya veri ihlallerine özgü sorumluluk hükümleri içeriyor mu?",
+            "fr": "Les contrats des fournisseurs d'IA comportent-ils des clauses de responsabilité propres aux erreurs générées par l'IA ou aux violations de données ?"
+          },
           "weight": 0.5
         }
       ]
@@ -349,42 +553,74 @@
       "questions": [
         {
           "question_id": "tra_01",
-          "question_text": "Do employees receive mandatory AI usage training upon onboarding?",
+          "question_text": {
+            "en": "Do employees receive mandatory AI usage training upon onboarding?",
+            "tr": "Çalışanlar işe başlangıçta zorunlu yapay zekâ kullanım eğitimi alıyor mu?",
+            "fr": "Les employés reçoivent-ils une formation obligatoire à l'usage de l'IA lors de leur intégration ?"
+          },
           "weight": 1.5
         },
         {
           "question_id": "tra_02",
-          "question_text": "Is there recurring (at least annual) AI risk awareness training?",
+          "question_text": {
+            "en": "Is there recurring (at least annual) AI risk awareness training?",
+            "tr": "Düzenli olarak tekrarlanan (en az yılda bir) yapay zekâ risk farkındalığı eğitimi veriliyor mu?",
+            "fr": "Une formation récurrente (au moins annuelle) de sensibilisation aux risques de l'IA est-elle dispensée ?"
+          },
           "weight": 1.0
         },
         {
           "question_id": "tra_03",
-          "question_text": "Are employees trained to recognize AI hallucination risks in generated content?",
+          "question_text": {
+            "en": "Are employees trained to recognize AI hallucination risks in generated content?",
+            "tr": "Çalışanlar, üretilen içerikteki yapay zekâ halüsinasyon risklerini fark etmek üzere eğitiliyor mu?",
+            "fr": "Les employés sont-ils formés à reconnaître les risques d'hallucination de l'IA dans les contenus générés ?"
+          },
           "weight": 1.0
         },
         {
           "question_id": "tra_04",
-          "question_text": "Is there specific training on KVKK/GDPR obligations when using AI tools?",
+          "question_text": {
+            "en": "Is there specific training on KVKK/GDPR obligations when using AI tools?",
+            "tr": "Yapay zekâ araçları kullanılırken doğan KVKK/GDPR yükümlülüklerine ilişkin özel bir eğitim var mı?",
+            "fr": "Une formation spécifique aux obligations KVKK/RGPD lors de l'utilisation d'outils d'IA est-elle prévue ?"
+          },
           "weight": 1.0
         },
         {
           "question_id": "tra_05",
-          "question_text": "Are managers trained on appropriate AI use in performance/HR decisions?",
+          "question_text": {
+            "en": "Are managers trained on appropriate AI use in performance/HR decisions?",
+            "tr": "Yöneticiler, performans ve insan kaynakları kararlarında yapay zekânın uygun kullanımı konusunda eğitiliyor mu?",
+            "fr": "Les managers sont-ils formés à l'usage approprié de l'IA dans les décisions de performance et RH ?"
+          },
           "weight": 1.0
         },
         {
           "question_id": "tra_06",
-          "question_text": "Is there a clear internal channel for employees to report AI misuse or concerns?",
+          "question_text": {
+            "en": "Is there a clear internal channel for employees to report AI misuse or concerns?",
+            "tr": "Çalışanların yapay zekâ kötüye kullanımını veya endişelerini bildirebileceği açık bir kurum içi kanal var mı?",
+            "fr": "Existe-t-il un canal interne clair permettant aux employés de signaler un usage abusif de l'IA ou leurs préoccupations ?"
+          },
           "weight": 1.0
         },
         {
           "question_id": "tra_07",
-          "question_text": "Does training completion get tracked and reported to leadership?",
+          "question_text": {
+            "en": "Does training completion get tracked and reported to leadership?",
+            "tr": "Eğitim tamamlanma durumu takip edilip üst yönetime raporlanıyor mu?",
+            "fr": "L'achèvement des formations est-il suivi et communiqué à la direction ?"
+          },
           "weight": 0.5
         },
         {
           "question_id": "tra_08",
-          "question_text": "Are AI literacy measures documented per role, with dated training records and the version of the material delivered, rather than a single general-purpose induction video?",
+          "question_text": {
+            "en": "Are AI literacy measures documented per role, with dated training records and the version of the material delivered, rather than a single general-purpose induction video?",
+            "tr": "Yapay zekâ okuryazarlığı önlemleri, tek bir genel amaçlı tanıtım videosu yerine, rol bazında ve tarihli eğitim kayıtları ile sunulan materyalin sürümü belirtilerek belgeleniyor mu?",
+            "fr": "Les mesures de maîtrise de l'IA sont-elles documentées par rôle, avec des registres de formation datés et la version du support dispensé, plutôt qu'une simple vidéo d'accueil générique ?"
+          },
           "weight": 1.5,
           "access": "evidence"
         }

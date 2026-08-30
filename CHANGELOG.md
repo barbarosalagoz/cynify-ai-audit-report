@@ -41,6 +41,44 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Engine 2.1.0 / Catalog 1.6.0 — 2026-08-30
+
+#### Changed
+
+- **`question_text` is now localized per locale, like `CategoryTemplate.name`.**
+  This is a **catalog version bump and therefore a report-comparability event**:
+  the question set is unchanged, but the field's shape is, and an assessment
+  snapshot pins `template_id@template_version` exactly.
+
+  The Turkish sample report rendered all 68 of its control questions in English,
+  under Turkish headings, with Turkish verdicts appended — "Does the organization
+  maintain a current inventory of all AI tools in use? — kısmen mevcut". The
+  cause was structural rather than a missing translation: `question_text` was a
+  bare `str`, so there was nowhere for a translation to live, and no validation
+  could see the problem because a string is a string.
+
+  All 59 questions are now translated into Turkish and French. The locale
+  contract mirrors category names exactly — every entry in `SUPPORTED_LOCALES`
+  is required — rather than introducing a second, weaker rule for questions.
+  `QuestionTemplate.text(locale)` is the accessor the PDF builder calls; it
+  falls back to English so a locale gap degrades one line rather than failing
+  the job, though the validator makes that unreachable for a shipped catalog.
+
+- Three guards on the shipped catalog: every question carries every supported
+  locale; no locale merely repeats the English string (copying is the cheapest
+  way to satisfy a coverage check while rendering exactly as badly); and
+  `text()` returns the requested locale rather than silently falling back.
+
+- **Narrative generation is streamed.** Rendering Turkish failed outright: every
+  attempt hit the 45s `HARD_TIMEOUT_SECONDS` and surfaced as
+  `narrative_validation_failed`, which named the wrong thing entirely. The
+  Turkish narrative takes 57.1s; English finished just under the line, so the
+  failure looked locale-specific and was not. The call now streams and assembles
+  with `get_final_message()`, and the ceiling moved to 180s as a genuine bound on
+  a stuck stream rather than one the happy path runs into.
+
+- Sample reports regenerated from this catalog: English 21pp, Turkish 20pp.
+
 ### Engine 2.1.0 / Catalog 1.5.0 — 2026-08-30
 
 #### Added

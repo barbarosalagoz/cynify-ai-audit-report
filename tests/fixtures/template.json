@@ -4,22 +4,78 @@
   "categories": [
     {
       "category_id": "cat_a",
-      "name": {"en": "Category A", "tr": "Kategori A", "fr": "Catégorie A"},
+      "name": {
+        "en": "Category A",
+        "tr": "Kategori A",
+        "fr": "Catégorie A"
+      },
       "category_weight": 60,
       "questions": [
-        {"question_id": "a_01", "question_text": "Is control A1 in place?", "weight": 2.0},
-        {"question_id": "a_02", "question_text": "Is control A2 in place?", "weight": 1.0},
-        {"question_id": "a_03", "question_text": "Is control A3 applicable at all?", "weight": 1.0},
-        {"question_id": "a_04", "question_text": "Describe any additional context.", "weight": 1.0}
+        {
+          "question_id": "a_01",
+          "question_text": {
+            "en": "Is control A1 in place?",
+            "tr": "Is control A1 in place?",
+            "fr": "Is control A1 in place?"
+          },
+          "weight": 2.0
+        },
+        {
+          "question_id": "a_02",
+          "question_text": {
+            "en": "Is control A2 in place?",
+            "tr": "Is control A2 in place?",
+            "fr": "Is control A2 in place?"
+          },
+          "weight": 1.0
+        },
+        {
+          "question_id": "a_03",
+          "question_text": {
+            "en": "Is control A3 applicable at all?",
+            "tr": "Is control A3 applicable at all?",
+            "fr": "Is control A3 applicable at all?"
+          },
+          "weight": 1.0
+        },
+        {
+          "question_id": "a_04",
+          "question_text": {
+            "en": "Describe any additional context.",
+            "tr": "Describe any additional context.",
+            "fr": "Describe any additional context."
+          },
+          "weight": 1.0
+        }
       ]
     },
     {
       "category_id": "cat_b",
-      "name": {"en": "Category B", "tr": "Kategori B", "fr": "Catégorie B"},
+      "name": {
+        "en": "Category B",
+        "tr": "Kategori B",
+        "fr": "Catégorie B"
+      },
       "category_weight": 40,
       "questions": [
-        {"question_id": "b_01", "question_text": "Is control B1 in place?", "weight": 1.5},
-        {"question_id": "b_02", "question_text": "Is control B2 in place?", "weight": 1.0}
+        {
+          "question_id": "b_01",
+          "question_text": {
+            "en": "Is control B1 in place?",
+            "tr": "Is control B1 in place?",
+            "fr": "Is control B1 in place?"
+          },
+          "weight": 1.5
+        },
+        {
+          "question_id": "b_02",
+          "question_text": {
+            "en": "Is control B2 in place?",
+            "tr": "Is control B2 in place?",
+            "fr": "Is control B2 in place?"
+          },
+          "weight": 1.0
+        }
       ]
     }
   ]
