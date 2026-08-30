@@ -17,7 +17,8 @@ SRC_DIR = Path(__file__).resolve().parent.parent / "src"
 if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 
-from cynify_engine.models import (  # noqa: E402
+from cynify_engine.models import (
+    SUPPORTED_LOCALES,  # noqa: E402
     ApplicabilityStatus,
     AssessmentSnapshot,
     AssessmentTemplate,
@@ -36,6 +37,17 @@ from cynify_engine.models import (  # noqa: E402
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
 
+def qtext(text: str) -> dict[str, str]:
+    """Localized question text for synthetic fixtures.
+
+    question_text is a per-locale dict like category names, so the fixtures
+    have to supply every supported locale. These are test controls with no
+    real translation, so the same string stands in for all three -- what is
+    under test here is scoring and structure, not wording.
+    """
+    return {loc: text for loc in SUPPORTED_LOCALES}
+
+
 @pytest.fixture
 def small_template() -> AssessmentTemplate:
     return AssessmentTemplate(
@@ -47,10 +59,10 @@ def small_template() -> AssessmentTemplate:
                 name={"en": "Category A", "tr": "Kategori A", "fr": "Catégorie A"},
                 category_weight=60,
                 questions=[
-                    QuestionTemplate(question_id="a_01", question_text="Is control A1 in place?", weight=2.0),
-                    QuestionTemplate(question_id="a_02", question_text="Is control A2 in place?", weight=1.0),
-                    QuestionTemplate(question_id="a_03", question_text="Is control A3 applicable at all?", weight=1.0),
-                    QuestionTemplate(question_id="a_04", question_text="Describe any additional context.", weight=1.0),
+                    QuestionTemplate(question_id="a_01", question_text=qtext("Is control A1 in place?"), weight=2.0),
+                    QuestionTemplate(question_id="a_02", question_text=qtext("Is control A2 in place?"), weight=1.0),
+                    QuestionTemplate(question_id="a_03", question_text=qtext("Is control A3 applicable at all?"), weight=1.0),
+                    QuestionTemplate(question_id="a_04", question_text=qtext("Describe any additional context."), weight=1.0),
                 ],
             ),
             CategoryTemplate(
@@ -58,8 +70,8 @@ def small_template() -> AssessmentTemplate:
                 name={"en": "Category B", "tr": "Kategori B", "fr": "Catégorie B"},
                 category_weight=40,
                 questions=[
-                    QuestionTemplate(question_id="b_01", question_text="Is control B1 in place?", weight=1.5),
-                    QuestionTemplate(question_id="b_02", question_text="Is control B2 in place?", weight=1.0),
+                    QuestionTemplate(question_id="b_01", question_text=qtext("Is control B1 in place?"), weight=1.5),
+                    QuestionTemplate(question_id="b_02", question_text=qtext("Is control B2 in place?"), weight=1.0),
                 ],
             ),
         ],

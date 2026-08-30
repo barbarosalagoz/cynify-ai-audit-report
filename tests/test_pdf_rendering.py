@@ -44,10 +44,11 @@ def test_pdf_builds_and_validates_for_every_locale(small_template, small_assessm
     build_pdf(str(out_path), snapshot, narrative, chart_paths, report_config)
 
     page_count = validate_pdf(str(out_path))
-    # 11 since the Art. 50 AI generation notice was added to the methodology
-    # section (catalog 1.3.0). The count is pinned deliberately: a silent page
-    # change usually means a section was dropped or duplicated.
-    assert page_count == 11
+    # 13: 11 after the Art. 50 AI generation notice (catalog 1.3.0), plus the
+    # regulatory timeline and regulatory horizon sections (catalog 1.5.0). The
+    # count is pinned deliberately: a silent page change usually means a
+    # section was dropped or duplicated.
+    assert page_count == 13
 
 
 def test_turkish_glyphs_render(small_template, small_assessment, regulatory_mapping, brand, report_config, tmp_path):

@@ -49,6 +49,7 @@ from reportlab.platypus import (
     BaseDocTemplate,
     Frame,
     Image,
+    KeepTogether,
     NextPageTemplate,
     PageBreak,
     PageTemplate,
@@ -61,8 +62,9 @@ from reportlab.platypus import (
 from . import i18n
 from .findings import Finding
 from .models import ExposureLevel, NarrativeOutput, RegulatoryFramework, ReportSnapshot
+from .horizon import TIMELINE, MilestoneBasis, controls_for, relevant_horizon, timeline
 from .regulatory import NOT_APPLICABLE_DASH, CategoryRegulatoryMapping, MappingStatus, ReferenceBasis, resolve_all
-from .scoring import risk_level
+from .scoring import STRONG_BAND_MIN, maturity_band, risk_level
 
 # Risk semantics live ONLY here -- as chip colors -- never in chart fills.
 RISK_COLORS = {
@@ -289,19 +291,32 @@ def _table_style(primary_hex: str) -> TableStyle:
             ("VALIGN", (0, 0), (-1, -1), "TOP"),
             ("LEFTPADDING", (0, 0), (-1, -1), 5),
             ("RIGHTPADDING", (0, 0), (-1, -1), 5),
-            ("TOPPADDING", (0, 0), (-1, -1), 5),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+            ("TOPPADDING", (0, 0), (-1, -1), 7),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 7),
         ]
     )
 
 
 def _localized_mapping_cell(mapping: CategoryRegulatoryMapping, framework: RegulatoryFramework, language: str) -> str:
+    """Returns cell TEXT. See _mapping_cell_markup for the rendered form --
+    an unresolved cell must not look like a citation."""
     status = mapping.status(framework)
     if status == MappingStatus.RESOLVED:
         return ", ".join(mapping.refs(framework))
     if status == MappingStatus.NOT_APPLICABLE:
         return NOT_APPLICABLE_DASH
     return i18n.t("requires_legal_review", language)
+
+
+def _mapping_cell_markup(mapping: CategoryRegulatoryMapping, framework: RegulatoryFramework, language: str) -> str:
+    """Renders an unresolved cell muted and bracketed, matching the treatment
+    on the public /evidence page. A reader must be able to tell at a glance
+    that nothing was established here -- rendering it in the same weight as a
+    real article reference would let an absence read as a citation."""
+    text = _esc(_localized_mapping_cell(mapping, framework, language))
+    if mapping.status(framework) == MappingStatus.REQUIRES_REVIEW:
+        return f'<i><font color="#64748b">— {text} —</font></i>'
+    return text
 
 
 def _basis_lines(resolved: dict[str, CategoryRegulatoryMapping], language: str) -> list[str]:
@@ -361,8 +376,14 @@ def _section_report_details_and_methodology(snapshot: ReportSnapshot, styles: di
     scope = f"{snapshot.assessment.client_name} — {snapshot.assessment.audit_date.isoformat()}"
     rows = [
         (i18n.t("label_scope", language), scope),
-        (i18n.t("label_template", language), f"{snapshot.template.template_id} @ {snapshot.template.template_version}"),
-        (i18n.t("label_scoring_version", language), snapshot.score.score_version),
+        # Four version axes, grouped and labelled for what they actually are.
+        # "Template" was the old label and told a client nothing; the number it
+        # carries is the control catalog. The phantom "glossary v..." and
+        # "EU AI Act timeline v..." axes an earlier build emitted are gone --
+        # neither has a source in this codebase.
+        (i18n.t("label_engine_release", language), snapshot.engine_version),
+        (i18n.t("label_control_catalog", language), snapshot.template.template_version),
+        (i18n.t("label_scoring_model", language), snapshot.score.score_version),
         (i18n.t("label_regulatory_snapshot", language), snapshot.regulatory_mapping.snapshot_id),
         (i18n.t("label_generated", language), snapshot.generated_at.date().isoformat()),
         (i18n.t("label_reviewed", language), i18n.t("pending_review", language)),
@@ -370,6 +391,7 @@ def _section_report_details_and_methodology(snapshot: ReportSnapshot, styles: di
     ]
     if report_sha256:
         rows.append((i18n.t("label_report_sha256", language), report_sha256))
+    rows.append(("", i18n.t("label_version_note", language)))
 
     detail_table = Table(
         [[Paragraph(_esc(k), styles["DetailKey"]), Paragraph(_esc(v), styles["DetailValue"])] for k, v in rows],
@@ -414,9 +436,34 @@ def _section_governance_score(snapshot: ReportSnapshot, chart_paths: dict, style
     inherent_key = score.inherent_exposure.value
     regulatory_key = score.regulatory_exposure.value
 
+    # Deterministic maturity band, derived from the same configured thresholds
+    # that produce the exposure levels below, so the two can never disagree.
+    thresholds = snapshot.risk_thresholds
+    band_key = maturity_band(score.overall_maturity, thresholds)
+    high_max = (thresholds or {}).get("high_risk_max_score", 39)
+    medium_max = (thresholds or {}).get("medium_risk_max_score", 69)
+
     elements = [
         Paragraph(i18n.t("governance_score", language), styles["H1"]),
         _scaled_image(chart_paths["gauge"], target_width=95 * mm),
+        Paragraph(
+            f'<b>{_esc(i18n.t("band_" + band_key, language))}</b> — {score.overall_maturity:.0f}/100',
+            styles["MetricValue"],
+        ),
+        Paragraph(
+            _esc(
+                i18n.t("band_legend", language).format(
+                    high=high_max,
+                    weak_from=high_max + 1,
+                    medium=medium_max,
+                    dev_from=medium_max + 1,
+                    strong_to=STRONG_BAND_MIN - 1,
+                    strong_from=STRONG_BAND_MIN,
+                )
+            ),
+            styles["BodySmall"],
+        ),
+        Spacer(1, 3 * mm),
     ]
 
     metrics_table = Table(
@@ -481,20 +528,35 @@ def _section_gap_analysis(snapshot: ReportSnapshot, narrative: NarrativeOutput, 
         name = cat.name.get(language, cat.name.get("en", cat.category_id))
         cat_risk = risk_level(cs.maturity, None).value
         header = f'{_esc(name)} <font color="{RISK_COLORS[cat_risk]}">({cs.maturity:.0f}/100)</font>'
-        elements.append(Paragraph(header, styles["H2"]))
+
+        # Page-break hygiene: a category header must never be the last thing on
+        # a page with its content overleaf. The header is bound to whatever
+        # follows it first, so ReportLab moves both together rather than
+        # orphaning the heading.
+        block: list = [Paragraph(header, styles["H2"])]
 
         cat_findings = findings_by_cat.get(cat.category_id, [])
         if cat_findings:
-            elements.append(Paragraph(i18n.t("gaps_identified", language), styles["H3"]))
+            block.append(Paragraph(i18n.t("gaps_identified", language), styles["H3"]))
             for finding in cat_findings:
-                question_text = question_index[cat.category_id][finding.question_id].question_text
+                question_text = question_index[cat.category_id][finding.question_id].text(language)
                 basis_label = i18n.t(BASIS_LABEL_KEYS.get(finding.basis, finding.basis), language)
-                elements.append(Paragraph(f"• {_esc(question_text)} — {_esc(basis_label)}", styles["Bullet"]))
+                block.append(Paragraph(f"• {_esc(question_text)} — {_esc(basis_label)}", styles["Bullet"]))
+
+        # Only the header plus the first two lines are held together. Binding
+        # the whole category would push long ones onto a fresh page and leave
+        # half-empty pages behind.
+        elements.append(KeepTogether(block[:3]))
+        elements.extend(block[3:])
 
         explanation = explanations.get(cat.category_id, "")
         if explanation:
-            elements.append(Paragraph(i18n.t("why_it_matters", language), styles["H3"]))
-            elements.append(Paragraph(_esc(explanation), styles["Body"]))
+            elements.append(
+                KeepTogether([
+                    Paragraph(i18n.t("why_it_matters", language), styles["H3"]),
+                    Paragraph(_esc(explanation), styles["Body"]),
+                ])
+            )
 
         if cs.not_assessed_count:
             elements.append(Paragraph(_esc(i18n.not_assessed_line(cs.not_assessed_count, language)), styles["BodySmall"]))
@@ -533,7 +595,7 @@ def _section_regulatory_mapping(snapshot: ReportSnapshot, styles: dict) -> list:
         cat_findings = findings_by_cat.get(cat.category_id, [])[:3]
         if cat_findings:
             gaps_html = "<br/>".join(
-                f"• {_esc(question_index[cat.category_id][f.question_id].question_text)}" for f in cat_findings
+                f"• {_esc(question_index[cat.category_id][f.question_id].text(language))}" for f in cat_findings
             )
         else:
             gaps_html = "—"
@@ -542,9 +604,9 @@ def _section_regulatory_mapping(snapshot: ReportSnapshot, styles: dict) -> list:
             [
                 Paragraph(_esc(name), styles["TableCell"]),
                 Paragraph(gaps_html, styles["TableCell"]),
-                Paragraph(_esc(_localized_mapping_cell(mapping, RegulatoryFramework.KVKK, language)), styles["TableCell"]),
-                Paragraph(_esc(_localized_mapping_cell(mapping, RegulatoryFramework.EU_AI_ACT, language)), styles["TableCell"]),
-                Paragraph(_esc(_localized_mapping_cell(mapping, RegulatoryFramework.GDPR, language)), styles["TableCell"]),
+                Paragraph(_mapping_cell_markup(mapping, RegulatoryFramework.KVKK, language), styles["TableCell"]),
+                Paragraph(_mapping_cell_markup(mapping, RegulatoryFramework.EU_AI_ACT, language), styles["TableCell"]),
+                Paragraph(_mapping_cell_markup(mapping, RegulatoryFramework.GDPR, language), styles["TableCell"]),
             ]
         )
 
@@ -559,6 +621,89 @@ def _section_regulatory_mapping(snapshot: ReportSnapshot, styles: dict) -> list:
         elements.append(Paragraph(_esc(i18n.t("basis_note_title", language)), styles["H3"]))
         for line in basis_lines:
             elements.append(Paragraph(_esc(line), styles["BodySmall"]))
+    return elements
+
+
+def _milestone_rows(milestones, snapshot: ReportSnapshot, styles: dict, show_controls: bool) -> list:
+    """Shared row builder for the timeline and the horizon.
+
+    Unverified dates get the same muted, bracketed treatment the regulatory
+    mapping gives an unestablished citation, so a reader who has learned to
+    read one reads the other without being taught twice."""
+    language = snapshot.locale
+    rows = [[
+        Paragraph(i18n.t("timeline_col_date", language), styles["TableHeader"]),
+        Paragraph(i18n.t("timeline_col_change", language), styles["TableHeader"]),
+        Paragraph(i18n.t("timeline_col_basis", language), styles["TableHeader"]),
+    ]]
+    for m in milestones:
+        text = _esc(i18n.milestone(m.key, language))
+        if show_controls:
+            covered = controls_for(m, snapshot.template)
+            if covered:
+                text += (
+                    f'<br/><font size="7.5" color="#64748b">'
+                    f'{_esc(i18n.t("horizon_covered_by", language))}: {_esc(", ".join(covered))}</font>'
+                )
+        confirmed = m.basis is MilestoneBasis.CONFIRMED
+        basis = i18n.t("basis_confirmed" if confirmed else "basis_requires_review", language)
+        rows.append([
+            Paragraph(_esc(i18n.format_date(m.on, language)), styles["TableCell"]),
+            Paragraph(text, styles["TableCell"]),
+            Paragraph(
+                _esc(basis) if confirmed else f'<i>— {_esc(basis)} —</i>',
+                styles["TableCell"],
+            ),
+        ])
+    return rows
+
+
+def _section_regulatory_timeline(snapshot: ReportSnapshot, styles: dict, doc_width: float) -> list:
+    """The regime's dated milestones. Identical for every client; pure
+    reference data, none of it narrated by the model."""
+    language = snapshot.locale
+    brand = snapshot.branding
+    rows = _milestone_rows(timeline(), snapshot, styles, show_controls=False)
+
+    date_w, basis_w = 24 * mm, 34 * mm
+    table = Table(rows, colWidths=[date_w, doc_width - date_w - basis_w, basis_w], repeatRows=1)
+    table.setStyle(_table_style(brand["primary_color"]))
+
+    elements = [Paragraph(i18n.t("timeline_title", language), styles["H1"]), table]
+    if any(m.basis is not MilestoneBasis.CONFIRMED for m in TIMELINE):
+        elements += [Spacer(1, 2.5 * mm),
+                     Paragraph(_esc(i18n.t("timeline_footnote", language)), styles["BodySmall"])]
+    return elements
+
+
+def _section_regulatory_horizon(snapshot: ReportSnapshot, styles: dict, doc_width: float) -> list:
+    """Upcoming obligations filtered to THIS client's profile.
+
+    Derived from the catalog's activates_on dates and the client's own answers,
+    so a client with no generative systems is not shown the machine-readable
+    marking deadline. Nothing here is speculation: every row is a milestone
+    that already exists in the timeline, narrowed by relevance."""
+    language = snapshot.locale
+    brand = snapshot.branding
+    milestones = relevant_horizon(snapshot.template, snapshot.assessment)
+
+    elements = [
+        Paragraph(i18n.t("horizon_title", language), styles["H1"]),
+        Paragraph(_esc(i18n.t("horizon_intro", language)), styles["BodySmall"]),
+        Spacer(1, 2.5 * mm),
+    ]
+    if not milestones:
+        elements.append(Paragraph(_esc(i18n.t("horizon_none", language)), styles["Body"]))
+        return elements
+
+    rows = _milestone_rows(milestones, snapshot, styles, show_controls=True)
+    date_w, basis_w = 24 * mm, 34 * mm
+    table = Table(rows, colWidths=[date_w, doc_width - date_w - basis_w, basis_w], repeatRows=1)
+    table.setStyle(_table_style(brand["primary_color"]))
+    elements.append(table)
+    if any(m.basis is not MilestoneBasis.CONFIRMED for m in milestones):
+        elements += [Spacer(1, 2.5 * mm),
+                     Paragraph(_esc(i18n.t("timeline_footnote", language)), styles["BodySmall"])]
     return elements
 
 
@@ -740,6 +885,12 @@ def build_pdf(
     story.append(PageBreak())
 
     story += _section_regulatory_mapping(snapshot, styles)
+    story.append(PageBreak())
+
+    story += _section_regulatory_timeline(snapshot, styles, doc.width)
+    story.append(PageBreak())
+
+    story += _section_regulatory_horizon(snapshot, styles, doc.width)
     story.append(PageBreak())
 
     story += _section_roadmap(snapshot, narrative, styles, doc.width)

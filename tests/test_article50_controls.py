@@ -41,6 +41,7 @@ from cynify_engine.models import (
     RegulatoryMappingSnapshot,
     RegulatoryReference,
     Response,
+    SUPPORTED_LOCALES,
     ReviewStatus,
     VerificationStatus,
 )
@@ -311,6 +312,84 @@ def test_carve_out_control_answered_no_is_a_finding(catalog):
 # ---------------------------------------------------------------------------
 
 
+def test_every_shipped_question_is_translated_into_every_locale(catalog):
+    """The report prints question text verbatim to the client, so a missing
+    translation is not a cosmetic gap -- it is English control questions under
+    Turkish headings with Turkish verdicts.
+
+    That shipped: the Turkish sample rendered all 68 of its control questions
+    in English because question_text was a bare `str` with nowhere to put a
+    translation. Structural validation passed the whole time, because a string
+    is a string. This asserts the thing that actually matters."""
+    for category in catalog.categories:
+        for q in category.questions:
+            missing = [loc for loc in SUPPORTED_LOCALES if loc not in q.question_text]
+            assert not missing, f"{q.question_id} missing locale(s): {missing}"
+
+
+def test_no_locale_merely_copies_the_english_question(catalog):
+    """A dict with the English string repeated under every key satisfies the
+    locale-coverage validator and renders exactly as badly as the bug did.
+    Copying is the cheapest way to make this 'pass', so it is what the guard
+    is aimed at."""
+    for category in catalog.categories:
+        for q in category.questions:
+            english = q.question_text["en"]
+            for locale in SUPPORTED_LOCALES:
+                if locale == "en":
+                    continue
+                assert q.question_text[locale] != english, (
+                    f"{q.question_id}[{locale}] is the English text verbatim -- untranslated"
+                )
+                assert q.question_text[locale].strip(), f"{q.question_id}[{locale}] is blank"
+
+
+def test_localized_question_text_is_what_the_report_renders(catalog):
+    """text() is the accessor the PDF builder calls; it must return the
+    requested locale rather than silently falling back while a translation
+    exists."""
+    trn_03 = next(
+        q for c in catalog.categories for q in c.questions if q.question_id == "trn_03"
+    )
+    assert trn_03.text("tr") == trn_03.question_text["tr"]
+    assert trn_03.text("en") == trn_03.question_text["en"]
+    assert trn_03.text("tr") != trn_03.text("en")
+    # An unknown locale degrades to English rather than failing the job.
+    assert trn_03.text("de") == trn_03.question_text["en"]
+
+
+VERIFICATION_LOG = REPO_ROOT / "docs" / "regulatory" / "VERIFICATION_LOG.md"
+
+
+def test_practitioner_input_is_quarantined_from_the_citation_basis():
+    """Expert input that calibrates an evidence threshold is not authority for
+    a proposition of law. Recorded in the verification log, it sits next to
+    CONFIRMED primary-source findings and would be trivially misread as one --
+    so the section has to say what it is not, in its own words."""
+    text = VERIFICATION_LOG.read_text(encoding="utf-8")
+    assert "## Practitioner input — not a regulatory source" in text
+    section = text.split("## Practitioner input — not a regulatory source")[1]
+    section = section.split("## Items to re-check")[0].lower()
+    assert "expert input, not verified regulatory facts" in section
+    assert "carry no verification grade" in section
+    assert "regulatory_mapping.json" in section
+
+
+def test_carve_out_calibration_left_the_catalog_wording_untouched(catalog):
+    """The 30 Aug 2026 counsel exchange raised what we require as evidence, not
+    what the control means. If it had edited the catalog question it would have
+    been a report-comparability event and a citation change; it is neither."""
+    trn_03 = next(
+        q for c in catalog.categories for q in c.questions if q.question_id == "trn_03"
+    )
+    text = trn_03.text("en").lower()
+    # Still the statutory two conditions, in the statute's own terms.
+    assert "human review process" in text
+    assert "editorial responsibility" in text
+    # The evidence threshold lives in the product docs, not in the catalog.
+    assert "stop publication" not in text
+
+
 def test_no_displayed_reference_lacks_an_establishing_basis(catalog, catalog_mapping):
     """The core citation invariant: anything the report shows rests on one of
     the two accepted bases -- counsel sign-off, or the fact verified against
@@ -525,7 +604,7 @@ def test_identical_answers_score_identically_regardless_of_penalty_tier():
                 category_id="cat_a",
                 name={"en": "A", "tr": "A", "fr": "A"},
                 category_weight=100,
-                questions=[QuestionTemplate(question_id="a_01", question_text="Is it in place?", weight=1.0)],
+                questions=[QuestionTemplate(question_id="a_01", question_text={loc: "Is it in place?" for loc in SUPPORTED_LOCALES}, weight=1.0)],
             )
         ],
     )

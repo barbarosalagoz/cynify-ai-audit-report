@@ -46,6 +46,31 @@ def risk_level(score: float, thresholds: dict | None = None) -> ExposureLevel:
     return ExposureLevel.LOW
 
 
+# Maturity bands. The two lower boundaries are READ FROM the configured risk
+# thresholds rather than restated, so a band label can never contradict the
+# exposure level computed from the same number: everything Kritik is High
+# exposure, everything Zayif is Medium, and the Low band is split in two for
+# granularity at the top end. Hard-coding 24/49 here would have produced a
+# report saying "Weak" beside "High exposure" for a score of 30.
+STRONG_BAND_MIN = 85
+
+
+def maturity_band(score: float, thresholds: dict | None = None) -> str:
+    """Deterministic band key for a 0-100 maturity score. Returns a key, not a
+    label: rendering is the caller's job via i18n, so the band is translated
+    rather than regenerated per locale."""
+    t = thresholds or {}
+    high_max = t.get("high_risk_max_score", 39)
+    medium_max = t.get("medium_risk_max_score", 69)
+    if score <= high_max:
+        return "critical"
+    if score <= medium_max:
+        return "weak"
+    if score < STRONG_BAND_MIN:
+        return "developing"
+    return "strong"
+
+
 def _score_one_category(category_id: str, classifications: list) -> CategoryScore:
     weighted_points = 0.0
     weighted_total = 0.0

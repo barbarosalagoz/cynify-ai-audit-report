@@ -141,6 +141,7 @@ def build_report_snapshot(
         branding=branding,
         locale=locale,
         generated_at=datetime.now(timezone.utc),
+        risk_thresholds=thresholds,
     )
 
 
@@ -275,7 +276,9 @@ def run_report_job(
         narrative = narrative_client.generate(snapshot, correlation_id)
 
         with tempfile.TemporaryDirectory(prefix=f"cynify_{job.job_id}_") as tmp_dir:
-            chart_paths = generate_charts(template, snapshot.score, job.locale, branding, str(Path(tmp_dir) / "charts"))
+            chart_paths = generate_charts(
+                template, snapshot.score, job.locale, branding, str(Path(tmp_dir) / "charts"), thresholds
+            )
 
             # Two-pass build: the first pass lets us compute a content hash
             # of the report to embed as a human-visible integrity marker on

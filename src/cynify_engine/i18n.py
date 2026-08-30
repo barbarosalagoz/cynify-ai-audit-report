@@ -55,6 +55,23 @@ def category_description(category_id: str, language: str) -> str:
     return methodology("en").get("category_descriptions", {}).get(category_id, "")
 
 
+def milestone(key: str, language: str) -> str:
+    """Regulatory milestone text. Authored per locale like the rest of the
+    report chrome -- never generated at report time, so a milestone cannot be
+    reworded by the model."""
+    text = _load(language).get("milestones", {}).get(key)
+    if text is not None:
+        return text
+    return _load("en").get("milestones", {}).get(key, key)
+
+
+def format_date(value, language: str) -> str:
+    """Prose dates are localised; the glossary rule is ISO 8601 inside tables.
+    The timeline is a table, so it stays ISO -- unambiguous across locales and
+    sortable by eye."""
+    return value.isoformat()
+
+
 def glossary(language: str) -> list[dict[str, str]]:
     return _load(language).get("glossary", _load("en")["glossary"])
 

@@ -18,12 +18,22 @@ from cynify_engine.models import (
     NarrativeCategoryExplanation,
     NarrativeOutput,
     QuestionTemplate,
+    SUPPORTED_LOCALES,
     ReportArtifact,
     ReportJob,
     ReportJobStatus,
     ReportType,
     Response,
 )
+
+
+
+def qtext(text: str) -> dict[str, str]:
+    """Localized question text for a synthetic control.
+
+    question_text is a per-locale dict, so every supported locale must be
+    present. Structure is what these tests assert, not wording."""
+    return {loc: text for loc in SUPPORTED_LOCALES}
 
 
 def test_duplicate_question_id_within_category_rejected():
@@ -33,8 +43,8 @@ def test_duplicate_question_id_within_category_rejected():
             name={"en": "A", "tr": "A", "fr": "A"},
             category_weight=10,
             questions=[
-                QuestionTemplate(question_id="q1", question_text="Q1?", weight=1),
-                QuestionTemplate(question_id="q1", question_text="Q1 again?", weight=1),
+                QuestionTemplate(question_id="q1", question_text=qtext("Q1?"), weight=1),
+                QuestionTemplate(question_id="q1", question_text=qtext("Q1 again?"), weight=1),
             ],
         )
 
@@ -54,7 +64,7 @@ def test_category_missing_locale_rejected():
             category_id="cat_a",
             name={"en": "A"},  # missing tr, fr
             category_weight=10,
-            questions=[QuestionTemplate(question_id="q1", question_text="Q1?", weight=1)],
+            questions=[QuestionTemplate(question_id="q1", question_text=qtext("Q1?"), weight=1)],
         )
 
 
@@ -113,7 +123,7 @@ def test_control_characters_in_client_name_rejected():
 
 def test_control_characters_in_question_text_rejected():
     with pytest.raises(ValidationError, match="control characters"):
-        QuestionTemplate(question_id="q1", question_text="Bad\x1ftext?", weight=1)
+        QuestionTemplate(question_id="q1", question_text=qtext("Bad\x1ftext?"), weight=1)
 
 
 def test_response_has_no_question_text_field():
