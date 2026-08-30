@@ -185,21 +185,48 @@ Search terms — run in **both** languages:
 "before publication"       "yayımlanmadan önce"
 ```
 
-The carve-out has **two** conditions, both required: a human review process,
-**and** a natural or legal person holding editorial responsibility for the
-publication.
+### The two-question test
+
+The carve-out is not a property of a publishing operation. It attaches to **each
+published item**, so evidence is tested with two questions and both must be
+answered for the item in front of you:
+
+**Q1 — Does a review process exist?** A documented process of human review or
+editorial control, in force when the item was published. This is a
+**system-level** question: one answer covers many items.
+
+**Q2 — For this specific item, was the named editor a person with authority to
+stop publication?** Article 50(4) places editorial responsibility on a person
+holding it *for the publication of the content*. A named reviewer who could
+comment but not withhold the item does not carry that responsibility. This is an
+**item-level** question and it has to be answered item by item.
+
+**Q1 alone is not evidence.** Establishing that a process exists — including
+spot-checking a sample of items against it — establishes the process, not the
+accountability for any particular item. Where Q1 is satisfied and Q2 is not
+evidenced at item level, the verdict is **NEEDS-EVIDENCE** and the finding reads:
+
+> "Control exists, item accountability not evidenced."
 
 | Observation | Verdict |
 |---|---|
 | No carve-out claim, and content is labelled | **PASS** |
 | No carve-out claim, content unlabelled | **FAIL** on `trn_03` |
-| Carve-out claimed, named responsible editor published | **NEEDS-EVIDENCE** — the review trail is not visible from outside |
+| Carve-out claimed, named responsible editor published | **NEEDS-EVIDENCE** — Q2 is not reachable from outside |
 | Carve-out claimed, no named person anywhere | **FAIL** — claimed but not evidenced |
 
 Standard wording for the last row, which is the one you will use most:
 
 > "The exemption is claimed but not evidenced from public surfaces. Until
 > evidenced, the content is treated as undisclosed AI-generated text."
+
+> **A public editorial policy is never a PASS.** However complete the client's
+> stated process looks, Q2 is not observable from outside — you cannot see who
+> signed off an item or whether they could have stopped it. A claimed carve-out
+> with a named editor is **NEEDS-EVIDENCE**, never PASS. Reaching Q2 requires
+> the item-level review log described in
+> [`compliance/editorial-review-log.md`](../../compliance/editorial-review-log.md),
+> which is exactly the evidence an outside-in scan cannot obtain.
 
 ---
 

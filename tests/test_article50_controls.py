@@ -311,6 +311,38 @@ def test_carve_out_control_answered_no_is_a_finding(catalog):
 # ---------------------------------------------------------------------------
 
 
+VERIFICATION_LOG = REPO_ROOT / "docs" / "regulatory" / "VERIFICATION_LOG.md"
+
+
+def test_practitioner_input_is_quarantined_from_the_citation_basis():
+    """Expert input that calibrates an evidence threshold is not authority for
+    a proposition of law. Recorded in the verification log, it sits next to
+    CONFIRMED primary-source findings and would be trivially misread as one --
+    so the section has to say what it is not, in its own words."""
+    text = VERIFICATION_LOG.read_text(encoding="utf-8")
+    assert "## Practitioner input — not a regulatory source" in text
+    section = text.split("## Practitioner input — not a regulatory source")[1]
+    section = section.split("## Items to re-check")[0].lower()
+    assert "expert input, not verified regulatory facts" in section
+    assert "carry no verification grade" in section
+    assert "regulatory_mapping.json" in section
+
+
+def test_carve_out_calibration_left_the_catalog_wording_untouched(catalog):
+    """The 30 Aug 2026 counsel exchange raised what we require as evidence, not
+    what the control means. If it had edited the catalog question it would have
+    been a report-comparability event and a citation change; it is neither."""
+    trn_03 = next(
+        q for c in catalog.categories for q in c.questions if q.question_id == "trn_03"
+    )
+    text = trn_03.question_text.lower()
+    # Still the statutory two conditions, in the statute's own terms.
+    assert "human review process" in text
+    assert "editorial responsibility" in text
+    # The evidence threshold lives in the product docs, not in the catalog.
+    assert "stop publication" not in text
+
+
 def test_no_displayed_reference_lacks_an_establishing_basis(catalog, catalog_mapping):
     """The core citation invariant: anything the report shows rests on one of
     the two accepted bases -- counsel sign-off, or the fact verified against

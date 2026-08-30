@@ -40,6 +40,11 @@ rather than as a negative finding.
 Four additional foundational facts were verified because the Phase A controls cite
 them directly; see [Additional verifications](#additional-verifications).
 
+Separately, and kept out of the table above on purpose:
+[Practitioner input](#practitioner-input--not-a-regulatory-source) records expert
+readings that calibrate *evidence thresholds*. Those entries carry no grade and
+never become citations.
+
 ---
 
 ## 1. Art. 5 NCII/CSAM sub-paragraph numbering — CORRECTED-TO (ba), (bb)
@@ -328,6 +333,69 @@ Regulation (EU) 2026/1744 provides "a transitional period of four months for
 providers who have already placed their systems on the market before the 2 August
 2026" — i.e. **2 December 2026**, as the roadmap states. This is A7's activation
 date. Source (primary): EUR-Lex text of Reg. (EU) 2026/1744.
+
+---
+
+## Practitioner input — not a regulatory source
+
+Entries below are **expert input, not verified regulatory facts.** They record
+where a practitioner's reading has calibrated an *evidence threshold* — what we
+require before treating something as evidenced. They establish nothing about
+what the law says, they carry no verification grade, and **nothing here becomes
+a citation in `regulatory_mapping.json`.** The citation rules above are
+unaffected: a hardcoded reference still needs a CONFIRMED primary source.
+
+The distinction matters because the two are easy to conflate. A practitioner
+saying "I would want to see X before I accepted that claim" is guidance about
+sufficiency of evidence. It is not authority for a proposition of law, and
+recording it in the same table as a verified Article number would make it look
+like one.
+
+### Article 50(4) carve-out — item-level accountability
+
+- **Recorded:** 2026-08-30
+- **Source:** practitioner exchange with EU legal counsel, 30 Aug 2026
+- **Nature:** expert input informing evidence thresholds — **not** a regulatory
+  source, and not a citation basis
+- **Underlying legal text:** unchanged; see
+  [Article 50(4) editorial carve-out](#article-504-editorial-carve-out--confirmed-verbatim),
+  which remains the CONFIRMED verbatim basis for A5
+
+**The calibration.** Counsel's point was about what the second statutory
+condition actually requires in evidence. Article 50(4) places editorial
+responsibility on a person holding it *for the publication of the content* — so
+the evidence attaches to each published item, not to the publishing operation.
+Two consequences we had not drawn sharply enough:
+
+1. **Stop-authority.** A named reviewer who could comment or advise, but could
+   not withhold the item, does not hold editorial responsibility for its
+   publication. Naming such a person does not evidence the condition.
+2. **Per-item entries.** A documented process, or a system-level spot-check of a
+   sample, establishes the process and nothing about accountability for any
+   individual item. Gaps revert the claim to unevidenced for the items they
+   cover; systemic gaps also undermine the Q1 process claim, since a process not
+   followed is not in force.
+
+**What changed as a result.** Evidence thresholds only — the control's meaning,
+its Article reference and its catalog wording are untouched, and
+`assessment_template.json` is not modified by this calibration:
+
+- `products/article50-quick-check/RUNBOOK.md` Step 5 — restructured as an
+  explicit two-question test (Q1 system-level, Q2 item-level), with the rule
+  that a claimed carve-out with a named editor is NEEDS-EVIDENCE and never PASS
+  from outside.
+- `products/article50-quick-check/findings-note-template.{en,tr}.md` §3 — the
+  condition table became the two-question table, plus standard wording for the
+  new outcome: *"Control exists, item accountability not evidenced."*
+- `compliance/editorial-review-log.md` — new; the guidance and the client
+  template for the per-item log, both stating the stop-authority requirement and
+  the per-item entry requirement.
+
+**Limits of this entry.** One practitioner's reading, recorded as such. It
+raises the bar we apply to evidence, which is the safe direction to move in — a
+client assessed under it is told they need more, not less. It should not be
+cited to a client as an authority, and it does not license any statement about
+what Article 50(4) requires beyond the CONFIRMED verbatim text.
 
 ---
 

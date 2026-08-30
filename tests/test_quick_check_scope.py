@@ -164,3 +164,100 @@ def test_runbook_forbids_asserting_ai_origin_of_content():
     product is positioned against."""
     text = RUNBOOK.read_text(encoding="utf-8").lower()
     assert "do not assert that content is ai-generated" in text
+
+
+# ---------------------------------------------------------------------------
+# Article 50(4) carve-out — item-level accountability
+#
+# Calibrated from a practitioner exchange with EU legal counsel, 30 Aug 2026,
+# recorded in docs/regulatory/VERIFICATION_LOG.md under "Practitioner input".
+# That entry raises an *evidence threshold*; it is not a regulatory source and
+# it changes no citation. These tests hold the threshold in place, because the
+# failure mode is silent: a carve-out assessed on a system-level process alone
+# reads as thorough and evidences nothing about any published item.
+# ---------------------------------------------------------------------------
+
+REVIEW_LOG = REPO_ROOT / "compliance" / "editorial-review-log.md"
+
+
+def _prose(path: Path) -> str:
+    """Markdown source, flattened for phrase matching.
+
+    These guards assert on wording, and wording in a hard-wrapped document is
+    split across lines and blockquote markers at whatever column it lands on.
+    Matching the raw text would make every guard hostage to a reflow, so the
+    line structure is removed before matching.
+    """
+    text = path.read_text(encoding="utf-8").lower()
+    text = re.sub(r"^\s*>\s?", "", text, flags=re.MULTILINE)
+    return re.sub(r"\s+", " ", text)
+
+
+def test_runbook_carve_out_is_a_two_question_test():
+    """Q1 (system-level process) and Q2 (item-level stop-authority) must both
+    be present, and Q1 must be stated as insufficient on its own."""
+    text = _prose(RUNBOOK)
+    assert "two-question test" in text
+    assert "system-level" in text and "item-level" in text
+    assert "authority to stop publication" in text
+    assert "q1 alone is not evidence" in text
+
+
+def test_runbook_spot_checking_alone_does_not_evidence_the_carve_out():
+    """The specific outcome the calibration introduced: a process established
+    at system level yields NEEDS-EVIDENCE, not PASS, with a named finding."""
+    text = _prose(RUNBOOK)
+    assert "control exists, item accountability not evidenced" in text
+    assert "spot-check" in text
+    assert "never pass" in text
+
+
+@pytest.mark.parametrize("note", [NOTE_EN, NOTE_TR], ids=["en", "tr"])
+def test_findings_note_carries_the_item_accountability_outcome(note):
+    """Both client-facing notes need the standard wording, or an operator will
+    improvise one and the threshold drifts per engagement."""
+    text = _prose(note)
+    if note is NOTE_EN:
+        assert "control exists, item accountability not evidenced" in text
+        assert "authority to stop publication" in text
+    else:
+        assert "içerik düzeyinde sorumluluk" in text
+        assert "yayımı durdurma yetkisine" in text
+
+
+@pytest.mark.parametrize("note", [NOTE_EN, NOTE_TR], ids=["en", "tr"])
+def test_findings_note_states_the_carve_out_is_evidenced_per_item(note):
+    text = _prose(note)
+    assert ("per published item" in text) or ("yayımlanan her içerik" in text)
+
+
+def test_editorial_review_log_guidance_exists():
+    assert REVIEW_LOG.is_file(), "missing compliance/editorial-review-log.md"
+
+
+def test_editorial_review_log_states_both_requirements():
+    """The two requirements the calibration turns on. Either one missing makes
+    the log evidence a quality process rather than the carve-out."""
+    text = _prose(REVIEW_LOG)
+    assert "authority to stop publication" in text
+    assert "every published item needs its own entry" in text
+    assert "gaps revert the claim to unevidenced" in text
+
+
+def test_editorial_review_log_has_a_client_template():
+    """The guidance is ours; the template is handed over. Both have to state
+    the requirements, so the client is not told less than we assess against."""
+    text = REVIEW_LOG.read_text(encoding="utf-8")
+    assert "## 5. Client template" in text
+    client = re.sub(r"\s+", " ", text.split("## 5. Client template")[1].lower())
+    assert "stop publication" in client
+    assert "own entry" in client
+    assert "consult your legal counsel" in client
+
+
+def test_editorial_review_log_does_not_determine_the_exemption_applies():
+    """Same position as every other artefact: we record evidence, we do not
+    reach the legal conclusion."""
+    text = _prose(REVIEW_LOG)
+    assert "not legal advice" in text
+    assert "does not determine whether the exemption applies" in text

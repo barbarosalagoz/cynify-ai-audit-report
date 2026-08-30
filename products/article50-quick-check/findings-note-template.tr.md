@@ -113,10 +113,13 @@ yüzeylerden devreye girmemektedir."]`
 > yayımına ilişkin editoryal sorumluluğu taşıyan bir gerçek veya tüzel kişinin
 > bulunması.
 
-| Koşul | Dışarıdan görülebiliyor mu? |
-|---|---|
-| Beyan edilmiş bir insan inceleme süreci | `[Evet / Hayır]` |
-| Editoryal sorumluluğu taşıyan, adı belirtilmiş kişi veya kurum | `[Evet / Hayır]` |
+Editoryal sorumluluk, içeriğin **yayımına** bağlandığı için istisna, kurum
+genelinde bir kez değil, **yayımlanan her içerik için ayrı ayrı** kanıtlanır:
+
+| Soru | Düzey | Dışarıdan görülebiliyor mu? |
+|---|---|---|
+| **S1** — Belgelenmiş bir insan inceleme süreci var mı? | Sistem | `[Evet / Hayır]` |
+| **S2** — Her içerik bakımından, adı belirtilen editör yayımı durdurma yetkisine sahip bir kişi mi? | İçerik | `[Evet / Hayır]` |
 
 **Sonuç:** `[GEÇTİ / KALDI / KANIT GEREKİYOR]`
 
@@ -125,6 +128,14 @@ yüzeylerden devreye girmemektedir."]`
 > Kanıtlanana kadar içerik, bildirimi yapılmamış yapay zekâ üretimi metin
 > olarak değerlendirilir. İnceleme kaydının kendisi dışarıdan gözlemlenebilir
 > değildir — bkz. §5."
+
+> İnceleme süreci tarif edilmiş ancak içerik düzeyinde sorumluluk
+> gösterilmemişse: "Kontrol mevcut, içerik düzeyinde sorumluluk
+> kanıtlanmamıştır." Beyan edilen ya da sistem düzeyinde örneklemeyle
+> doğrulanan bir süreç, yalnızca sürecin varlığını ortaya koyar; belirli bir
+> içerikten kimin sorumlu olduğunu ve o kişinin yayımı durdurma yetkisi
+> bulunup bulunmadığını göstermez. İstisnanın kanıtlanmış sayılması için
+> ikisi de gereklidir.
 
 ## 4. Yasaklı uygulama belirtileri — `pol_10`
 
@@ -145,8 +156,9 @@ Bulgu kümesinin sınırının açık olması için kayda geçirilmiştir:
 - Bir Madde 50 karar dosyasının bulunup bulunmadığı — konumlandırma gerekçesi,
   onaylanan metin, değerlendirilen alternatifler, onaylayan, inceleme
   tetikleyicisi.
-- İstisna iddiasının arkasındaki insan incelemesinin fiilen yapılıp yapılmadığı
-  ve bir inceleme kaydının tutulup tutulmadığı.
+- İstisna iddiasının arkasındaki insan incelemesinin fiilen yapılıp yapılmadığı,
+  yayımlanan her içerik için ayrı bir kayıt tutulup tutulmadığı ve kayıtta adı
+  geçen editörün yayımı durdurma yetkisine sahip olup olmadığı.
 - Herkese açık yüzeyi olmayan yapay zekâ sistemleri ve `[İK, işe alım, kredi,
   operasyon …]` alanlarındaki kurum içi kullanım.
 - `[kurum]` kuruluşunun her sistem bakımından sağlayıcı mı yoksa uygulayıcı mı
@@ -160,8 +172,9 @@ Bulgu kümesinin sınırının açık olması için kayda geçirilmiştir:
    genellikle düşük maliyetli.]`
 2. `[Bildirimin arkasındaki kararı kayda geçirin: gerekçe, metin,
    alternatifler, onaylayan, inceleme tetikleyicisi.]`
-3. `[İstisna ileri sürülüyorsa: sorumlu editörü yazılı olarak belirleyin ve bir
-   inceleme kaydı başlatın ya da içeriği etiketleyin.]`
+3. `[İstisna ileri sürülüyorsa: yayımı durdurma yetkisine sahip sorumlu
+   editörü yazılı olarak belirleyin ve yayımlanan her içerik için bir kayıt
+   tutun ya da içeriği etiketleyin.]`
 
 **Yorum gerektiren durumlarda hukuk müşavirinize danışın.** Cynify bir denetçi,
 sertifikasyon kuruluşu veya hukuk bürosu değildir ve bu not bir uyumluluk

@@ -93,6 +93,42 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   heading is never orphaned at a page break.
 - The Acme demo fixture covers the current 59-question catalog.
 
+- **Article 50(4) carve-out now requires item-level evidence.** Calibrated from
+  a practitioner exchange with EU legal counsel on 30 August 2026. The carve-out
+  is assessed as an explicit two-question test: **Q1** — does a documented human
+  review process exist (system level); **Q2** — for the specific item, was the
+  named editor a person with authority to stop publication (item level).
+
+  Q1 alone no longer evidences anything. A process established at system level,
+  including a spot-check of a sample, yields **NEEDS-EVIDENCE** with the finding
+  *"control exists, item accountability not evidenced."* From outside, Q2 is not
+  observable at all, so a claimed carve-out with a named editor is
+  NEEDS-EVIDENCE and never PASS however complete the public editorial policy
+  looks.
+
+  Touches `products/article50-quick-check/RUNBOOK.md` Step 5 and §3 of both
+  findings-note templates. **The catalog is deliberately unchanged** — this
+  raises what we require as evidence, not what `trn_03` means, so it is not a
+  report-comparability event and `template_version` does not move.
+
+- **`compliance/editorial-review-log.md`** — new. Our assessment guidance plus
+  the client-facing template for the per-item review log, both stating the two
+  requirements the evidence turns on: the named editor must hold authority to
+  stop publication, and every published item needs its own entry. Gaps revert
+  the claim to unevidenced for the items they cover; systemic gaps also
+  undermine the Q1 process claim, since a process not followed is not in force.
+
+- **`VERIFICATION_LOG.md` gained a "Practitioner input" section**, deliberately
+  outside the graded verification table. Expert readings that calibrate an
+  evidence threshold are recorded there and are explicitly *not* a regulatory
+  source: they carry no verification grade and never become citations in
+  `regulatory_mapping.json`. The CONFIRMED verbatim Article 50(4) text remains
+  the sole citation basis for A5, unchanged.
+
+- 12 tests (242 → 254) holding the threshold in place, including a guard that
+  the calibration did not leak into the catalog question wording, and one that
+  the practitioner-input section keeps saying what it is not.
+
 
 ### Catalog 1.3.0 — 2026-08-30
 

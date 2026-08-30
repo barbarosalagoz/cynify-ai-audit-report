@@ -108,10 +108,13 @@ surfaces."]`
 > undergone human review or editorial control, **and** a natural or legal
 > person holds editorial responsibility for the publication.
 
-| Condition | Visible from outside? |
-|---|---|
-| A stated human review process | `[Yes / No]` |
-| A named person or entity holding editorial responsibility | `[Yes / No]` |
+Because editorial responsibility attaches to *the publication of the content*,
+the exemption is evidenced **per published item**, not once for the operation:
+
+| Question | Level | Visible from outside? |
+|---|---|---|
+| **Q1** — Does a documented human review process exist? | System | `[Yes / No]` |
+| **Q2** — For each item, is the named editor a person with authority to stop publication? | Item | `[Yes / No]` |
 
 **Verdict:** `[PASS / FAIL / NEEDS-EVIDENCE]`
 
@@ -119,6 +122,12 @@ surfaces."]`
 > "The exemption is claimed but not evidenced from public surfaces. Until
 > evidenced, the content is treated as undisclosed AI-generated text. The
 > review trail itself is not observable from outside — see §5."
+
+> Where a review process is described but item-level accountability is not
+> shown: "Control exists, item accountability not evidenced." A process that is
+> stated, or sampled at system level, establishes the process — not who was
+> accountable for a given item, or whether that person could have stopped its
+> publication. Both are needed before the exemption is evidenced.
 
 ## 4. Prohibited-practice indicators — `pol_10`
 
@@ -138,7 +147,8 @@ Recorded so the boundary of the finding set is explicit:
 - Whether an Article 50 decision file exists — placement rationale, approved
   wording, alternatives considered, approver, review trigger.
 - Whether the human review behind any carve-out claim actually takes place,
-  and whether a review trail is retained.
+  whether an entry is retained for each published item, and whether the editor
+  named on it held authority to stop publication.
 - AI systems with no public surface, and internal AI use in `[HR, recruitment,
   credit, operations …]`.
 - Whether `[organisation]` acts as provider or deployer for each system, which
@@ -151,8 +161,9 @@ Recorded so the boundary of the finding set is explicit:
    wording, and usually inexpensive.]`
 2. `[Record the decision behind the disclosure: rationale, wording, alternatives,
    approver, review trigger.]`
-3. `[Where a carve-out is claimed: name the responsible editor in writing and
-   start a review trail, or label the content.]`
+3. `[Where a carve-out is claimed: name a responsible editor who holds
+   authority to stop publication, record an entry per published item, or label
+   the content.]`
 
 **Where interpretation is required, consult legal counsel.** Cynify is not an
 auditor, a certification body or a law firm, and this note is not a compliance
