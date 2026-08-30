@@ -1,6 +1,6 @@
 {
   "template_id": "cynify_ai_usage_risk_audit",
-  "template_version": "1.0.0",
+  "template_version": "1.3.0",
   "categories": [
     {
       "category_id": "ai_tool_inventory",
@@ -45,6 +45,12 @@
           "question_id": "inv_07",
           "question_text": "Are AI browser extensions and plugins included in the inventory?",
           "weight": 1.0
+        },
+        {
+          "question_id": "inv_08",
+          "question_text": "Does the AI system register record, for every system, the model or provider behind it, its purpose, whether the organization acts as provider or deployer, and its risk tier?",
+          "weight": 1.5,
+          "access": "evidence"
         }
       ]
     },
@@ -147,6 +153,91 @@
           "question_id": "pol_08",
           "question_text": "Is the AI policy reviewed and updated at least annually?",
           "weight": 0.5
+        },
+        {
+          "question_id": "pol_09",
+          "question_text": "Has the organization screened its AI systems against the prohibited practices in Article 5 of the EU AI Act, recording for each whether the cumulative conditions of a prohibition are met and whether an exception applies?",
+          "weight": 1.5,
+          "access": "evidence"
+        },
+        {
+          "question_id": "pol_10",
+          "question_text": "Do the organization's publicly visible AI features and their published descriptions show no indication of a practice prohibited under Article 5 of the EU AI Act?",
+          "weight": 1.0,
+          "access": "outside_in"
+        },
+        {
+          "question_id": "pol_11",
+          "question_text": "Has the organization confirmed that no AI system it provides or deploys generates or manipulates non-consensual intimate imagery or child sexual abuse material, as prohibited by Article 5(1), points (ba) and (bb)?",
+          "weight": 1.5,
+          "access": "evidence",
+          "activates_on": "2026-12-02"
+        }
+      ]
+    },
+    {
+      "category_id": "ai_act_transparency",
+      "name": {
+        "en": "EU AI Act Transparency (Article 50)",
+        "tr": "Yapay Zekâ Yasası Şeffaflığı (Madde 50)",
+        "fr": "Transparence du règlement IA (article 50)"
+      },
+      "category_weight": 20,
+      "questions": [
+        {
+          "question_id": "trn_01",
+          "question_text": "Is a person told that they are interacting with an AI system before their first exchange with it, in a clear and distinguishable form, unless that is obvious from the context?",
+          "weight": 1.5,
+          "access": "outside_in"
+        },
+        {
+          "question_id": "trn_02",
+          "question_text": "Is published deepfake or other synthetic image, audio or video content disclosed as artificially generated or manipulated at the point a viewer first encounters it?",
+          "weight": 1.5,
+          "access": "outside_in"
+        },
+        {
+          "question_id": "trn_03",
+          "question_text": "Is AI-generated text published to inform the public on matters of public interest disclosed as such, unless a documented human review process and a named person holding editorial responsibility apply?",
+          "weight": 1.5,
+          "access": "outside_in"
+        },
+        {
+          "question_id": "trn_04",
+          "question_text": "Do generative AI systems the organization provides mark their outputs in a machine-readable format using more than one technique, for example signed metadata together with a watermark or provenance record?",
+          "weight": 1.5,
+          "access": "evidence"
+        },
+        {
+          "question_id": "trn_05",
+          "question_text": "Is the market-placement date of each generative AI system recorded, establishing whether it falls inside the transitional period for machine-readable marking that ends on 2 December 2026?",
+          "weight": 1.0,
+          "access": "evidence"
+        },
+        {
+          "question_id": "trn_06",
+          "question_text": "Is machine-readable marking now implemented on every generative AI system the organization provides, including those placed on the market before 2 August 2026?",
+          "weight": 1.5,
+          "access": "evidence",
+          "activates_on": "2026-12-02"
+        },
+        {
+          "question_id": "trn_07",
+          "question_text": "Are people exposed to an emotion recognition or biometric categorisation system informed of its operation before or at the time they are exposed to it?",
+          "weight": 1.0,
+          "access": "evidence"
+        },
+        {
+          "question_id": "trn_08",
+          "question_text": "Where the organization deploys a third-party generative AI system, are the provider's machine-readable marks preserved rather than stripped or suppressed by its own front-end or publishing pipeline?",
+          "weight": 1.0,
+          "access": "evidence"
+        },
+        {
+          "question_id": "trn_09",
+          "question_text": "Does the organization hold a written Article 50 decision file per system, recording placement rationale, approved wording, alternatives considered, who approved it and when, and a review trigger?",
+          "weight": 1.5,
+          "access": "evidence"
         }
       ]
     },
@@ -290,6 +381,12 @@
           "question_id": "tra_07",
           "question_text": "Does training completion get tracked and reported to leadership?",
           "weight": 0.5
+        },
+        {
+          "question_id": "tra_08",
+          "question_text": "Are AI literacy measures documented per role, with dated training records and the version of the material delivered, rather than a single general-purpose induction video?",
+          "weight": 1.5,
+          "access": "evidence"
         }
       ]
     }

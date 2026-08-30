@@ -56,6 +56,12 @@
     "reg_col_ai_act": "Articles de l'EU AI Act",
     "reg_col_gdpr": "Articles RGPD",
     "requires_legal_review": "Nécessite un examen juridique",
+    "methodology_ai_notice_heading": "Avis de génération par IA",
+    "cover_ai_marker": "Contient des sections narratives générées par IA — voir « Avis de génération par IA »",
+    "ai_drafted_marker": "Rédigé par IA à partir des résultats calculés",
+    "basis_note_title": "Fondement des références d'articles présentées",
+    "basis_counsel_reviewed": "{articles} — examiné par un conseil juridique.",
+    "basis_primary_source_verified": "{articles} — vérifié par rapport à {source}, le {date}. Vérification de source et non avis juridique ; consultez un conseil juridique lorsque l'interprétation est requise.",
     "roadmap_title": "Feuille de Route sur 90 Jours",
     "roadmap_col_phase": "Phase",
     "roadmap_col_actions": "Actions",
@@ -69,6 +75,7 @@
   "methodology": {
     "intro": "Ce rapport s'appuie sur un audit structuré de 45 questions couvrant six catégories de risque lié à l'usage de l'IA. Chaque réponse a été évaluée selon un référentiel pondéré et combinée en scores de gouvernance par catégorie et globaux, sur une échelle de 0 à 100, où un score plus élevé indique une meilleure maturité de gouvernance.",
     "scoring_explanation": "Chaque question comporte une pondération reflétant son importance relative au sein de sa catégorie. Une réponse « Oui » obtient la totalité des points, « Partiel » obtient la moitié, et « Non » obtient zéro point. Les questions restées sans réponse sont signalées comme « non évaluées » et sont, par prudence, notées à zéro, une mesure non renseignée ne pouvant être présumée en place. Les scores par catégorie sont ensuite combinés en un score global selon la pondération propre à chaque catégorie.",
+    "ai_generation_notice": "Certaines parties de ce rapport sont générées par IA. Les sections narratives — la synthèse, les explications par catégorie et la formulation de chaque action recommandée — ont été rédigées par un système d'IA à partir des données d'évaluation.\\n\\nTout ce que ce rapport affirme au sujet de votre organisation est calculé de manière déterministe et n'est pas généré par IA : les scores de maturité, de couverture et de confiance des preuves ; chaque constat et sa gravité ; le rang, la phase et l'échéance de chaque action ; ainsi que chaque référence d'article réglementaire. Le système d'IA reçoit ces résultats calculés uniquement pour les décrire. Il ne peut ni modifier un score, ni ajouter ou réordonner un constat, ni changer une gravité, ni introduire une référence d'article : le générateur de rapport rejette toute sortie qui tenterait de le faire.\\n\\nCynify le déclare ouvertement plutôt que de s'appuyer sur l'exemption de responsabilité éditoriale prévue à l'article 50(4) du règlement (UE) 2024/1689.",
     "disclaimer": "Il s'agit d'une évaluation à un instant donné, fondée uniquement sur les réponses et notes fournies par le client au moment de l'audit. Ce rapport ne vérifie pas de manière indépendante l'exactitude de ces réponses et ne constitue pas un avis juridique. Cynify recommande de faire réaliser un examen juridique indépendant des obligations réglementaires mentionnées dans ce rapport.",
     "category_descriptions": {
       "ai_tool_inventory": "Si l'organisation sait quels outils d'IA sont utilisés, par qui, et à quelles fins.",
@@ -76,7 +83,8 @@
       "policy_governance": "Si des politiques formelles, une responsabilité claire et une supervision existent pour l'usage de l'IA au sein de l'organisation.",
       "access_accounts": "Comment l'accès aux outils d'IA est attribué, authentifié et révoqué.",
       "vendor_assessment": "Si les fournisseurs d'IA sont évalués quant au traitement des données, à la sécurité et aux protections contractuelles.",
-      "training_awareness": "Si les collaborateurs sont en mesure d'utiliser les outils d'IA en toute sécurité et comprennent les risques associés."
+      "training_awareness": "Si les collaborateurs sont en mesure d'utiliser les outils d'IA en toute sécurité et comprennent les risques associés.",
+      "ai_act_transparency": "Si les personnes sont informées qu'elles ont affaire à un système d'IA : information avant le premier échange, marquage des contenus de synthèse et dossier de décision étayant chaque allégation de transparence."
     }
   },
   "glossary": [

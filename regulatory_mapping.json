@@ -1,5 +1,5 @@
 {
-  "snapshot_id": "regmap_2026_08_v1",
+  "snapshot_id": "regmap_2026_08_v3",
   "references": [
     {
       "control_id": "inv_04",
@@ -136,6 +136,160 @@
       "article_ref": "N/A",
       "applicability_status": "not_applicable",
       "review_status": "counsel_reviewed"
+    },
+    {
+      "control_id": "pol_09",
+      "framework": "EU_AI_ACT",
+      "source_version": "Regulation (EU) 2024/1689",
+      "article_ref": "Art. 5 (prohibited AI practices)",
+      "applicability_status": "applicable",
+      "review_status": "pending_review",
+      "penalty_tier": "art_5_prohibited",
+      "verification_status": "primary_source_verified",
+      "verified_on": "2026-08-30",
+      "verification_source": "EUR-Lex consolidated text, Reg. (EU) 2024/1689"
+    },
+    {
+      "control_id": "pol_10",
+      "framework": "EU_AI_ACT",
+      "source_version": "Regulation (EU) 2024/1689",
+      "article_ref": "Art. 5 (prohibited AI practices)",
+      "applicability_status": "potentially_applicable",
+      "review_status": "pending_review",
+      "penalty_tier": "art_5_prohibited",
+      "verification_status": "primary_source_verified",
+      "verified_on": "2026-08-30",
+      "verification_source": "EUR-Lex consolidated text, Reg. (EU) 2024/1689"
+    },
+    {
+      "control_id": "pol_11",
+      "framework": "EU_AI_ACT",
+      "source_version": "Regulation (EU) 2026/1744",
+      "article_ref": "Art. 5(1)(ba), (bb) (NCII, CSAM)",
+      "applicability_status": "applicable",
+      "review_status": "pending_review",
+      "penalty_tier": "art_5_prohibited",
+      "verification_status": "primary_source_verified",
+      "verified_on": "2026-08-30",
+      "verification_source": "EUR-Lex consolidated text, Reg. (EU) 2026/1744"
+    },
+    {
+      "control_id": "tra_08",
+      "framework": "EU_AI_ACT",
+      "source_version": "Regulation (EU) 2024/1689",
+      "article_ref": "Art. 4 (AI literacy)",
+      "applicability_status": "applicable",
+      "review_status": "pending_review",
+      "penalty_tier": "general",
+      "verification_status": "primary_source_verified",
+      "verified_on": "2026-08-30",
+      "verification_source": "Commission AI Act Service Desk, Art. 4"
+    },
+    {
+      "control_id": "trn_01",
+      "framework": "EU_AI_ACT",
+      "source_version": "Regulation (EU) 2024/1689",
+      "article_ref": "Art. 50(1) (AI interaction disclosure)",
+      "applicability_status": "applicable",
+      "review_status": "pending_review",
+      "penalty_tier": "general",
+      "verification_status": "primary_source_verified",
+      "verified_on": "2026-08-30",
+      "verification_source": "Commission Guidelines C(2026) 5054 final, 20 Jul 2026"
+    },
+    {
+      "control_id": "trn_02",
+      "framework": "EU_AI_ACT",
+      "source_version": "Regulation (EU) 2024/1689",
+      "article_ref": "Art. 50(4) (deepfake disclosure)",
+      "applicability_status": "applicable",
+      "review_status": "pending_review",
+      "penalty_tier": "general",
+      "verification_status": "primary_source_verified",
+      "verified_on": "2026-08-30",
+      "verification_source": "Commission Guidelines C(2026) 5054 final, 20 Jul 2026"
+    },
+    {
+      "control_id": "trn_03",
+      "framework": "EU_AI_ACT",
+      "source_version": "Regulation (EU) 2024/1689",
+      "article_ref": "Art. 50(4) (AI-generated public-interest text)",
+      "applicability_status": "applicable",
+      "review_status": "pending_review",
+      "penalty_tier": "general",
+      "verification_status": "primary_source_verified",
+      "verified_on": "2026-08-30",
+      "verification_source": "Commission Guidelines C(2026) 5054 final, 20 Jul 2026"
+    },
+    {
+      "control_id": "trn_04",
+      "framework": "EU_AI_ACT",
+      "source_version": "Regulation (EU) 2024/1689",
+      "article_ref": "Art. 50(2) (machine-readable marking)",
+      "applicability_status": "applicable",
+      "review_status": "pending_review",
+      "penalty_tier": "general",
+      "verification_status": "primary_source_verified",
+      "verified_on": "2026-08-30",
+      "verification_source": "Commission Guidelines C(2026) 5054 final, 20 Jul 2026"
+    },
+    {
+      "control_id": "trn_05",
+      "framework": "EU_AI_ACT",
+      "source_version": "Regulation (EU) 2026/1744",
+      "article_ref": "Art. 50(2) (marking transitional period)",
+      "applicability_status": "applicable",
+      "review_status": "pending_review",
+      "penalty_tier": "general",
+      "verification_status": "primary_source_verified",
+      "verified_on": "2026-08-30",
+      "verification_source": "EUR-Lex consolidated text, Reg. (EU) 2026/1744"
+    },
+    {
+      "control_id": "trn_06",
+      "framework": "EU_AI_ACT",
+      "source_version": "Regulation (EU) 2024/1689",
+      "article_ref": "Art. 50(2) (machine-readable marking)",
+      "applicability_status": "applicable",
+      "review_status": "pending_review",
+      "penalty_tier": "general",
+      "verification_status": "primary_source_verified",
+      "verified_on": "2026-08-30",
+      "verification_source": "Commission Guidelines C(2026) 5054 final, 20 Jul 2026"
+    },
+    {
+      "control_id": "trn_07",
+      "framework": "EU_AI_ACT",
+      "source_version": "Regulation (EU) 2024/1689",
+      "article_ref": "Art. 50(3) (emotion recognition notice)",
+      "applicability_status": "applicable",
+      "review_status": "pending_review",
+      "penalty_tier": "general",
+      "verification_status": "primary_source_verified",
+      "verified_on": "2026-08-30",
+      "verification_source": "Commission Guidelines C(2026) 5054 final, 20 Jul 2026"
+    },
+    {
+      "control_id": "trn_08",
+      "framework": "EU_AI_ACT",
+      "source_version": "Regulation (EU) 2024/1689",
+      "article_ref": "Art. 50 (transparency obligations)",
+      "applicability_status": "potentially_applicable",
+      "review_status": "pending_review",
+      "penalty_tier": "general",
+      "verification_status": "unverified"
+    },
+    {
+      "control_id": "trn_09",
+      "framework": "EU_AI_ACT",
+      "source_version": "Regulation (EU) 2024/1689",
+      "article_ref": "Art. 50 (transparency obligations)",
+      "applicability_status": "potentially_applicable",
+      "review_status": "pending_review",
+      "penalty_tier": "general",
+      "verification_status": "primary_source_verified",
+      "verified_on": "2026-08-30",
+      "verification_source": "Commission Guidelines C(2026) 5054 final, 20 Jul 2026"
     }
   ]
 }

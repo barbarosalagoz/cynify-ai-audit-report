@@ -61,7 +61,7 @@ from reportlab.platypus import (
 from . import i18n
 from .findings import Finding
 from .models import ExposureLevel, NarrativeOutput, RegulatoryFramework, ReportSnapshot
-from .regulatory import NOT_APPLICABLE_DASH, CategoryRegulatoryMapping, MappingStatus, resolve_all
+from .regulatory import NOT_APPLICABLE_DASH, CategoryRegulatoryMapping, MappingStatus, ReferenceBasis, resolve_all
 from .scoring import risk_level
 
 # Risk semantics live ONLY here -- as chip colors -- never in chart fills.
@@ -198,6 +198,17 @@ def _make_cover_page_fn(brand: dict, consultancy_name: str, client_name: str, au
         canvas_obj.setFillColor(colors.HexColor("#94a3b8"))
         canvas_obj.drawString(margin, 20 * mm, f"{i18n.t('prepared_by', language)}: {consultancy_name}")
 
+        # The same timing logic we apply to clients under Art. 50(5), applied to
+        # our own report: the reader meets the AI marker on first exposure --
+        # the cover -- not only once they reach the methodology page.
+        canvas_obj.setFont("DejaVu", 8)
+        canvas_obj.setFillColor(colors.HexColor("#94a3b8"))
+        for line in _wrap_text(
+            canvas_obj, i18n.t("cover_ai_marker", language), "DejaVu", 8, page_w - 2 * margin
+        ):
+            canvas_obj.drawString(margin, 14 * mm, line)
+            break  # single line by design; the full notice lives in the methodology
+
         canvas_obj.restoreState()
 
     return draw
@@ -293,6 +304,42 @@ def _localized_mapping_cell(mapping: CategoryRegulatoryMapping, framework: Regul
     return i18n.t("requires_legal_review", language)
 
 
+def _basis_lines(resolved: dict[str, CategoryRegulatoryMapping], language: str) -> list[str]:
+    """One line per distinct basis actually used in this report.
+
+    A report that prints an article number owes the reader the basis on
+    which it appears: counsel sign-off and a source check are different
+    claims, and rendering them identically would let the weaker one borrow
+    the authority of the stronger. Grouped by basis rather than repeated per
+    row, so the table stays readable.
+    """
+    counsel: list[str] = []
+    verified: dict[tuple[str, str], list[str]] = {}
+
+    for mapping in resolved.values():
+        for framework in (RegulatoryFramework.KVKK, RegulatoryFramework.EU_AI_ACT, RegulatoryFramework.GDPR):
+            for basis in mapping.reference_bases(framework):
+                if basis.counsel_reviewed:
+                    if basis.article_ref not in counsel:
+                        counsel.append(basis.article_ref)
+                else:
+                    key = (basis.verification_source or "", basis.verified_on.isoformat() if basis.verified_on else "")
+                    bucket = verified.setdefault(key, [])
+                    if basis.article_ref not in bucket:
+                        bucket.append(basis.article_ref)
+
+    lines: list[str] = []
+    if counsel:
+        lines.append(i18n.t("basis_counsel_reviewed", language).format(articles="; ".join(counsel)))
+    for (source, verified_on), articles in verified.items():
+        lines.append(
+            i18n.t("basis_primary_source_verified", language).format(
+                articles="; ".join(articles), source=source, date=verified_on
+            )
+        )
+    return lines
+
+
 def _findings_by_category(findings: list[Finding]) -> dict[str, list[Finding]]:
     grouped: dict[str, list[Finding]] = {}
     for f in findings:
@@ -352,6 +399,9 @@ def _section_report_details_and_methodology(snapshot: ReportSnapshot, styles: di
     elements.append(Paragraph(i18n.t("methodology_scoring_heading", language), styles["H2"]))
     elements.append(Paragraph(_esc(meta["scoring_explanation"]), styles["Body"]))
 
+    elements.append(Paragraph(i18n.t("methodology_ai_notice_heading", language), styles["H2"]))
+    elements.append(_callout_box(meta["ai_generation_notice"], styles, 170 * mm, brand["accent_color"]))
+
     elements.append(Paragraph(i18n.t("methodology_disclaimer_heading", language), styles["H2"]))
     elements.append(_callout_box(meta["disclaimer"], styles, 170 * mm, brand["accent_color"]))
 
@@ -404,8 +454,13 @@ def _section_governance_score(snapshot: ReportSnapshot, chart_paths: dict, style
 
 
 def _section_executive_summary(narrative: NarrativeOutput, styles: dict, language: str) -> list:
+    """The executive summary is model-drafted, so it is marked here as well as
+    in the methodology notice. A disclosure the reader only meets if they
+    happen to read a later page is the failure this engine tests clients for;
+    marking the section itself is the same control applied to us."""
     return [
         Paragraph(i18n.t("executive_summary", language), styles["H1"]),
+        Paragraph(_esc(i18n.t("ai_drafted_marker", language)), styles["BodySmall"]),
         Paragraph(_esc(narrative.executive_summary).replace("\n", "<br/>"), styles["Body"]),
     ]
 
@@ -497,6 +552,13 @@ def _section_regulatory_mapping(snapshot: ReportSnapshot, styles: dict) -> list:
     table = Table(table_data, colWidths=col_widths, repeatRows=1)
     table.setStyle(_table_style(brand["primary_color"]))
     elements.append(table)
+
+    basis_lines = _basis_lines(resolved, language)
+    if basis_lines:
+        elements.append(Spacer(1, 3 * mm))
+        elements.append(Paragraph(_esc(i18n.t("basis_note_title", language)), styles["H3"]))
+        for line in basis_lines:
+            elements.append(Paragraph(_esc(line), styles["BodySmall"]))
     return elements
 
 
