@@ -46,6 +46,8 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import (
     BaseDocTemplate,
+    CondPageBreak,
+    Flowable,
     Frame,
     Image,
     KeepTogether,
@@ -149,6 +151,9 @@ def _build_styles(brand: dict) -> dict:
     s["MetricLabel"] = ParagraphStyle("MetricLabel", fontName=FONT_REGULAR, fontSize=9, textColor=muted)
     s["MetricValue"] = ParagraphStyle("MetricValue", fontName=FONT_SEMIBOLD, fontSize=11, textColor=primary)
     s["DetailKey"] = ParagraphStyle("DetailKey", fontName=FONT_SEMIBOLD, fontSize=8.5, textColor=muted)
+    s["TocHeading"] = ParagraphStyle("TocHeading", fontName=FONT_SEMIBOLD, fontSize=19, textColor=primary, spaceAfter=2)
+    s["TocNumber"] = ParagraphStyle("TocNumber", fontName=FONT_SEMIBOLD, fontSize=10.5, textColor=accent, leading=15)
+    s["TocEntry"] = ParagraphStyle("TocEntry", fontName=FONT_MEDIUM, fontSize=11, textColor=primary, leading=15)
     s["DetailValue"] = ParagraphStyle("DetailValue", fontName=FONT_REGULAR, fontSize=8.5, textColor=body_text)
     return s
 
@@ -180,6 +185,120 @@ def _upper(text: str, language: str) -> str:
     if language == "tr":
         text = text.replace("i", "\u0130").replace("\u0131", "I")
     return text.upper()
+
+
+# Section order, as the story assembles them. Titles come from existing i18n
+# keys -- the numbering and the table of contents are furniture built from what
+# the report already says, so no new user-visible strings are introduced.
+SECTION_KEYS = [
+    "report_details_title",
+    "governance_score",
+    "executive_summary",
+    "gap_analysis",
+    "regulatory_mapping_title",
+    "timeline_title",
+    "horizon_title",
+    "roadmap_title",
+    "prioritized_actions",
+    "glossary_title",
+    "closing_title",
+]
+
+
+def _draw_brackets(canvas_obj, x, y, w, h, color, arm=3.2 * mm, lw=1.1):
+    """The corner-bracket device from the brand mark.
+
+    Used in exactly two places by decision: the score verdict and section
+    numbers. It is the signature, and a signature repeated on every block stops
+    being one.
+    """
+    canvas_obj.saveState()
+    canvas_obj.setStrokeColor(color)
+    canvas_obj.setLineWidth(lw)
+    canvas_obj.setLineCap(0)
+    for cx, cy, dx, dy in (
+        (x, y + h, 1, -1), (x + w, y + h, -1, -1),
+        (x, y, 1, 1), (x + w, y, -1, 1),
+    ):
+        canvas_obj.line(cx, cy, cx + dx * arm, cy)
+        canvas_obj.line(cx, cy, cx, cy + dy * arm)
+    canvas_obj.restoreState()
+
+
+class SectionOpener(Flowable):
+    """Numbered section opener: bracketed number, title, cyan rule.
+
+    Also records which section owns which page, so the footer can name it.
+    Recording happens in draw(), which is the only point at which the page a
+    flowable landed on is actually known.
+    """
+
+    def __init__(self, number: int, title: str, width: float, primary, accent, muted, registry: dict):
+        super().__init__()
+        self.number, self.title, self.width_ = number, title, width
+        self.primary, self.accent, self.muted, self.registry = primary, accent, muted, registry
+        self.height = 26 * mm
+
+    def wrap(self, availWidth, availHeight):
+        self.width_ = availWidth
+        return availWidth, self.height
+
+    def draw(self):
+        c = self.canv
+        self.registry[c.getPageNumber()] = self.title
+
+        num = f"{self.number:02d}"
+        c.setFont(FONT_SEMIBOLD, 15)
+        num_w = c.stringWidth(num, FONT_SEMIBOLD, 15)
+        bx, by = 0, self.height - 13 * mm
+        bw, bh = num_w + 7 * mm, 10 * mm
+
+        _draw_brackets(c, bx, by, bw, bh, self.accent)
+        c.setFillColor(self.primary)
+        c.drawString(bx + (bw - num_w) / 2, by + 3.4 * mm, num)
+
+        c.setFont(FONT_SEMIBOLD, 19)
+        c.setFillColor(self.primary)
+        c.drawString(bw + 6 * mm, by + 3.2 * mm, self.title)
+
+        c.setStrokeColor(self.accent)
+        c.setLineWidth(1.6)
+        c.line(0, by - 6 * mm, 26 * mm, by - 6 * mm)
+
+
+_OPENER_CTX: dict = {}
+
+
+def _opener(number: int, title: str, styles: dict):
+    ctx = _OPENER_CTX
+    return SectionOpener(
+        number, title, 0, ctx["primary"], ctx["accent"], ctx["muted"], ctx["registry"],
+    )
+
+
+def _toc_flowables(language: str, styles: dict, accent) -> list:
+    """Static contents list -- names and numbers, no page numbers.
+
+    Deliberately not ReportLab's two-pass TableOfContents: page numbers would
+    have to survive every future pagination change to stay honest, and a reader
+    navigating a 20-page PDF scrolls by section name anyway.
+    """
+    rows = []
+    for i, key in enumerate(SECTION_KEYS, start=1):
+        rows.append([
+            Paragraph(f'<font color="#38A8E8">{i:02d}</font>', styles["TocNumber"]),
+            Paragraph(_esc(i18n.t(key, language)), styles["TocEntry"]),
+        ])
+    table = Table(rows, colWidths=[14 * mm, None], hAlign="LEFT")
+    table.setStyle(TableStyle([
+        ("VALIGN", (0, 0), (-1, -1), "TOP"),
+        ("LEFTPADDING", (0, 0), (-1, -1), 0),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 0),
+        ("TOPPADDING", (0, 0), (-1, -1), 5),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+        ("LINEBELOW", (0, 0), (-1, -2), 0.4, colors.HexColor("#E2E8F0")),
+    ]))
+    return [Paragraph(_esc(i18n.t("report_title", language)), styles["TocHeading"]), Spacer(1, 8 * mm), table]
 
 
 def _make_cover_page_fn(
@@ -296,19 +415,38 @@ def _make_cover_page_fn(
     return draw
 
 
-def _make_footer_fn(brand: dict, consultancy_name: str, language: str):
+def _make_footer_fn(brand: dict, consultancy_name: str, language: str, registry: dict, report_id: str = ""):
     muted = colors.HexColor(brand.get("muted_text", "#64748b"))
+    accent = colors.HexColor(brand["accent_color"])
 
     def draw(canvas_obj, doc):
         canvas_obj.saveState()
         page_w, _ = A4
-        canvas_obj.setStrokeColor(colors.HexColor("#e2e8f0"))
+        margin = 18 * mm
+        page = canvas_obj.getPageNumber()
+
+        # The section that opened on this page, or the most recent one before
+        # it -- so continuation pages stay labelled rather than going blank.
+        current = ""
+        for p in sorted(registry):
+            if p <= page:
+                current = registry[p]
+
+        canvas_obj.setStrokeColor(colors.HexColor("#E2E8F0"))
         canvas_obj.setLineWidth(0.6)
-        canvas_obj.line(20 * mm, 16 * mm, page_w - 20 * mm, 16 * mm)
-        canvas_obj.setFont(FONT_REGULAR, 8)
+        canvas_obj.line(margin, 15 * mm, page_w - margin, 15 * mm)
+        # A short cyan tick at the left of the rule: the accent appears once
+        # per page, and always in the same place.
+        canvas_obj.setStrokeColor(accent)
+        canvas_obj.setLineWidth(1.6)
+        canvas_obj.line(margin, 15 * mm, margin + 10 * mm, 15 * mm)
+
+        canvas_obj.setFont(FONT_REGULAR, 7.8)
         canvas_obj.setFillColor(muted)
-        canvas_obj.drawString(20 * mm, 11 * mm, consultancy_name)
-        canvas_obj.drawRightString(page_w - 20 * mm, 11 * mm, f"{i18n.t('page_of', language)} {doc.page - 1}")
+        canvas_obj.drawString(margin, 10.5 * mm, current)
+        tail = f"{consultancy_name} · {report_id}" if report_id else consultancy_name
+        canvas_obj.drawString(margin, 6.8 * mm, tail)
+        canvas_obj.drawRightString(page_w - margin, 10.5 * mm, f"{i18n.t('page_of', language)} {doc.page - 1}")
         canvas_obj.restoreState()
 
     return draw
@@ -451,7 +589,7 @@ def _section_report_details_and_methodology(snapshot: ReportSnapshot, styles: di
     language = snapshot.locale
     brand = snapshot.branding
     meta = i18n.methodology(language)
-    elements = [Paragraph(i18n.t("report_details_title", language), styles["H1"])]
+    elements = [_opener(1, i18n.t("report_details_title", language), styles)]
 
     scope = f"{snapshot.assessment.client_name} — {snapshot.assessment.audit_date.isoformat()}"
     rows = [
@@ -524,7 +662,7 @@ def _section_governance_score(snapshot: ReportSnapshot, chart_paths: dict, style
     medium_max = (thresholds or {}).get("medium_risk_max_score", 69)
 
     elements = [
-        Paragraph(i18n.t("governance_score", language), styles["H1"]),
+        _opener(2, i18n.t("governance_score", language), styles),
         _scaled_image(chart_paths["gauge"], target_width=95 * mm),
         Paragraph(
             f'<b>{_esc(i18n.t("band_" + band_key, language))}</b> — {score.overall_maturity:.0f}/100',
@@ -586,7 +724,7 @@ def _section_executive_summary(narrative: NarrativeOutput, styles: dict, languag
     happen to read a later page is the failure this engine tests clients for;
     marking the section itself is the same control applied to us."""
     return [
-        Paragraph(i18n.t("executive_summary", language), styles["H1"]),
+        _opener(3, i18n.t("executive_summary", language), styles),
         Paragraph(_esc(i18n.t("ai_drafted_marker", language)), styles["BodySmall"]),
         Paragraph(_esc(narrative.executive_summary).replace("\n", "<br/>"), styles["Body"]),
     ]
@@ -598,7 +736,7 @@ def _section_gap_analysis(snapshot: ReportSnapshot, narrative: NarrativeOutput, 
     model. The single explanation paragraph per category is the only part
     Claude contributes here."""
     language = snapshot.locale
-    elements = [Paragraph(i18n.t("gap_analysis", language), styles["H1"])]
+    elements = [_opener(4, i18n.t("gap_analysis", language), styles)]
     explanations = {e.category_id: e.explanation for e in narrative.category_explanations}
     findings_by_cat = _findings_by_category(snapshot.findings)
     question_index = snapshot.template.question_index()
@@ -652,7 +790,7 @@ def _section_regulatory_mapping(snapshot: ReportSnapshot, styles: dict) -> list:
     language = snapshot.locale
     brand = snapshot.branding
     elements = [
-        Paragraph(i18n.t("regulatory_mapping_title", language), styles["H1"]),
+        _opener(5, i18n.t("regulatory_mapping_title", language), styles),
         Paragraph(_esc(i18n.t("regulatory_notes", language)), styles["BodySmall"]),
         Spacer(1, 2 * mm),
     ]
@@ -749,7 +887,7 @@ def _section_regulatory_timeline(snapshot: ReportSnapshot, styles: dict, doc_wid
     table = Table(rows, colWidths=[date_w, doc_width - date_w - basis_w, basis_w], repeatRows=1)
     table.setStyle(_table_style(brand["primary_color"]))
 
-    elements = [Paragraph(i18n.t("timeline_title", language), styles["H1"]), table]
+    elements = [_opener(6, i18n.t("timeline_title", language), styles), table]
     if any(m.basis is not MilestoneBasis.CONFIRMED for m in TIMELINE):
         elements += [Spacer(1, 2.5 * mm),
                      Paragraph(_esc(i18n.t("timeline_footnote", language)), styles["BodySmall"])]
@@ -768,7 +906,7 @@ def _section_regulatory_horizon(snapshot: ReportSnapshot, styles: dict, doc_widt
     milestones = relevant_horizon(snapshot.template, snapshot.assessment)
 
     elements = [
-        Paragraph(i18n.t("horizon_title", language), styles["H1"]),
+        _opener(7, i18n.t("horizon_title", language), styles),
         Paragraph(_esc(i18n.t("horizon_intro", language)), styles["BodySmall"]),
         Spacer(1, 2.5 * mm),
     ]
@@ -791,7 +929,7 @@ def _section_roadmap(snapshot: ReportSnapshot, narrative: NarrativeOutput, style
     language = snapshot.locale
     brand = snapshot.branding
     titles = {w.action_id: w.title for w in narrative.action_wording}
-    elements = [Paragraph(i18n.t("roadmap_title", language), styles["H1"])]
+    elements = [_opener(8, i18n.t("roadmap_title", language), styles)]
 
     actions_by_phase: dict[int, list] = {1: [], 2: [], 3: []}
     for action in snapshot.actions:
@@ -830,7 +968,7 @@ def _section_action_plan(snapshot: ReportSnapshot, narrative: NarrativeOutput, s
     brand = snapshot.branding
     wording = {w.action_id: w for w in narrative.action_wording}
     category_names = {c.category_id: c.name.get(language, c.name.get("en", c.category_id)) for c in snapshot.template.categories}
-    elements = [Paragraph(i18n.t("prioritized_actions", language), styles["H1"])]
+    elements = [_opener(9, i18n.t("prioritized_actions", language), styles)]
 
     header = [
         Paragraph(i18n.t("col_rank", language), styles["TableHeader"]),
@@ -873,7 +1011,7 @@ def _section_action_plan(snapshot: ReportSnapshot, narrative: NarrativeOutput, s
 
 
 def _section_glossary(language: str, styles: dict) -> list:
-    elements = [Paragraph(i18n.t("glossary_title", language), styles["H1"])]
+    elements = [_opener(10, i18n.t("glossary_title", language), styles)]
     for entry in i18n.glossary(language):
         elements.append(Paragraph(f'<b>{_esc(entry["term"])}</b>', styles["GlossaryTerm"]))
         elements.append(Paragraph(_esc(entry["definition"]), styles["Body"]))
@@ -887,7 +1025,7 @@ def _section_closing(snapshot: ReportSnapshot, config: dict, styles: dict, doc_w
     next_steps_template = config.get("next_steps", {}).get(language, config.get("next_steps", {}).get("en", ""))
     next_steps_text = next_steps_template.replace("{contact_email}", contact_email)
 
-    elements = [Paragraph(i18n.t("closing_title", language), styles["H1"])]
+    elements = [_opener(11, i18n.t("closing_title", language), styles)]
     closing_box = Table([[Paragraph(_esc(next_steps_text), styles["ClosingBody"])]], colWidths=[doc_width])
     closing_box.setStyle(
         TableStyle(
@@ -924,6 +1062,16 @@ def build_pdf(
     styles = _build_styles(brand)
     consultancy_name = config.get("consultancy_name", "Cynify")
 
+    registry: dict[int, str] = {}
+    _OPENER_CTX.clear()
+    _OPENER_CTX.update(
+        primary=colors.HexColor(brand["primary_color"]),
+        accent=colors.HexColor(brand["accent_color"]),
+        muted=colors.HexColor(brand.get("muted_text", "#64748b")),
+        registry=registry,
+    )
+    report_id = snapshot.snapshot_hash[:16]
+
     doc = BaseDocTemplate(
         output_path,
         pagesize=A4,
@@ -944,14 +1092,16 @@ def build_pdf(
                 onPage=_make_cover_page_fn(
                     brand, consultancy_name, snapshot.assessment.client_name,
                     snapshot.assessment.audit_date.isoformat(), language,
-                    snapshot.snapshot_hash[:16],
+                    report_id,
                 ),
             ),
-            PageTemplate(id="Content", frames=[content_frame], onPage=_make_footer_fn(brand, consultancy_name, language)),
+            PageTemplate(id="Content", frames=[content_frame], onPageEnd=_make_footer_fn(brand, consultancy_name, language, registry, report_id)),
         ]
     )
 
     story: list = [NextPageTemplate("Content"), PageBreak()]
+    story += _toc_flowables(language, styles, colors.HexColor(brand["accent_color"]))
+    story.append(PageBreak())
 
     story += _section_report_details_and_methodology(snapshot, styles, report_sha256)
     story.append(PageBreak())
