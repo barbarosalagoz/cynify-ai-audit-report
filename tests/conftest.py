@@ -126,8 +126,10 @@ def regulatory_mapping() -> RegulatoryMappingSnapshot:
 def brand() -> dict:
     logo_path = REPO_ROOT / "assets" / "logo.png"
     return {
-        "primary_color": "#0b1437",
-        "accent_color": "#38bdf8",
+        # Brand palette aligned to the site (#0B1B33 / #38A8E8); the previous
+        # values were Lovable-era Tailwind defaults, not chosen brand colours.
+        "primary_color": "#0B1B33",
+        "accent_color": "#38A8E8",
         "text_on_dark": "#f8fafc",
         "muted_text": "#64748b",
         "logo_path": str(logo_path) if logo_path.is_file() else None,

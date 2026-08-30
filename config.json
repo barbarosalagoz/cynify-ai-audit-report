@@ -14,8 +14,8 @@
     "fr": "Prêt à combler ces lacunes ? L'équipe de mise en œuvre de Cynify peut vous aider à mettre en place un programme de gouvernance de l'IA conforme en aussi peu que 6 semaines — couvrant la rédaction de politiques, l'évaluation des outils et la formation du personnel. Contactez-nous à {contact_email} pour planifier une consultation de suivi."
   },
   "brand": {
-    "primary_color": "#0b1437",
-    "accent_color": "#38bdf8",
+    "primary_color": "#0B1B33",
+    "accent_color": "#38A8E8",
     "text_on_dark": "#f8fafc",
     "muted_text": "#64748b",
     "logo_path": "assets/logo.png"

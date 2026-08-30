@@ -279,7 +279,10 @@ def test_catalog_version_is_ahead_of_the_previously_published_sample():
 def test_four_version_axes_are_labelled_in_every_locale():
     from cynify_engine.models import ENGINE_VERSION, SCORE_VERSION
 
-    assert ENGINE_VERSION == "2.1.0"
+    # 2.2.0: the visual redesign. SCORE_VERSION deliberately does not move
+    # with it -- the scoring maths is untouched, and bumping it would
+    # re-band every previously issued report.
+    assert ENGINE_VERSION == "2.2.0"
     assert SCORE_VERSION == "1.0.0", "scoring model did not change; do not bump it silently"
 
     for locale in ("en", "tr", "fr"):
@@ -297,7 +300,7 @@ def test_snapshot_carries_the_thresholds_it_was_scored_against(catalog, catalog_
         catalog, _assessment(responses), catalog_mapping, brand, "tr", thresholds
     )
     assert snapshot.risk_thresholds == thresholds
-    assert snapshot.engine_version == "2.1.0"
+    assert snapshot.engine_version == "2.2.0"  # see the note above
 
 
 # ---------------------------------------------------------------------------
