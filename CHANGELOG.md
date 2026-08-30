@@ -18,6 +18,46 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Catalog 1.3.0 — 2026-08-30
+
+#### Added
+
+- **Article 50(4) AI generation notice in the Expert Report.** The report's
+  narrative sections are model-drafted and delivered to paying clients, and the
+  report disclosed nothing about it. Control `trn_03` tests exactly that
+  situation, so the report failed a control we sell. Found in the cynify.io
+  site audit as finding A-1.
+
+  The notice is authored per locale in `en`/`tr`/`fr` (translate-don't-regenerate)
+  and is precise about which half is which: the executive summary, category
+  explanations and action wording are AI-drafted; the scores, findings,
+  severities, action ranking/phasing/due dates and every article reference are
+  computed deterministically and cannot be altered by the model. A vague "this
+  report used AI" would have been worse than useless — it would imply the
+  findings are model-authored when they structurally are not.
+
+  It **declines** the Article 50(4) editorial-responsibility exemption rather
+  than claiming it. Claiming the carve-out needs per-report evidence of human
+  review, which the engine cannot assert; an unevidenced carve-out claim is what
+  `trn_03` fails a client for.
+
+- **The disclosure appears at the point of exposure, not only in the
+  methodology** — the same Article 50(5) timing logic the engine applies to
+  clients, applied to the report itself: a marker on the cover, the full notice
+  in the methodology section, and a marker on the executive summary where it is
+  actually read.
+
+- 16 tests (171 → 187), including end-to-end assertions against extracted PDF
+  text in all three locales, and a test that each locale's notice names both
+  halves precisely rather than gesturing at "AI".
+
+#### Changed
+
+- Report page count 10 → 11. Pinned deliberately in `test_pdf_rendering.py` and
+  `test_jobs.py`: a silent page change usually means a section was dropped or
+  duplicated.
+
+
 ### Catalog 1.2.0 — 2026-08-30
 
 #### Changed

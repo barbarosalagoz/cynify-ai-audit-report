@@ -56,6 +56,9 @@
     "reg_col_ai_act": "EU AI Act Articles",
     "reg_col_gdpr": "GDPR Articles",
     "requires_legal_review": "Requires legal review",
+    "methodology_ai_notice_heading": "AI generation notice",
+    "cover_ai_marker": "Contains AI-generated narrative sections — see “AI generation notice”",
+    "ai_drafted_marker": "AI-drafted from the computed results",
     "basis_note_title": "Basis for the article references shown",
     "basis_counsel_reviewed": "{articles} — reviewed by counsel.",
     "basis_primary_source_verified": "{articles} — verified against {source}, {date}. Source-verified, not a legal opinion; consult legal counsel where interpretation is required.",
@@ -72,6 +75,7 @@
   "methodology": {
     "intro": "This report is based on a structured 45-question audit covering six categories of AI usage risk. Each answer was scored against a weighted rubric and combined into category-level and overall governance scores from 0 to 100, where a higher score indicates stronger governance maturity.",
     "scoring_explanation": "Each question carries a weight reflecting its relative importance within its category. A \"Yes\" answer scores full points, \"Partial\" scores half points, and \"No\" scores zero. Questions left unanswered are flagged as \"not assessed\" and are scored conservatively as zero, since an unanswered control cannot be assumed to be in place. Category scores are then combined into an overall score using each category's configured weight.",
+    "ai_generation_notice": "Parts of this report are AI-generated. The narrative sections — the executive summary, the category explanations, and the wording of each recommended action — were drafted by an AI system from the assessment data.\\n\\nEverything this report asserts about your organization is computed deterministically and is not AI-generated: the maturity, coverage and evidence-confidence scores; every finding and its severity; the rank, phase and due date of every action; and every regulatory article reference. The AI system is given those computed results to describe. It cannot alter a score, add or reorder a finding, change a severity, or introduce an article reference — the report generator rejects any output that tries to.\\n\\nCynify states this openly rather than relying on the editorial-responsibility exemption in Article 50(4) of Regulation (EU) 2024/1689.",
     "disclaimer": "This is a point-in-time assessment based solely on the answers and notes provided by the client at the time of the audit. It does not independently verify the accuracy of those answers, and does not constitute legal advice. Cynify recommends independent legal review of any regulatory obligations referenced in this report.",
     "category_descriptions": {
       "ai_tool_inventory": "Whether the organization knows which AI tools are in use, by whom, and for what.",

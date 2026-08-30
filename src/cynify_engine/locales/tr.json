@@ -56,6 +56,9 @@
     "reg_col_ai_act": "EU AI Act Maddeleri",
     "reg_col_gdpr": "GDPR Maddeleri",
     "requires_legal_review": "Hukuki inceleme gerektirir",
+    "methodology_ai_notice_heading": "Yapay zekâ üretim bildirimi",
+    "cover_ai_marker": "Yapay zekâ tarafından yazılmış anlatı bölümleri içerir — bkz. “Yapay zekâ üretim bildirimi”",
+    "ai_drafted_marker": "Hesaplanmış sonuçlardan yapay zekâ tarafından yazılmıştır",
     "basis_note_title": "Gösterilen madde referanslarının dayanağı",
     "basis_counsel_reviewed": "{articles} — hukuk müşaviri tarafından incelendi.",
     "basis_primary_source_verified": "{articles} — {source} kaynağına karşı {date} tarihinde doğrulandı. Kaynak doğrulamasıdır, hukuki görüş değildir; yorum gerektiren durumlarda hukuk müşavirinize danışın.",
@@ -72,6 +75,7 @@
   "methodology": {
     "intro": "Bu rapor, yapay zeka kullanım riskinin altı kategorisini kapsayan, yapılandırılmış 45 soruluk bir denetime dayanmaktadır. Her yanıt ağırlıklı bir puanlama sistemine göre değerlendirilmiş ve 0 ile 100 arasında değişen kategori bazlı ve genel yönetişim puanlarına dönüştürülmüştür; daha yüksek puan daha güçlü bir yönetişim olgunluğunu ifade eder.",
     "scoring_explanation": "Her sorunun, kendi kategorisi içindeki göreli önemini yansıtan bir ağırlığı vardır. \"Evet\" yanıtı tam puan, \"Kısmen\" yanıtı yarım puan, \"Hayır\" yanıtı ise sıfır puan alır. Yanıtsız bırakılan sorular \"değerlendirilemedi\" olarak işaretlenir ve ihtiyatlı bir yaklaşımla sıfır puan olarak değerlendirilir; çünkü yanıtlanmamış bir kontrolün uygulamada var olduğu varsayılamaz. Kategori puanları, ardından her kategorinin yapılandırılmış ağırlığı kullanılarak genel puana dönüştürülür.",
+    "ai_generation_notice": "Bu raporun bazı bölümleri yapay zekâ tarafından üretilmiştir. Anlatı bölümleri — yönetici özeti, kategori açıklamaları ve önerilen her eylemin metni — değerlendirme verilerinden yola çıkılarak bir yapay zekâ sistemi tarafından yazılmıştır.\\n\\nBu raporun kuruluşunuz hakkında ileri sürdüğü her şey deterministik olarak hesaplanır ve yapay zekâ tarafından üretilmez: olgunluk, kapsam ve kanıt güveni puanları; her bulgu ve önem derecesi; her eylemin sırası, aşaması ve termin tarihi; ve her mevzuat madde referansı. Yapay zekâ sistemine bu hesaplanmış sonuçlar yalnızca tarif edilmek üzere verilir. Bir puanı değiştiremez, bulgu ekleyemez veya sıralamasını değiştiremez, önem derecesini değiştiremez ya da bir madde referansı ekleyemez; rapor üreteci bunu deneyen her çıktıyı reddeder.\\n\\nCynify bunu, (AB) 2024/1689 sayılı Tüzük'ün Madde 50(4) kapsamındaki editoryal sorumluluk istisnasına dayanmak yerine açıkça beyan eder.",
     "disclaimer": "Bu rapor, denetim sırasında müşteri tarafından sağlanan yanıt ve notlara dayalı, belirli bir zaman noktasındaki değerlendirmedir. Bu yanıtların doğruluğunu bağımsız olarak teyit etmez ve hukuki tavsiye niteliği taşımaz. Cynify, bu raporda atıfta bulunulan mevzuat yükümlülükleri için bağımsız hukuki inceleme yapılmasını tavsiye eder.",
     "category_descriptions": {
       "ai_tool_inventory": "Kuruluşun hangi yapay zeka araçlarının, kimler tarafından ve hangi amaçla kullanıldığını bilip bilmediği.",

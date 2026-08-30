@@ -198,6 +198,17 @@ def _make_cover_page_fn(brand: dict, consultancy_name: str, client_name: str, au
         canvas_obj.setFillColor(colors.HexColor("#94a3b8"))
         canvas_obj.drawString(margin, 20 * mm, f"{i18n.t('prepared_by', language)}: {consultancy_name}")
 
+        # The same timing logic we apply to clients under Art. 50(5), applied to
+        # our own report: the reader meets the AI marker on first exposure --
+        # the cover -- not only once they reach the methodology page.
+        canvas_obj.setFont("DejaVu", 8)
+        canvas_obj.setFillColor(colors.HexColor("#94a3b8"))
+        for line in _wrap_text(
+            canvas_obj, i18n.t("cover_ai_marker", language), "DejaVu", 8, page_w - 2 * margin
+        ):
+            canvas_obj.drawString(margin, 14 * mm, line)
+            break  # single line by design; the full notice lives in the methodology
+
         canvas_obj.restoreState()
 
     return draw
@@ -388,6 +399,9 @@ def _section_report_details_and_methodology(snapshot: ReportSnapshot, styles: di
     elements.append(Paragraph(i18n.t("methodology_scoring_heading", language), styles["H2"]))
     elements.append(Paragraph(_esc(meta["scoring_explanation"]), styles["Body"]))
 
+    elements.append(Paragraph(i18n.t("methodology_ai_notice_heading", language), styles["H2"]))
+    elements.append(_callout_box(meta["ai_generation_notice"], styles, 170 * mm, brand["accent_color"]))
+
     elements.append(Paragraph(i18n.t("methodology_disclaimer_heading", language), styles["H2"]))
     elements.append(_callout_box(meta["disclaimer"], styles, 170 * mm, brand["accent_color"]))
 
@@ -440,8 +454,13 @@ def _section_governance_score(snapshot: ReportSnapshot, chart_paths: dict, style
 
 
 def _section_executive_summary(narrative: NarrativeOutput, styles: dict, language: str) -> list:
+    """The executive summary is model-drafted, so it is marked here as well as
+    in the methodology notice. A disclosure the reader only meets if they
+    happen to read a later page is the failure this engine tests clients for;
+    marking the section itself is the same control applied to us."""
     return [
         Paragraph(i18n.t("executive_summary", language), styles["H1"]),
+        Paragraph(_esc(i18n.t("ai_drafted_marker", language)), styles["BodySmall"]),
         Paragraph(_esc(narrative.executive_summary).replace("\n", "<br/>"), styles["Body"]),
     ]
 

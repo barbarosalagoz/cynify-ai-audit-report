@@ -672,3 +672,159 @@ def test_rendered_report_states_the_source_verified_basis(
     assert t("basis_note_title", locale) in normalised
     assert "2026-08-30" in normalised
     assert "C(2026) 5054" in normalised
+
+
+# ---------------------------------------------------------------------------
+# 9. Our own Article 50(4) disclosure (finding A-1)
+# ---------------------------------------------------------------------------
+#
+# The narrative sections of this report are model-drafted and delivered to
+# paying clients. Control trn_03 tests exactly that situation, so the report
+# has to satisfy the control we sell. These tests assert the disclosure
+# reaches the rendered page, in every locale, at the point of exposure.
+
+
+def _render(catalog, catalog_mapping, brand, report_config, tmp_path, locale):
+    import pypdf
+
+    from cynify_engine.charts import generate_charts
+    from cynify_engine.models import NarrativeActionWording, NarrativeCategoryExplanation, NarrativeOutput
+    from cynify_engine.pdf_builder import build_pdf
+
+    responses = [Response(category_id="ai_act_transparency", question_id="trn_01", answer="no")]
+    snapshot = build_report_snapshot(catalog, _assessment(responses), catalog_mapping, brand, locale)
+    narrative = NarrativeOutput(
+        executive_summary="Test executive summary.",
+        category_explanations=[
+            NarrativeCategoryExplanation(category_id=c.category_id, explanation="Test explanation.")
+            for c in snapshot.template.categories
+        ],
+        action_wording=[
+            NarrativeActionWording(action_id=a.action_id, title="Test title", description="Test description.")
+            for a in snapshot.actions
+        ],
+    )
+    chart_paths = generate_charts(catalog, snapshot.score, locale, brand, str(tmp_path / "charts"))
+    out_path = tmp_path / f"ai_notice_{locale}.pdf"
+    build_pdf(str(out_path), snapshot, narrative, chart_paths, report_config)
+    text = "\n".join(page.extract_text() for page in pypdf.PdfReader(str(out_path)).pages)
+    return " ".join(text.split())
+
+
+@pytest.mark.parametrize("locale", ["en", "tr", "fr"])
+def test_report_discloses_that_narrative_sections_are_ai_generated(
+    catalog, catalog_mapping, brand, report_config, tmp_path, locale
+):
+    from cynify_engine.i18n import methodology, t
+
+    rendered = _render(catalog, catalog_mapping, brand, report_config, tmp_path, locale)
+
+    assert t("methodology_ai_notice_heading", locale) in rendered
+    # A representative clause from the notice body, per locale.
+    opening = " ".join(methodology(locale)["ai_generation_notice"].split())[:60]
+    assert opening in rendered
+
+
+@pytest.mark.parametrize("locale", ["en", "tr", "fr"])
+def test_ai_marker_appears_on_the_cover_at_first_exposure(
+    catalog, catalog_mapping, brand, report_config, tmp_path, locale
+):
+    """Art. 50(5) timing logic applied to our own report: the reader meets the
+    marker on the cover, not only if they reach the methodology page."""
+    import pypdf
+
+    from cynify_engine.charts import generate_charts
+    from cynify_engine.i18n import t
+    from cynify_engine.models import NarrativeActionWording, NarrativeCategoryExplanation, NarrativeOutput
+    from cynify_engine.pdf_builder import build_pdf
+
+    responses = [Response(category_id="ai_act_transparency", question_id="trn_01", answer="no")]
+    snapshot = build_report_snapshot(catalog, _assessment(responses), catalog_mapping, brand, locale)
+    narrative = NarrativeOutput(
+        executive_summary="Test executive summary.",
+        category_explanations=[
+            NarrativeCategoryExplanation(category_id=c.category_id, explanation="Test explanation.")
+            for c in snapshot.template.categories
+        ],
+        action_wording=[
+            NarrativeActionWording(action_id=a.action_id, title="Test title", description="Test description.")
+            for a in snapshot.actions
+        ],
+    )
+    chart_paths = generate_charts(catalog, snapshot.score, locale, brand, str(tmp_path / "charts"))
+    out_path = tmp_path / f"cover_{locale}.pdf"
+    build_pdf(str(out_path), snapshot, narrative, chart_paths, report_config)
+
+    cover_text = " ".join(pypdf.PdfReader(str(out_path)).pages[0].extract_text().split())
+    marker = t("cover_ai_marker", locale)
+    # Compare on the distinctive opening rather than the full string, since the
+    # cover wraps and typographic quotes survive extraction inconsistently.
+    assert " ".join(marker.split())[:40] in cover_text
+
+
+@pytest.mark.parametrize("locale", ["en", "tr", "fr"])
+def test_executive_summary_is_marked_where_it_is_read(
+    catalog, catalog_mapping, brand, report_config, tmp_path, locale
+):
+    """The executive summary is model-drafted, so it carries its own marker.
+    Relying on the reader having reached the methodology page is the failure
+    mode trn_01 exists to catch."""
+    from cynify_engine.i18n import t
+
+    rendered = _render(catalog, catalog_mapping, brand, report_config, tmp_path, locale)
+    assert t("ai_drafted_marker", locale) in rendered
+
+
+@pytest.mark.parametrize("locale", ["en", "tr", "fr"])
+def test_notice_names_both_halves_precisely(catalog, catalog_mapping, brand, report_config, tmp_path, locale):
+    """The notice's value is precision about which half is which. A vague
+    'this report used AI' would be worse than useless -- it would imply the
+    findings are model-authored when they are structurally not."""
+    from cynify_engine.i18n import methodology
+
+    notice = methodology(locale)["ai_generation_notice"].lower()
+
+    model_drafted = {
+        "en": ["executive summary", "category explanations", "action"],
+        "tr": ["yönetici", "kategori açıklamaları", "eylem"],
+        "fr": ["synthèse", "explications par catégorie", "action"],
+    }[locale]
+    deterministic = {
+        "en": ["deterministic", "severity", "article reference"],
+        "tr": ["deterministik", "önem derecesi", "madde referansı"],
+        "fr": ["déterministe", "gravité", "référence d'article"],
+    }[locale]
+
+    for token in model_drafted + deterministic:
+        assert token in notice, f"{locale}: notice does not name {token!r}"
+
+
+@pytest.mark.parametrize("locale", ["en", "tr", "fr"])
+def test_notice_does_not_claim_the_editorial_carve_out(locale):
+    """We disclose rather than rely on the Art. 50(4) exemption. Claiming the
+    carve-out would require per-report evidence of human review, which the
+    engine cannot assert -- and an unevidenced carve-out claim is precisely
+    what trn_03 fails a client for."""
+    from cynify_engine.i18n import methodology
+
+    notice = methodology(locale)["ai_generation_notice"]
+    assert "50(4)" in notice, f"{locale}: notice should name the exemption it declines to rely on"
+
+    declines = {
+        "en": "rather than relying on",
+        "tr": "dayanmak yerine",
+        "fr": "plutôt que de s'appuyer",
+    }[locale]
+    assert declines in notice, f"{locale}: notice must state that the exemption is NOT relied on"
+
+
+def test_notice_exists_in_every_pipeline_locale():
+    """Translate-don't-regenerate: the notice is authored per locale in the
+    locale files, never produced by the model at run time."""
+    from cynify_engine.i18n import SUPPORTED_LANGUAGES, methodology
+
+    texts = {loc: methodology(loc)["ai_generation_notice"] for loc in SUPPORTED_LANGUAGES}
+    assert len(texts) == 3
+    assert len(set(texts.values())) == 3, "a locale is falling back to another's text"
+    assert "yapay zekâ" in texts["tr"].lower()
+    assert "généré" in texts["fr"].lower() or "générées" in texts["fr"].lower()

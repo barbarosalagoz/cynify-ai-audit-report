@@ -41,7 +41,7 @@ def test_successful_job_run(small_template, small_assessment, regulatory_mapping
     )
 
     assert artifact.storage_path == f"org_test/assess_test_001/{job.report_id}.pdf"
-    assert artifact.page_count == 10
+    assert artifact.page_count == 11  # see test_pdf_rendering: AI notice added a page
     assert storage.exists(artifact.storage_path)
     assert job_store.get(job.job_id).status == ReportJobStatus.READY
     assert job_store.get_artifact(job.job_id) is artifact
