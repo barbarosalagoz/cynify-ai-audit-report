@@ -18,3 +18,6 @@ client-data/
 .ruff_cache/
 *.egg-info/
 .cynify_storage/
+
+# Local-only offline sample builder used during the visual redesign.
+tools_build_sample.py

@@ -32,8 +32,8 @@ TRACK_COLOR = "#e2e8f0"
 def generate_risk_gauge(
     score: float, out_path: str, brand: dict, band_boundaries: tuple[float, ...] | None = None
 ) -> str:
-    primary = brand.get("primary_color", "#0b1437")
-    accent = brand.get("accent_color", "#38bdf8")
+    primary = brand.get("primary_color", "#0B1B33")
+    accent = brand.get("accent_color", "#38A8E8")
 
     def angle_for(s: float) -> float:
         return 180.0 * (1 - s / 100.0)
@@ -81,8 +81,8 @@ def generate_risk_gauge(
 def generate_category_bar_chart(
     template: AssessmentTemplate, score: DeterministicScore, locale: str, out_path: str, brand: dict
 ) -> str:
-    primary = brand.get("primary_color", "#0b1437")
-    accent = brand.get("accent_color", "#38bdf8")
+    primary = brand.get("primary_color", "#0B1B33")
+    accent = brand.get("accent_color", "#38A8E8")
 
     names = [c.name.get(locale, c.name.get("en", c.category_id)) for c in template.categories]
     values = [score.categories[c.category_id].maturity for c in template.categories]

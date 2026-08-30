@@ -15,8 +15,8 @@ construction rather than convention:
     resolution of the pre-reviewed RegulatoryMappingSnapshot -- Claude
     output has no article-reference field to render even if it tried.
 
-Font strategy: embeds DejaVu Sans, which matplotlib already ships as a
-dependency (mpl-data/fonts/ttf/). DejaVu Sans covers Turkish and French
+Font strategy: embeds Inter from src/cynify_engine/fonts/, vendored with
+the package. Inter covers Turkish and French
 accented characters, so no separate font download is required.
 
 Page order:
@@ -36,7 +36,6 @@ from __future__ import annotations
 from pathlib import Path
 from xml.sax.saxutils import escape as xml_escape
 
-import matplotlib
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_RIGHT
 from reportlab.lib.pagesizes import A4
@@ -90,21 +89,42 @@ def _esc(text) -> str:
     return xml_escape(str(text))
 
 
+# Typography is a first-class asset of this engine. Inter ships inside the
+# package (src/cynify_engine/fonts/) rather than being borrowed from another
+# library's data directory, which is where the previous DejaVu Sans came from:
+# `matplotlib.get_data_path()/fonts/ttf`. That made the report's typeface an
+# accident of a charting dependency -- it would have changed or vanished with a
+# matplotlib upgrade, and it is the single largest reason the output read as
+# default-generated.
+FONT_DIR = Path(__file__).resolve().parent / "fonts"
+FONT_REGULAR = "Inter"
+FONT_MEDIUM = "Inter-Medium"
+FONT_SEMIBOLD = "Inter-SemiBold"
+FONT_BOLD = "Inter-Bold"
+
+_FONT_FILES = {
+    FONT_REGULAR: "Inter-Regular.ttf",
+    FONT_MEDIUM: "Inter-Medium.ttf",
+    FONT_SEMIBOLD: "Inter-SemiBold.ttf",
+    FONT_BOLD: "Inter-Bold.ttf",
+}
+
+
 def _register_fonts() -> None:
-    if "DejaVu" in pdfmetrics.getRegisteredFontNames():
+    if FONT_REGULAR in pdfmetrics.getRegisteredFontNames():
         return
-    mpl_font_dir = Path(matplotlib.get_data_path()) / "fonts" / "ttf"
-    regular = mpl_font_dir / "DejaVuSans.ttf"
-    bold = mpl_font_dir / "DejaVuSans-Bold.ttf"
-    if not regular.is_file() or not bold.is_file():
-        raise FileNotFoundError(
-            "Could not find the bundled DejaVu Sans font inside your matplotlib "
-            f"installation (looked in {mpl_font_dir}). This font is required for "
-            "correct Turkish and French character rendering."
-        )
-    pdfmetrics.registerFont(TTFont("DejaVu", str(regular)))
-    pdfmetrics.registerFont(TTFont("DejaVu-Bold", str(bold)))
-    pdfmetrics.registerFontFamily("DejaVu", normal="DejaVu", bold="DejaVu-Bold")
+    for name, filename in _FONT_FILES.items():
+        path = FONT_DIR / filename
+        if not path.is_file():
+            raise FileNotFoundError(
+                f"Vendored font missing: {path}. Inter ships with this package; "
+                "these files are required for correct Turkish glyph rendering "
+                "(ğ ı İ ş ç ö ü) and must not be fetched at runtime."
+            )
+        pdfmetrics.registerFont(TTFont(name, str(path)))
+    # Bold maps to SemiBold: at 9-13pt on white, Inter Bold is heavier than the
+    # brand's headings want, and SemiBold holds the navy better in print.
+    pdfmetrics.registerFontFamily(FONT_REGULAR, normal=FONT_REGULAR, bold=FONT_SEMIBOLD)
 
 
 def _build_styles(brand: dict) -> dict:
@@ -114,22 +134,22 @@ def _build_styles(brand: dict) -> dict:
     body_text = colors.HexColor("#1e293b")
 
     s = {}
-    s["H1"] = ParagraphStyle("H1", fontName="DejaVu-Bold", fontSize=18, textColor=primary, spaceAfter=10, spaceBefore=2)
-    s["H2"] = ParagraphStyle("H2", fontName="DejaVu-Bold", fontSize=13, textColor=primary, spaceAfter=6, spaceBefore=14)
-    s["H3"] = ParagraphStyle("H3", fontName="DejaVu-Bold", fontSize=10.5, textColor=accent, spaceAfter=3, spaceBefore=8)
-    s["Body"] = ParagraphStyle("Body", fontName="DejaVu", fontSize=10, textColor=body_text, leading=15, spaceAfter=6, alignment=TA_JUSTIFY)
-    s["BodySmall"] = ParagraphStyle("BodySmall", fontName="DejaVu", fontSize=8.5, textColor=muted, leading=12, spaceAfter=4)
+    s["H1"] = ParagraphStyle("H1", fontName=FONT_SEMIBOLD, fontSize=18, textColor=primary, spaceAfter=10, spaceBefore=2)
+    s["H2"] = ParagraphStyle("H2", fontName=FONT_SEMIBOLD, fontSize=13, textColor=primary, spaceAfter=6, spaceBefore=14)
+    s["H3"] = ParagraphStyle("H3", fontName=FONT_SEMIBOLD, fontSize=10.5, textColor=accent, spaceAfter=3, spaceBefore=8)
+    s["Body"] = ParagraphStyle("Body", fontName=FONT_REGULAR, fontSize=10, textColor=body_text, leading=15, spaceAfter=6, alignment=TA_JUSTIFY)
+    s["BodySmall"] = ParagraphStyle("BodySmall", fontName=FONT_REGULAR, fontSize=8.5, textColor=muted, leading=12, spaceAfter=4)
     s["Bullet"] = ParagraphStyle("Bullet", parent=s["Body"], leftIndent=12, alignment=0, spaceAfter=3)
-    s["TableHeader"] = ParagraphStyle("TableHeader", fontName="DejaVu-Bold", fontSize=9, textColor=colors.white, leading=11)
-    s["TableCell"] = ParagraphStyle("TableCell", fontName="DejaVu", fontSize=8.5, textColor=body_text, leading=11.5)
-    s["ClosingBody"] = ParagraphStyle("ClosingBody", fontName="DejaVu", fontSize=11, textColor=colors.white, leading=16, alignment=TA_JUSTIFY)
-    s["RiskLine"] = ParagraphStyle("RiskLine", fontName="DejaVu-Bold", fontSize=12, textColor=primary, alignment=TA_RIGHT)
-    s["DisclaimerBody"] = ParagraphStyle("DisclaimerBody", fontName="DejaVu", fontSize=9.5, textColor=body_text, leading=14, alignment=TA_JUSTIFY)
-    s["GlossaryTerm"] = ParagraphStyle("GlossaryTerm", fontName="DejaVu-Bold", fontSize=10.5, textColor=primary, spaceBefore=9, spaceAfter=2)
-    s["MetricLabel"] = ParagraphStyle("MetricLabel", fontName="DejaVu", fontSize=9, textColor=muted)
-    s["MetricValue"] = ParagraphStyle("MetricValue", fontName="DejaVu-Bold", fontSize=11, textColor=primary)
-    s["DetailKey"] = ParagraphStyle("DetailKey", fontName="DejaVu-Bold", fontSize=8.5, textColor=muted)
-    s["DetailValue"] = ParagraphStyle("DetailValue", fontName="DejaVu", fontSize=8.5, textColor=body_text)
+    s["TableHeader"] = ParagraphStyle("TableHeader", fontName=FONT_SEMIBOLD, fontSize=9, textColor=colors.white, leading=11)
+    s["TableCell"] = ParagraphStyle("TableCell", fontName=FONT_REGULAR, fontSize=8.5, textColor=body_text, leading=11.5)
+    s["ClosingBody"] = ParagraphStyle("ClosingBody", fontName=FONT_REGULAR, fontSize=11, textColor=colors.white, leading=16, alignment=TA_JUSTIFY)
+    s["RiskLine"] = ParagraphStyle("RiskLine", fontName=FONT_SEMIBOLD, fontSize=12, textColor=primary, alignment=TA_RIGHT)
+    s["DisclaimerBody"] = ParagraphStyle("DisclaimerBody", fontName=FONT_REGULAR, fontSize=9.5, textColor=body_text, leading=14, alignment=TA_JUSTIFY)
+    s["GlossaryTerm"] = ParagraphStyle("GlossaryTerm", fontName=FONT_SEMIBOLD, fontSize=10.5, textColor=primary, spaceBefore=9, spaceAfter=2)
+    s["MetricLabel"] = ParagraphStyle("MetricLabel", fontName=FONT_REGULAR, fontSize=9, textColor=muted)
+    s["MetricValue"] = ParagraphStyle("MetricValue", fontName=FONT_SEMIBOLD, fontSize=11, textColor=primary)
+    s["DetailKey"] = ParagraphStyle("DetailKey", fontName=FONT_SEMIBOLD, fontSize=8.5, textColor=muted)
+    s["DetailValue"] = ParagraphStyle("DetailValue", fontName=FONT_REGULAR, fontSize=8.5, textColor=body_text)
     return s
 
 
@@ -149,67 +169,127 @@ def _wrap_text(canvas_obj, text: str, font_name: str, font_size: float, max_widt
     return lines
 
 
-def _make_cover_page_fn(brand: dict, consultancy_name: str, client_name: str, audit_date: str, language: str):
+def _upper(text: str, language: str) -> str:
+    """Uppercase that respects Turkish dotted/dotless i.
+
+    Python's str.upper() applies Latin rules: "tarihi" becomes "TARIHI", losing
+    the dot that distinguishes i from ı. In Turkish the pair is a real letter
+    distinction, not an accent -- "TARIHI" reads as a different word shape to a
+    Turkish reader. Mapping i->İ and ı->I first gives "TARİHİ".
+    """
+    if language == "tr":
+        text = text.replace("i", "\u0130").replace("\u0131", "I")
+    return text.upper()
+
+
+def _make_cover_page_fn(
+    brand: dict, consultancy_name: str, client_name: str, audit_date: str,
+    language: str, report_id: str = "",
+):
+    """Full-bleed navy cover.
+
+    The previous version floated the title near the vertical centre with large
+    empty bands above and below, which read as an unset page rather than a
+    designed one. This anchors everything to a single left margin and a
+    three-zone vertical rhythm: identity at the top, title and metadata on the
+    upper-middle baseline, attribution and the AI notice at the foot.
+
+    No bracket corners here by decision: the motif is reserved for the score
+    verdict and section numbers, and the logo already carries the device.
+    """
     primary = colors.HexColor(brand["primary_color"])
     accent = colors.HexColor(brand["accent_color"])
     text_on_dark = colors.HexColor(brand.get("text_on_dark", "#f8fafc"))
     logo_path = brand.get("logo_path")
+    label_slate = colors.HexColor("#8195B0")
 
     def draw(canvas_obj, doc):
         canvas_obj.saveState()
         page_w, page_h = A4
-        margin = 20 * mm
+        margin = 18 * mm
 
         canvas_obj.setFillColor(primary)
         canvas_obj.rect(0, 0, page_w, page_h, fill=1, stroke=0)
+        # A hairline, not a band: 5mm of cyan read as a banner and competed
+        # with the logo for the top of the page.
         canvas_obj.setFillColor(accent)
-        canvas_obj.rect(0, page_h - 5 * mm, page_w, 5 * mm, fill=1, stroke=0)
+        canvas_obj.rect(0, page_h - 1.6 * mm, page_w, 1.6 * mm, fill=1, stroke=0)
 
         if logo_path and Path(logo_path).is_file():
             try:
                 reader = ImageReader(logo_path)
                 iw, ih = reader.getSize()
-                target_w = 55 * mm
+                target_w = 46 * mm
                 target_h = target_w * ih / iw
                 canvas_obj.drawImage(
-                    reader, margin, page_h - 30 * mm - target_h,
+                    reader, margin, page_h - 26 * mm - target_h,
                     width=target_w, height=target_h, mask="auto", preserveAspectRatio=True,
                 )
             except Exception:
                 pass
 
-        title_lines = _wrap_text(canvas_obj, i18n.t("report_title", language), "DejaVu-Bold", 25, page_w - 2 * margin)
-        canvas_obj.setFont("DejaVu-Bold", 25)
+        # --- Title, sitting on a fixed baseline rather than floating ---
+        title_size = 26
+        title_leading = 32
+        title_lines = _wrap_text(
+            canvas_obj, i18n.t("report_title", language), FONT_SEMIBOLD, title_size,
+            page_w - 2 * margin - 20 * mm,
+        )
+        y = page_h * 0.66 + (len(title_lines) - 1) * title_leading
+        canvas_obj.setFont(FONT_SEMIBOLD, title_size)
         canvas_obj.setFillColor(text_on_dark)
-        y = page_h / 2 + 12 * mm + (len(title_lines) - 1) * 10.5 * mm
         for line in title_lines:
             canvas_obj.drawString(margin, y, line)
-            y -= 10.5 * mm
+            y -= title_leading
 
+        # Short cyan rule under the title: the one accent mark on the page.
         y -= 4 * mm
-        canvas_obj.setFont("DejaVu", 13)
-        canvas_obj.setFillColor(accent)
-        for line in _wrap_text(canvas_obj, f"{i18n.t('prepared_for', language)}: {client_name}", "DejaVu", 13, page_w - 2 * margin):
-            canvas_obj.drawString(margin, y, line)
-            y -= 7 * mm
+        canvas_obj.setStrokeColor(accent)
+        canvas_obj.setLineWidth(2)
+        canvas_obj.line(margin, y, margin + 28 * mm, y)
 
-        canvas_obj.setFillColor(text_on_dark)
-        canvas_obj.drawString(margin, y, f"{i18n.t('report_date', language)}: {audit_date}")
+        # --- Metadata block: aligned label/value rows, not a prose stack ---
+        y -= 12 * mm
+        rows = [
+            (i18n.t("prepared_for", language), client_name),
+            (i18n.t("report_date", language), audit_date),
+        ]
+        if report_id:
+            rows.append((i18n.t("label_report_id", language), report_id))
 
-        canvas_obj.setFont("DejaVu", 10)
-        canvas_obj.setFillColor(colors.HexColor("#94a3b8"))
-        canvas_obj.drawString(margin, 20 * mm, f"{i18n.t('prepared_by', language)}: {consultancy_name}")
+        for label, value in rows:
+            canvas_obj.setFont(FONT_REGULAR, 8.5)
+            canvas_obj.setFillColor(label_slate)
+            canvas_obj.drawString(margin, y, _upper(label, language))
+            canvas_obj.setFont(FONT_MEDIUM, 12)
+            canvas_obj.setFillColor(text_on_dark)
+            canvas_obj.drawString(margin, y - 6.2 * mm, str(value))
+            y -= 15 * mm
 
-        # The same timing logic we apply to clients under Art. 50(5), applied to
-        # our own report: the reader meets the AI marker on first exposure --
-        # the cover -- not only once they reach the methodology page.
-        canvas_obj.setFont("DejaVu", 8)
-        canvas_obj.setFillColor(colors.HexColor("#94a3b8"))
-        for line in _wrap_text(
-            canvas_obj, i18n.t("cover_ai_marker", language), "DejaVu", 8, page_w - 2 * margin
-        ):
-            canvas_obj.drawString(margin, 14 * mm, line)
-            break  # single line by design; the full notice lives in the methodology
+        # --- Foot: attribution, then the AI notice as a formal ruled note ---
+        canvas_obj.setFont(FONT_REGULAR, 9)
+        canvas_obj.setFillColor(label_slate)
+        canvas_obj.drawString(margin, 26 * mm, f"{i18n.t('prepared_by', language)}: {consultancy_name}")
+
+        # The same Art. 50(5) timing we hold clients to, applied to our own
+        # report: the AI marker is on the cover, the first thing a reader meets.
+        # Every wrapped line is drawn -- the previous version broke after the
+        # first, so a longer Turkish notice lost its tail silently.
+        notice_lines = _wrap_text(
+            canvas_obj, i18n.t("cover_ai_marker", language), FONT_REGULAR, 8,
+            page_w - 2 * margin - 6 * mm,
+        )
+        block_h = len(notice_lines) * 4.2 * mm
+        canvas_obj.setStrokeColor(accent)
+        canvas_obj.setLineWidth(1.4)
+        canvas_obj.line(margin, 13 * mm, margin, 13 * mm + block_h)
+
+        canvas_obj.setFont(FONT_REGULAR, 8)
+        canvas_obj.setFillColor(label_slate)
+        ty = 13 * mm + block_h - 3.1 * mm
+        for line in notice_lines:
+            canvas_obj.drawString(margin + 3.5 * mm, ty, line)
+            ty -= 4.2 * mm
 
         canvas_obj.restoreState()
 
@@ -225,7 +305,7 @@ def _make_footer_fn(brand: dict, consultancy_name: str, language: str):
         canvas_obj.setStrokeColor(colors.HexColor("#e2e8f0"))
         canvas_obj.setLineWidth(0.6)
         canvas_obj.line(20 * mm, 16 * mm, page_w - 20 * mm, 16 * mm)
-        canvas_obj.setFont("DejaVu", 8)
+        canvas_obj.setFont(FONT_REGULAR, 8)
         canvas_obj.setFillColor(muted)
         canvas_obj.drawString(20 * mm, 11 * mm, consultancy_name)
         canvas_obj.drawRightString(page_w - 20 * mm, 11 * mm, f"{i18n.t('page_of', language)} {doc.page - 1}")
@@ -243,7 +323,7 @@ def _scaled_image(path: str, target_width: float) -> Image:
 
 def _risk_chip(risk_value: str, label_text: str, width: float, font_size: float = 9) -> Table:
     style = ParagraphStyle(
-        "Chip", fontName="DejaVu-Bold", fontSize=font_size,
+        "Chip", fontName=FONT_SEMIBOLD, fontSize=font_size,
         textColor=colors.white, alignment=TA_CENTER, leading=font_size + 2,
     )
     chip = Table([[Paragraph(_esc(label_text), style)]], colWidths=[width])
@@ -824,7 +904,7 @@ def _section_closing(snapshot: ReportSnapshot, config: dict, styles: dict, doc_w
     elements.append(Spacer(1, 8 * mm))
     contact_style = ParagraphStyle(
         "Contact", parent=styles["Body"], alignment=TA_CENTER,
-        textColor=colors.HexColor(brand["accent_color"]), fontName="DejaVu-Bold", fontSize=12,
+        textColor=colors.HexColor(brand["accent_color"]), fontName=FONT_SEMIBOLD, fontSize=12,
     )
     elements.append(Paragraph(f"{i18n.t('closing_contact', language)}: {_esc(contact_email)}", contact_style))
     return elements
@@ -864,6 +944,7 @@ def build_pdf(
                 onPage=_make_cover_page_fn(
                     brand, consultancy_name, snapshot.assessment.client_name,
                     snapshot.assessment.audit_date.isoformat(), language,
+                    snapshot.snapshot_hash[:16],
                 ),
             ),
             PageTemplate(id="Content", frames=[content_frame], onPage=_make_footer_fn(brand, consultancy_name, language)),
