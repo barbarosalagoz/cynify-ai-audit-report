@@ -171,8 +171,18 @@ class ReportJobStatus(str, Enum):
 
 TERMINAL_JOB_STATUSES = frozenset({ReportJobStatus.READY, ReportJobStatus.FAILED})
 
+# Four independent version axes, deliberately not collapsed into one number.
+# They move on different clocks and a client is entitled to see which:
+#   ENGINE_VERSION  -- this codebase's release. Git tags track this.
+#   catalog version -- assessment_template.json's template_version: the
+#                      question set and weights. A change here makes reports
+#                      non-comparable across versions.
+#   SCORE_VERSION   -- the scoring model. Unchanged since 1.0.0; a bump here
+#                      re-bands previously issued reports.
+#   snapshot_id     -- regulatory_mapping.json's citation snapshot.
+# See CHANGELOG.md "Version axes".
 SCORE_VERSION = "1.0.0"
-ENGINE_VERSION = "2.0.0"
+ENGINE_VERSION = "2.1.0"
 
 
 # ---------------------------------------------------------------------------
@@ -538,6 +548,36 @@ PROHIBITED_UNAUTHORIZED_PHRASES: tuple[str, ...] = (
     "guaranteed to result in a fine",
 )
 
+# Locale-specific quality patterns. Unlike the list above, which blocks
+# unauthorised LEGAL conclusions in any language, these catch constructions
+# that are grammatical but say the wrong thing in a specific language.
+#
+# The Turkish entries exist because a shipped report contained
+# "yapay zeka arac kullanimi ... kontrollerin ve politikalarin cok otesine
+# gecmis". "X, Y'nin otesine gecmis" reads as X having advanced BEYOND Y in a
+# positive sense -- close to praise -- when the intended meaning was that
+# adoption has outrun governance, which is a finding against the client. The
+# idiomatic forms are "onune gecmis" (got ahead of) or "gerisinde kalmis"
+# (lagged behind).
+#
+# Regexes are matched case-insensitively against every narrative field. A hit
+# raises NarrativeValidationError, which the generate() retry loop treats as a
+# retryable failure -- so the model gets another attempt rather than the report
+# shipping with the wrong sense.
+LOCALE_QUALITY_PATTERNS: dict[str, tuple[tuple[str, str], ...]] = {
+    "tr": (
+        (
+            r"(kontrol|politika)\w*\s+(\S+\s+){0,3}ötesine\s+geç",
+            "'kontrollerin/politikaların ötesine geçmiş' inverts the sense; use "
+            "'önüne geçmiş' or 'kontroller ... gerisinde kalmış'",
+        ),
+        (
+            r"ötesine\s+geç\w*\s+(\S+\s+){0,3}(kontrol|politika)",
+            "same inverted construction with the clauses reversed",
+        ),
+    ),
+}
+
 
 class NarrativeCategoryExplanation(StrictModel):
     category_id: str
@@ -621,6 +661,11 @@ class ReportSnapshot(StrictModel):
     branding: dict
     locale: str
     generated_at: datetime
+
+    # The thresholds this report was scored against, carried explicitly so the
+    # rendered maturity band is derived from the same numbers as the exposure
+    # levels rather than from a default the renderer assumes.
+    risk_thresholds: Optional[dict] = None
 
     @field_validator("locale")
     @classmethod

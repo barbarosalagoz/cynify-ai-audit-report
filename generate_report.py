@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -43,6 +44,28 @@ from cynify_engine.telemetry import new_correlation_id, new_idempotency_key
 def load_json(path: str) -> dict:
     with open(path, "r", encoding="utf-8") as f:
         return json.load(f)
+
+
+def _load_dotenv(path: Path = Path(".env")) -> None:
+    """Dev-CLI convenience only: load KEY=VALUE lines from .env into the
+    environment if they are not already set.
+
+    Deliberately hand-rolled rather than adding a python-dotenv dependency for
+    one dev script, and deliberately non-overriding so a real exported
+    environment always wins. The worker and API never call this -- production
+    credentials come from the process environment, not a file.
+    """
+    if not path.is_file():
+        return
+    for raw in path.read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, _, value = line.partition("=")
+        key = key.strip()
+        value = value.strip().strip('"').strip("'")
+        if key and key not in os.environ:
+            os.environ[key] = value
 
 
 def parse_args() -> argparse.Namespace:
@@ -85,6 +108,7 @@ def _print_scoring_summary(template: AssessmentTemplate, assessment: AssessmentS
 
 
 def main() -> None:
+    _load_dotenv()
     args = parse_args()
 
     config = load_json(args.config)

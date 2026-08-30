@@ -2,9 +2,9 @@
   "assessment_id": "assess_acme_2026_08",
   "org_id": "org_acme_teknoloji",
   "client_name": "Acme Teknoloji A.Ş.",
-  "audit_date": "2026-08-01",
+  "audit_date": "2026-08-30",
   "template_id": "cynify_ai_usage_risk_audit",
-  "template_version": "1.0.0",
+  "template_version": "1.5.0",
   "responses": [
     {
       "category_id": "ai_tool_inventory",
@@ -263,6 +263,89 @@
       "question_id": "tra_07",
       "answer": "no",
       "notes": "No AI-specific training exists yet to track."
+    },
+    {
+      "category_id": "ai_tool_inventory",
+      "question_id": "inv_08",
+      "answer": "no",
+      "notes": "The spreadsheet lists tool names only. No model/provider, no purpose, no provider-vs-deployer role, no risk tier."
+    },
+    {
+      "category_id": "data_input_practices",
+      "question_id": "data_05",
+      "answer": "partial",
+      "notes": "Engineering has an informal rule about not pasting customer data into external tools; it is not written down."
+    },
+    {
+      "category_id": "vendor_assessment",
+      "question_id": "ven_08",
+      "answer": "no"
+    },
+    {
+      "category_id": "policy_governance",
+      "question_id": "pol_09",
+      "answer": "no",
+      "notes": "No Article 5 screening has been performed. Legal is aware it is outstanding."
+    },
+    {
+      "category_id": "policy_governance",
+      "question_id": "pol_10",
+      "answer": "yes",
+      "notes": "Public-facing features are a support chatbot and a document summariser; neither shows any prohibited-practice indicator."
+    },
+    {
+      "category_id": "training_awareness",
+      "question_id": "tra_08",
+      "answer": "no",
+      "notes": "A single 20-minute induction video from 2025, same content for every role, no attendance records retained."
+    },
+    {
+      "category_id": "ai_act_transparency",
+      "question_id": "trn_01",
+      "answer": "partial",
+      "notes": "The support chatbot shows 'Yapay zekâ destekli asistan' in the header, but only after the conversation panel is opened and it scrolls out of view on mobile. No wording approval on file."
+    },
+    {
+      "category_id": "ai_act_transparency",
+      "question_id": "trn_02",
+      "answer": "not_applicable",
+      "notes": "Acme publishes no synthetic image, audio or video content."
+    },
+    {
+      "category_id": "ai_act_transparency",
+      "question_id": "trn_03",
+      "answer": "partial",
+      "notes": "Blog posts are drafted with an AI tool and edited by the marketing lead, but no labelling is applied and no editorial responsibility is recorded in writing."
+    },
+    {
+      "category_id": "ai_act_transparency",
+      "question_id": "trn_04",
+      "answer": "not_applicable",
+      "notes": "Acme provides no generative AI system of its own; the chatbot and summariser are third-party deployments."
+    },
+    {
+      "category_id": "ai_act_transparency",
+      "question_id": "trn_05",
+      "answer": "not_applicable",
+      "notes": "No generative systems placed on the market, so no market-placement date to record."
+    },
+    {
+      "category_id": "ai_act_transparency",
+      "question_id": "trn_07",
+      "answer": "not_applicable",
+      "notes": "No emotion recognition or biometric categorisation is deployed."
+    },
+    {
+      "category_id": "ai_act_transparency",
+      "question_id": "trn_08",
+      "answer": "no",
+      "notes": "The publishing pipeline strips metadata from uploaded images as a size optimisation. Nobody has checked whether provider marks survive."
+    },
+    {
+      "category_id": "ai_act_transparency",
+      "question_id": "trn_09",
+      "answer": "no",
+      "notes": "No Article 50 decision file exists for any system. Placement and wording were decided by the product team without a record."
     }
   ]
 }
