@@ -228,6 +228,29 @@ and A5. Neither is binding today, and progress has been slow.
 
 ---
 
+## Engine hygiene
+
+### Migrate engine terminology to the site style contract
+
+The engine and the site currently disagree, and the engine is internally
+consistent with itself rather than with the shared glossary:
+
+| | Engine today | Site contract (`.lovable/memory/style/terminology.md`) |
+|---|---|---|
+| Spelling | "organization" (US) | "organisation" (UK/EU) |
+| Article refs | "Art. 50" | "Article 50" — never "Art." |
+
+Deferred deliberately, not overlooked. Mixing forms inside
+`regulatory_mapping.json` would render badly in the mapping table, so this is
+an all-at-once migration touching `assessment_template.json` (6 occurrences),
+all 30 `article_ref` values, and the three locale files. `article_ref` has a
+64-character limit; the longest current value is 47 characters, so the
+"Art." → "Article" expansion (+4) stays within it. Checked, not assumed.
+
+Not to be done in the Phase A PR.
+
+---
+
 ## Standing watch items
 
 Not triggers, but facts with a shelf life. Re-check before quoting any of them

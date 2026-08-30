@@ -42,6 +42,7 @@ from cynify_engine.models import (
     RegulatoryReference,
     Response,
     ReviewStatus,
+    VerificationStatus,
 )
 from cynify_engine.narrative import build_prompt
 from cynify_engine.regulatory import MappingStatus, resolve_category_mapping
@@ -103,7 +104,9 @@ def _assessment(responses: list[Response], audit_date: date = BEFORE_ACTIVATION)
         client_name="Test Client",
         audit_date=audit_date,
         template_id="cynify_ai_usage_risk_audit",
-        template_version="1.1.0",
+        # Read from the catalog rather than pinned: a version bump is a
+        # routine catalog event and must not require editing every test.
+        template_version=_load_root("assessment_template.json")["template_version"],
         responses=responses,
     )
 
@@ -308,22 +311,117 @@ def test_carve_out_control_answered_no_is_a_finding(catalog):
 # ---------------------------------------------------------------------------
 
 
-def test_no_displayed_reference_is_unreviewed(catalog, catalog_mapping):
-    """The core citation invariant: anything the report shows has been
-    counsel-reviewed. Everything else resolves to REQUIRES_REVIEW."""
-    reviewed_refs = {
-        (r.control_id, r.article_ref)
+def test_no_displayed_reference_lacks_an_establishing_basis(catalog, catalog_mapping):
+    """The core citation invariant: anything the report shows rests on one of
+    the two accepted bases -- counsel sign-off, or the fact verified against
+    a primary source. Everything else resolves to REQUIRES_REVIEW."""
+    establishable = {
+        r.article_ref
         for r in catalog_mapping.references
-        if r.review_status == ReviewStatus.COUNSEL_REVIEWED
+        if r.is_displayable
         and r.applicability_status
         in (ApplicabilityStatus.APPLICABLE, ApplicabilityStatus.POTENTIALLY_APPLICABLE)
     }
     for category in catalog.categories:
         mapping = resolve_category_mapping(catalog, catalog_mapping, category.category_id)
         for shown in mapping.refs(RegulatoryFramework.EU_AI_ACT):
-            assert any(article == shown for _, article in reviewed_refs), (
-                f"{category.category_id} displays unreviewed reference {shown!r}"
+            assert shown in establishable, (
+                f"{category.category_id} displays reference {shown!r} with no establishing basis"
             )
+
+
+def test_new_references_claim_source_verification_not_counsel_review(catalog_mapping):
+    """Counsel has not signed these off. Claiming counsel_reviewed would be
+    the same unevidenced assertion the engine refuses from clients."""
+    new_control_ids = {"pol_09", "pol_10", "pol_11", "tra_08"} | {f"trn_0{n}" for n in range(1, 10)}
+    new_refs = [r for r in catalog_mapping.references if r.control_id in new_control_ids]
+    assert len(new_refs) == 13
+
+    verified = [r for r in new_refs if r.verification_status == VerificationStatus.PRIMARY_SOURCE_VERIFIED]
+    assert len(verified) == 12, "12 references were verified against primary sources"
+    assert all(r.review_status == ReviewStatus.PENDING_REVIEW for r in new_refs), (
+        "no new reference may claim counsel sign-off"
+    )
+    # A9 is unverified on both axes and therefore stays hidden.
+    unverified = [r for r in new_refs if r.verification_status == VerificationStatus.UNVERIFIED]
+    assert [r.control_id for r in unverified] == ["trn_08"]
+    assert not unverified[0].is_displayable
+
+
+def test_pre_existing_references_keep_counsel_review(catalog_mapping):
+    """The rename must not retroactively downgrade references that genuinely
+    were counsel-reviewed."""
+    legacy = [r for r in catalog_mapping.references if r.control_id in ("inv_04", "pol_04", "tra_01", "data_02")]
+    assert legacy
+    assert all(r.review_status == ReviewStatus.COUNSEL_REVIEWED for r in legacy)
+    assert all(r.is_displayable for r in legacy)
+
+
+def test_a_verification_claim_must_carry_its_own_evidence():
+    """Our own thesis applied to ourselves: a claim of verification without
+    a date and a named source is refused at the model."""
+    with pytest.raises(ValueError, match="requires verified_on"):
+        RegulatoryReference(
+            control_id="x",
+            framework=RegulatoryFramework.EU_AI_ACT,
+            source_version="Regulation (EU) 2024/1689",
+            article_ref="Art. 50(1) (AI interaction disclosure)",
+            applicability_status=ApplicabilityStatus.APPLICABLE,
+            review_status=ReviewStatus.PENDING_REVIEW,
+            verification_status=VerificationStatus.PRIMARY_SOURCE_VERIFIED,
+        )
+
+
+def test_unverified_pending_reference_still_never_displays(catalog, catalog_mapping):
+    """The dual basis must not have widened what gets shown: a reference
+    that is neither counsel-reviewed nor primary-source-verified is still
+    treated exactly as 'never reviewed'."""
+    mapping = resolve_category_mapping(catalog, catalog_mapping, "ai_act_transparency")
+    assert "Art. 50 (transparency obligations)" in mapping.refs(RegulatoryFramework.EU_AI_ACT)
+    # trn_09 supplies that reference on a verified basis; trn_08 does not.
+    trn_08 = next(r for r in catalog_mapping.references if r.control_id == "trn_08")
+    assert not trn_08.is_displayable
+
+
+def test_report_renders_the_true_basis_per_reference(catalog, catalog_mapping):
+    """A displayed article carries its basis, and the two bases do not read
+    identically."""
+    mapping = resolve_category_mapping(catalog, catalog_mapping, "ai_act_transparency")
+    bases = mapping.reference_bases(RegulatoryFramework.EU_AI_ACT)
+    assert bases
+    assert all(not b.counsel_reviewed for b in bases)
+    assert all(b.verification_status == VerificationStatus.PRIMARY_SOURCE_VERIFIED for b in bases)
+    assert all(b.verified_on == date(2026, 8, 30) for b in bases)
+    assert all(b.verification_source for b in bases)
+
+    legacy = resolve_category_mapping(catalog, catalog_mapping, "ai_tool_inventory")
+    legacy_bases = legacy.reference_bases(RegulatoryFramework.EU_AI_ACT)
+    assert legacy_bases and all(b.counsel_reviewed for b in legacy_bases)
+
+
+@pytest.mark.parametrize("locale", ["en", "tr", "fr"])
+def test_basis_strings_exist_and_differ_per_locale(locale):
+    from cynify_engine.i18n import t
+
+    title = t("basis_note_title", locale)
+    counsel = t("basis_counsel_reviewed", locale)
+    verified = t("basis_primary_source_verified", locale)
+    assert title and title != "basis_note_title"
+    assert "{articles}" in counsel
+    assert all(token in verified for token in ("{articles}", "{source}", "{date}"))
+    # The weaker basis must not borrow the stronger one's authority.
+    assert counsel != verified
+
+
+def test_source_verified_basis_disclaims_legal_opinion():
+    """No legal-advice language: a source check is stated as a source check,
+    and points the reader at counsel where interpretation is needed."""
+    from cynify_engine.i18n import t
+
+    assert "not a legal opinion" in t("basis_primary_source_verified", "en").lower()
+    assert "consult legal counsel" in t("basis_primary_source_verified", "en").lower()
+    assert "hukuki görüş değildir" in t("basis_primary_source_verified", "tr").lower()
+    assert "non avis juridique" in t("basis_primary_source_verified", "fr").lower()
 
 
 def test_deployer_watermark_control_is_not_given_an_unverified_citation(catalog_mapping):
@@ -525,3 +623,52 @@ def test_two_representative_controls_flow_through_the_pipeline_in_each_locale(
         assert "uyum raporu" in system.lower()
     elif locale == "fr":
         assert "conformité" in system.lower()
+
+
+# ---------------------------------------------------------------------------
+# 8. The basis actually reaches the rendered page
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("locale", ["en", "tr", "fr"])
+def test_rendered_report_states_the_source_verified_basis(
+    catalog, catalog_mapping, brand, report_config, tmp_path, locale
+):
+    """End-to-end: a reader of the PDF can see that the Article 50 citations
+    rest on a dated source check rather than on counsel sign-off. Asserted
+    against extracted PDF text, because a basis that exists only in the data
+    layer does not discharge the obligation to state it."""
+    import pypdf
+
+    from cynify_engine.charts import generate_charts
+    from cynify_engine.models import NarrativeActionWording, NarrativeCategoryExplanation, NarrativeOutput
+    from cynify_engine.pdf_builder import build_pdf
+
+    responses = [
+        Response(category_id="ai_act_transparency", question_id="trn_01", answer="no"),
+        Response(category_id="ai_act_transparency", question_id="trn_09", answer="partial"),
+    ]
+    snapshot = build_report_snapshot(catalog, _assessment(responses), catalog_mapping, brand, locale)
+    narrative = NarrativeOutput(
+        executive_summary="Test executive summary.",
+        category_explanations=[
+            NarrativeCategoryExplanation(category_id=c.category_id, explanation="Test explanation.")
+            for c in snapshot.template.categories
+        ],
+        action_wording=[
+            NarrativeActionWording(action_id=a.action_id, title="Test title", description="Test description.")
+            for a in snapshot.actions
+        ],
+    )
+    chart_paths = generate_charts(catalog, snapshot.score, locale, brand, str(tmp_path / "charts"))
+    out_path = tmp_path / f"report_{locale}.pdf"
+    build_pdf(str(out_path), snapshot, narrative, chart_paths, report_config)
+
+    text = "\n".join(page.extract_text() for page in pypdf.PdfReader(str(out_path)).pages)
+    normalised = " ".join(text.split())
+
+    from cynify_engine.i18n import t
+
+    assert t("basis_note_title", locale) in normalised
+    assert "2026-08-30" in normalised
+    assert "C(2026) 5054" in normalised

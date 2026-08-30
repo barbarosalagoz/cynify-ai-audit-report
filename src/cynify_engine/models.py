@@ -86,6 +86,26 @@ class ReviewStatus(str, Enum):
     PENDING_REVIEW = "pending_review"
 
 
+class VerificationStatus(str, Enum):
+    """How the FACT behind a citation was established -- a separate axis from
+    ReviewStatus, which records legal sign-off.
+
+    The two are deliberately not merged. An engineer checking an article
+    number against the consolidated text on EUR-Lex has established that the
+    provision says what we claim it says; that is not the same act as counsel
+    accepting that it applies to this client. Collapsing them would let
+    source-checking masquerade as legal review -- the precise failure this
+    engine exists to prevent, applied to ourselves.
+
+    A reference is displayable on either basis, and the report renders which
+    one actually applies.
+    """
+
+    PRIMARY_SOURCE_VERIFIED = "primary_source_verified"  # legal text or issuing institution
+    SECONDARY_SOURCE_VERIFIED = "secondary_source_verified"  # practitioner commentary agreeing across firms
+    UNVERIFIED = "unverified"
+
+
 class RegulatoryFramework(str, Enum):
     KVKK = "KVKK"
     EU_AI_ACT = "EU_AI_ACT"
@@ -428,6 +448,13 @@ class RegulatoryReference(StrictModel):
     applicability_status: ApplicabilityStatus
     review_status: ReviewStatus
 
+    # How the underlying fact was established, and against what. Defaults to
+    # UNVERIFIED so a reference that says nothing about its basis is never
+    # treated as evidenced.
+    verification_status: VerificationStatus = VerificationStatus.UNVERIFIED
+    verified_on: Optional[date] = None
+    verification_source: Optional[str] = Field(default=None, max_length=120)
+
     # Report context only -- see PenaltyTier's docstring for why this must
     # never reach severity derivation.
     penalty_tier: Optional[PenaltyTier] = None
@@ -447,6 +474,38 @@ class RegulatoryReference(StrictModel):
     @classmethod
     def _clean_tr_annotation(cls, v: Optional[str]) -> Optional[str]:
         return v if v is None else reject_control_characters(v, "tr_annotation")
+
+    @field_validator("verification_source")
+    @classmethod
+    def _clean_verification_source(cls, v: Optional[str]) -> Optional[str]:
+        return v if v is None else reject_control_characters(v, "verification_source")
+
+    @model_validator(mode="after")
+    def _verification_claim_must_carry_its_evidence(self) -> "RegulatoryReference":
+        """A verification claim without a date and a named source is exactly
+        the unevidenced assertion this engine refuses elsewhere. Enforced at
+        the model so it cannot be skipped by any code path."""
+        if self.verification_status is not VerificationStatus.UNVERIFIED:
+            missing = [
+                name
+                for name, value in (("verified_on", self.verified_on), ("verification_source", self.verification_source))
+                if value is None
+            ]
+            if missing:
+                raise ValueError(
+                    f"verification_status '{self.verification_status.value}' requires {', '.join(missing)}"
+                )
+        return self
+
+    @property
+    def is_displayable(self) -> bool:
+        """Either basis lets a reference be shown: counsel sign-off, or the
+        fact verified against a primary source. Anything else renders as
+        'Requires legal review' rather than as an article number."""
+        return (
+            self.review_status is ReviewStatus.COUNSEL_REVIEWED
+            or self.verification_status is VerificationStatus.PRIMARY_SOURCE_VERIFIED
+        )
 
 
 class RegulatoryMappingSnapshot(StrictModel):
