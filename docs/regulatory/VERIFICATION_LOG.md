@@ -430,6 +430,45 @@ raising the evidence bar in the safe direction. Not an authority to cite to a
 client, and no statement about what Article 50(4) requires beyond the
 CONFIRMED verbatim text.
 
+### Article 26 deployer readiness — evidence cannot be created retroactively
+
+- **Recorded:** 2026-09-01
+- **Source:** EU legal counsel, LinkedIn, 1 Sep 2026 — informs evidence
+  thresholds, **not** a regulatory citation
+- **Nature:** expert input informing evidence thresholds — not a regulatory
+  source, and not a citation basis
+- **Underlying legal text:** not re-verified by this entry. Article 26, Annex
+  III and the 2 December 2027 applicability date all remain subject to the
+  citation rules above: any hardcoded reference the implementation ships needs
+  a CONFIRMED primary source first.
+
+**The calibration.** The Annex III deferral moves enforceability, not the
+evidence: a deployer's classification record, named-responsible assignment,
+log access and provider-change clause dated December 2027 evidence nothing
+about the systems run in 2026–27, because evidence cannot be created
+retroactively. Deployer readiness is therefore assessable now even though
+nothing in the group is enforceable before 2 December 2027 — the same
+asymmetry as the editorial-log scope entry, where a claim's evidenced period
+starts when the record starts. The stop-authority test from the 30 Aug
+calibration recurs here at dep_02: a named responsible who cannot stop the
+system does not carry the responsibility.
+
+**What changed as a result.** Specification only — no catalog change, no
+version bump, `assessment_template.json` and `regulatory_mapping.json`
+untouched:
+
+- `docs/regulatory/BACKLOG.md` — new "Deployer Readiness (Article 26)"
+  section: four controls dep_01–dep_04 (all EVIDENCE, readiness-status,
+  `activates_on: 2027-12-02`), the Horizon note on the deferral not deferring
+  evidence, and a TR annotation hook (dep_01/dep_02 as `Action-Plan-policy`
+  candidates for the public-sector algorithmic impact assessment).
+- Implementation scheduled after 6 September 2026.
+
+**Limits of this entry.** As above: one practitioner's reading, recorded as
+such, raising the evidence bar in the safe direction. Not an authority to cite
+to a client, and no statement about what Article 26 requires beyond what a
+CONFIRMED source will support at implementation time.
+
 ---
 
 ## Items to re-check on the next pass
