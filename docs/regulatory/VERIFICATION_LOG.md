@@ -397,6 +397,39 @@ client assessed under it is told they need more, not less. It should not be
 cited to a client as an authority, and it does not license any statement about
 what Article 50(4) requires beyond the CONFIRMED verbatim text.
 
+### Article 50(4) carve-out — the log begins with a scope entry
+
+- **Recorded:** 2026-09-01
+- **Source:** practitioner exchange with EU legal counsel, 1 Sep 2026
+  (follow-up to the 30 Aug exchange above)
+- **Nature:** expert input informing evidence thresholds — **not** a regulatory
+  source, and not a citation basis
+- **Underlying legal text:** unchanged; see
+  [Article 50(4) editorial carve-out](#article-504-editorial-carve-out--confirmed-verbatim)
+
+**The calibration.** An editorial review log's first entry must be a scope
+statement — start date, what the log covers, and why it begins there — never
+its first item. Without it, the log's silence is ambiguous: an item with no
+entry could be a gap, could predate the process, or could be out of scope, and
+the log cannot say which. The scope entry bounds the claim explicitly and makes
+the NEEDS-EVIDENCE status of pre-start items a recorded fact rather than an
+inference.
+
+**What changed as a result.** Evidence thresholds only, as before —
+`assessment_template.json` and the control catalog are untouched:
+
+- `compliance/editorial-review-log.md` — new §3.3 stating the scope-entry rule
+  for assessment, and the same rule added to the §5 client template.
+- Site repo `cynify-trust-guardian:compliance/editorial-review-log.md` — scope
+  statement added as entry #1: start date 30 Aug 2026, coverage (AI-assisted
+  published content on cynify.io: blog, service pages, notices), and the
+  NEEDS-EVIDENCE status of items published before the start date.
+
+**Limits of this entry.** Same as the entry above: one practitioner's reading,
+raising the evidence bar in the safe direction. Not an authority to cite to a
+client, and no statement about what Article 50(4) requires beyond the
+CONFIRMED verbatim text.
+
 ---
 
 ## Items to re-check on the next pass
