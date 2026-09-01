@@ -81,6 +81,29 @@ either a contemporaneous record that already exists elsewhere (a CMS revision
 history, an approval workflow record, a dated mail thread), cited in the entry,
 or labelling the item.
 
+### 3.3 A log begins with a scope entry, never with its first item
+
+The **first entry** in the log is a scope statement, recording:
+
+- the **start date** — the date the review process came into force;
+- **what the log covers** — which publications, sections or content types its
+  entries can evidence;
+- **why it begins there** — typically that the process was established on that
+  date, and that items published before it are outside the evidenced period.
+
+Without a scope entry, the log's silence is ambiguous: an item with no entry
+could be a gap, could predate the process, or could be out of scope, and the
+log cannot say which. The scope entry bounds the claim explicitly — items
+published before the start date are **NEEDS-EVIDENCE** (*"control exists, item
+accountability not evidenced"*), not covered and not backfilled. A log whose
+first entry is a content item makes an implicit claim about everything
+published before it, and an implicit claim is an unevidenced one.
+
+When assessing a client's log under §4, check the scope entry first: an item
+sampled from outside the stated scope or before the start date is assessed as
+unlabelled AI-generated text unless labelled, and that is the correct outcome —
+not a defect in the log.
+
 ## 4. Using this in an engagement
 
 An **Article 50 Quick Check** cannot reach any of this. Q2 is not observable
@@ -125,6 +148,15 @@ Give the client §5 on its own. Everything above is our assessment guidance.
 > If you find gaps, do not reconstruct entries from memory. Either cite a
 > contemporaneous record that already exists — CMS revision history, an approval
 > workflow, a dated mail thread — or label the item.
+>
+> **Start the log with a scope entry, never with your first item.** Before any
+> item entry, record: the date your review process came into force, what the
+> log covers (which publications, sections or content types), and why it begins
+> on that date. Items published before the start date are not covered by this
+> log — label them, or cite a contemporaneous record that already exists. The
+> scope entry is what makes the log's silence readable: without it, an item
+> with no entry could be a gap, could predate the process, or could be out of
+> scope, and no one can tell which.
 >
 > | Field | What to record |
 > |---|---|
