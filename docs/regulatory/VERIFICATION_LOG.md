@@ -430,6 +430,38 @@ raising the evidence bar in the safe direction. Not an authority to cite to a
 client, and no statement about what Article 50(4) requires beyond the
 CONFIRMED verbatim text.
 
+### Article 50(4) carve-out — scope entry splits into "Covers" and "Kept since"
+
+- **Recorded:** 2026-09-01
+- **Source:** practitioner exchange with EU legal counsel, 1 Sep 2026 —
+  refinement within the same exchange as the scope-entry calibration above
+- **Nature:** expert input informing evidence thresholds — **not** a
+  regulatory source, and not a citation basis
+- **Underlying legal text:** unchanged; see
+  [Article 50(4) editorial carve-out](#article-504-editorial-carve-out--confirmed-verbatim)
+
+**The calibration.** The scope entry must carry **two separate fields**, not
+one sentence: **Covers** (what the log records) and **Kept since** (the date
+from which entries have been maintained). They must be separate because they
+fail differently: coverage can be tested and corrected against the
+publication record at any time, while the Kept-since date fixes the start of
+the retention clock and cannot be reconstructed later — attested after the
+fact, it is just a claim.
+
+**What changed as a result.** Evidence thresholds only, as before:
+
+- `compliance/editorial-review-log.md` §3.3 — the scope-entry rule now
+  requires the two named fields, with the failure-mode rationale; §5 client
+  template updated to match.
+- Site repo `cynify-trust-guardian:compliance/editorial-review-log.md` —
+  entry #1 restructured into **Covers** / **Kept since** (30 August 2026)
+  plus the why-it-begins-there statement.
+
+**Limits of this entry.** As above: one practitioner's reading, recorded as
+such, raising the evidence bar in the safe direction. Not an authority to
+cite to a client, and no statement about what Article 50(4) requires beyond
+the CONFIRMED verbatim text.
+
 ### Article 26 deployer readiness — evidence cannot be created retroactively
 
 - **Recorded:** 2026-09-01

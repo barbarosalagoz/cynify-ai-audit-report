@@ -83,24 +83,36 @@ or labelling the item.
 
 ### 3.3 A log begins with a scope entry, never with its first item
 
-The **first entry** in the log is a scope statement, recording:
+The **first entry** in the log is a scope statement, recording **two separate
+fields** — not one sentence that mixes them:
 
-- the **start date** — the date the review process came into force;
-- **what the log covers** — which publications, sections or content types its
-  entries can evidence;
-- **why it begins there** — typically that the process was established on that
-  date, and that items published before it are outside the evidenced period.
+- **Covers:** what the log records — which publications, sections or content
+  types its entries can evidence;
+- **Kept since:** the date from which entries have been maintained. This
+  field fixes the start of the retention clock, and it is the part that
+  cannot be reconstructed later: a coverage statement can be corrected
+  against the publication record at any time, but a retention start date
+  attested after the fact is just a claim;
+
+plus **why it begins there** — typically that the process was established on
+that date, and that items published before it are outside the evidenced
+period.
+
+The two fields must be separate because they fail differently. An assessor
+can test "Covers" against what was actually published; "Kept since" can only
+be tested against the log itself, so it has to have been written down at the
+start.
 
 Without a scope entry, the log's silence is ambiguous: an item with no entry
 could be a gap, could predate the process, or could be out of scope, and the
 log cannot say which. The scope entry bounds the claim explicitly — items
-published before the start date are **NEEDS-EVIDENCE** (*"control exists, item
-accountability not evidenced"*), not covered and not backfilled. A log whose
+published before the Kept-since date are **NEEDS-EVIDENCE** (*"control exists,
+item accountability not evidenced"*), not covered and not backfilled. A log whose
 first entry is a content item makes an implicit claim about everything
 published before it, and an implicit claim is an unevidenced one.
 
 When assessing a client's log under §4, check the scope entry first: an item
-sampled from outside the stated scope or before the start date is assessed as
+sampled from outside the stated scope or before the Kept-since date is assessed as
 unlabelled AI-generated text unless labelled, and that is the correct outcome —
 not a defect in the log.
 
@@ -150,13 +162,20 @@ Give the client §5 on its own. Everything above is our assessment guidance.
 > workflow, a dated mail thread — or label the item.
 >
 > **Start the log with a scope entry, never with your first item.** Before any
-> item entry, record: the date your review process came into force, what the
-> log covers (which publications, sections or content types), and why it begins
-> on that date. Items published before the start date are not covered by this
-> log — label them, or cite a contemporaneous record that already exists. The
-> scope entry is what makes the log's silence readable: without it, an item
-> with no entry could be a gap, could predate the process, or could be out of
-> scope, and no one can tell which.
+> item entry, record **two separate fields** — not one sentence:
+>
+> - **Covers:** what the log records — which publications, sections or
+>   content types.
+> - **Kept since:** the date from which entries have been maintained. Write
+>   this down at the start: it fixes when your retention period begins, and
+>   unlike coverage it cannot be reconstructed later.
+>
+> Add why the log begins on that date — usually that your review process came
+> into force then. Items published before the Kept-since date are not covered
+> by this log — label them, or cite a contemporaneous record that already
+> exists. The scope entry is what makes the log's silence readable: without
+> it, an item with no entry could be a gap, could predate the process, or
+> could be out of scope, and no one can tell which.
 >
 > | Field | What to record |
 > |---|---|
