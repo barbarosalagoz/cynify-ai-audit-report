@@ -14,7 +14,7 @@ Two standing constraints carry over from Phase A and apply to everything here:
   answer. Nothing in Phase B, C or D may introduce a declared per-control
   severity, and `penalty_tier` stays report context.
 
-Last updated: 2026-08-30
+Last updated: 2026-09-01
 
 ---
 
@@ -69,6 +69,60 @@ significant change), and **31 December 2030** for Annex X large-scale IT
 systems placed before 2 August 2027. The general legacy rule is narrower than
 the roadmap stated: systems placed before 2 August 2026 are caught only on
 **significant design change**.
+
+---
+
+## Deployer Readiness (Article 26) — dep_01–dep_04
+
+**Status: specification only.** No catalog changes and no version bump carry
+this section — `assessment_template.json` and `regulatory_mapping.json` are
+untouched. Implementation is scheduled **after 6 September 2026**. Source:
+practitioner input, EU legal counsel via LinkedIn, 1 Sep 2026 — recorded in
+[`VERIFICATION_LOG.md`](./VERIFICATION_LOG.md), practitioner-input section; it
+informs evidence thresholds, not citations, and the citation rule at the top
+of this file applies unchanged at implementation time.
+
+A control group for **deployers** — organisations using AI systems, not
+providing them. All four controls are `EVIDENCE` access, framed as
+**readiness-status**, and ship with `activates_on: 2027-12-02` (Annex III
+stand-alone high-risk applicability) so that no live breach finding is
+possible before enforceability.
+
+| ID | Control | What it asks | Evidence required | Basis |
+|---|---|---|---|---|
+| dep_01 | Classification record | Has an Annex III classification been made **in writing** for every AI system in use? | Classification document — dated, and recording who made it | Art. 6 + Annex III; the written-evidence form of B1 |
+| dep_02 | Named deployer responsible | If the system turns out high-risk, who is responsible **by name** for the Art. 26 obligations — and do they hold authority to stop the system? | Role definition / assignment record | Art. 26; the stop-authority principle from the Article 50(4) practitioner calibration — the same test |
+| dep_03 | Log accessibility | Where are the logs, how long are they retained, and who can retrieve them **without asking the provider**? | Retention policy + evidence of access | Art. 26(6), Art. 12 |
+| dep_04 | Provider change notification | When the provider changes the model, who is informed and what happens next? | Contract clause + internal procedure | Art. 26 + contractual; *"release notes are a mailing list, not a process"* |
+
+### Assessable now, enforceable later
+
+Unlike Phase B's dormant-until-date framing, this group is **assessable
+today**: the readiness verdicts render now, while `activates_on` guarantees
+they cannot escalate into a live breach finding before 2 December 2027.
+Implementation note: `pol_11`/`trn_06` semantics make an inactive control
+dormant, which is *not* what this spec requires — the implementation must
+resolve pre-activation findings into a readiness rendering rather than
+silence. That distinction is part of the post-6-Sep work, not a data tweak.
+
+### Horizon note — the deferral does not defer these
+
+The Annex III deferral moves **enforceability** to 2 December 2027. It does
+not move these controls, because **evidence cannot be created retroactively**:
+a classification record, a named assignment, log access, and a change-
+notification clause dated December 2027 evidence nothing about the systems the
+deployer ran in 2026–27. The obligation arrives on a date; the record has to
+already exist when it does. That is the same asymmetry as the editorial-log
+scope entry — a claim's evidenced period starts when the record starts, and no
+later backfill extends it.
+
+### TR annotation hook
+
+When Phase D content is written, **dep_01 and dep_02** are candidates for the
+`Action-Plan-policy` class: the Türkiye AI Action Plan's **public-sector
+algorithmic impact assessment** commitment covers exactly written
+classification and named accountability for public-sector deployers. Policy
+class only, not binding — the Phase D class-separation rules apply unchanged.
 
 ---
 
@@ -157,7 +211,7 @@ An unverified annotation is exactly what this engine refuses to emit
 | Class | Meaning | Binding today? | Target controls |
 |---|---|---|---|
 | **KVKK-now** | Law No. 6698 obligations that bind already | **Yes** | A2, A3, A8, B3, B6 |
-| **Action-Plan-policy** | Türkiye AI Action Plan commitments; relevant to public-sector clients | No — policy | B1, B11 (AIA tiers, Model Cards, technical files); A4, A5 |
+| **Action-Plan-policy** | Türkiye AI Action Plan commitments; relevant to public-sector clients | No — policy | B1, B11 (AIA tiers, Model Cards, technical files); A4, A5; dep_01, dep_02 (public-sector algorithmic impact assessment — see the Deployer Readiness TR annotation hook) |
 | **TR-pending** | Becomes binding only if Bill 2/2234 is enacted | No | Controls promoted on enactment |
 
 ### Before any Phase D content is written
