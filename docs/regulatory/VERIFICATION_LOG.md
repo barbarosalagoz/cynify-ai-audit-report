@@ -538,6 +538,42 @@ such, raising the evidence bar in the safe direction. Not an authority to
 cite to a client, and no statement about what Article 27 or Article 35 GDPR
 requires beyond what a CONFIRMED source will support at implementation time.
 
+### Turkish AIA ↔ Article 27 FRIA — notification enum and provider-documentation trigger
+
+- **Recorded:** 2026-09-03
+- **Source:** EU legal counsel, LinkedIn, 3 Sep 2026 — refinement within the
+  same exchange as the entry above; informs evidence thresholds, **not** a
+  regulatory citation
+- **Nature:** expert input informing evidence thresholds — not a regulatory
+  source, and not a citation basis
+- **Underlying legal text:** unchanged from the entry above; the same
+  citation rules apply at implementation time.
+
+**The calibration.** Two refinements to the front-matter change log:
+
+1. **Notification status is a closed enum** — `notified <date>` | `due` |
+   `not notifiable` — replacing the open "not required / pending / notified"
+   wording. `not notifiable` applies **only** to base-document edits that
+   leave the annex untouched, and a blank value is invalid: a blank is
+   indistinguishable from "not yet considered."
+2. **Each version records the provider documentation version it relies on**,
+   as a header column. A provider documentation version newer than the
+   recorded one registers as a trigger — the deployer-side counterpart of
+   dep_04 (provider change notification) in the Article 26 backlog group.
+
+**What changed as a result.** Specification only, as above:
+
+- `docs/regulatory/BACKLOG.md` Phase D — the change-log header amended to the
+  closed enum, the "provider documentation version relied on" column added,
+  and the provider-documentation trigger rule recorded with its dep_04
+  cross-reference.
+- Implementation remains scheduled after 6 September 2026.
+
+**Limits of this entry.** As above: one practitioner's reading, recorded as
+such, raising the evidence bar in the safe direction. Not an authority to
+cite to a client, and no statement about what Article 27 or Article 26
+requires beyond what a CONFIRMED source will support at implementation time.
+
 ---
 
 ## Items to re-check on the next pass

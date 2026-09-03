@@ -251,10 +251,21 @@ version, this fixed header:
 
 > version · date · layer touched (base / FRIA annex) · trigger (risk change /
 > deployment decision / oversight reassignment) · oversight owner the version
-> relies on · notification status (not required / pending / notified `<date>`)
+> relies on · provider documentation version relied on · notification status:
+> `notified <date>` | `due` | `not notifiable`
+
+**Notification status is a closed enum.** `not notifiable` applies **only**
+to base-document edits that leave the annex untouched; a blank value is
+invalid — a blank is indistinguishable from "not yet considered."
 
 **Staleness rule.** An annex whose last trigger date is older than the base
 document's is flagged **"annex may be stale"** in the report.
+
+**Provider-documentation rule.** A provider documentation version newer than
+the one recorded in the current change-log row registers as a **trigger** —
+this is the deployer-side counterpart of **dep_04** (provider change
+notification) in the [Deployer Readiness (Article 26)](#deployer-readiness-article-26--dep_01dep_04)
+group above.
 
 Source: practitioner input, 3 Sep 2026 — recorded in
 [`VERIFICATION_LOG.md`](./VERIFICATION_LOG.md), practitioner-input section;
