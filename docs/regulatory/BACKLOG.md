@@ -14,7 +14,7 @@ Two standing constraints carry over from Phase A and apply to everything here:
   answer. Nothing in Phase B, C or D may introduce a declared per-control
   severity, and `penalty_tier` stays report context.
 
-Last updated: 2026-09-01
+Last updated: 2026-09-03
 
 ---
 
@@ -231,6 +231,35 @@ An unverified annotation is exactly what this engine refuses to emit
    annotation must be able to tell binding law from policy commitment from
    pending bill. Merging them would be the Turkish-layer equivalent of citing
    an uncited standard as conferring presumption.
+
+### Turkish AIA ↔ Article 27 FRIA — superset + annex
+
+The working structure for the Action Plan's public-sector **algorithmic
+impact assessment (AIA)** and the **Article 27 FRIA** is a single document: a
+base AIA (the superset) with a FRIA annex, so a public-sector deployer
+answers once. **Spec only** — nothing in this subsection is implemented
+before 6 September 2026.
+
+**Required element: a front-matter change log.** The two layers run on
+different clocks. DPIA re-review is **event-driven** — Art. 35(11) GDPR,
+change of the risk — while the FRIA is **decision-driven**: it attaches to
+the deployment decision, and carries an external consequence the DPIA does
+not (results notified to the market surveillance authority, Art. 27(3)).
+Keeping both in one file therefore lets the annex age silently while the base
+keeps being revised. The change log at the front of the document records, per
+version, this fixed header:
+
+> version · date · layer touched (base / FRIA annex) · trigger (risk change /
+> deployment decision / oversight reassignment) · oversight owner the version
+> relies on · notification status (not required / pending / notified `<date>`)
+
+**Staleness rule.** An annex whose last trigger date is older than the base
+document's is flagged **"annex may be stale"** in the report.
+
+Source: practitioner input, 3 Sep 2026 — recorded in
+[`VERIFICATION_LOG.md`](./VERIFICATION_LOG.md), practitioner-input section;
+evidence thresholds, not citations, and the citation rule at the top of this
+file applies unchanged at implementation time.
 
 **Extraterritorial note (already true, no annotation needed).** For Türkiye→EU
 sellers the EU AI Act applies *now* via output used in the EU. Convergence

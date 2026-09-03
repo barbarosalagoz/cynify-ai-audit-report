@@ -501,6 +501,43 @@ such, raising the evidence bar in the safe direction. Not an authority to cite
 to a client, and no statement about what Article 26 requires beyond what a
 CONFIRMED source will support at implementation time.
 
+### Turkish AIA ↔ Article 27 FRIA — versioning duty in the superset + annex structure
+
+- **Recorded:** 2026-09-03
+- **Source:** EU legal counsel, LinkedIn, 3 Sep 2026 — informs evidence
+  thresholds, **not** a regulatory citation
+- **Nature:** expert input informing evidence thresholds — not a regulatory
+  source, and not a citation basis
+- **Underlying legal text:** not re-verified by this entry. Article 35(11)
+  GDPR, Article 27(3) and the Turkish AIA sources remain subject to the
+  citation rules above: any hardcoded reference the implementation ships
+  needs a CONFIRMED primary source first.
+
+**The calibration.** The superset + annex structure for the Turkish
+public-sector AIA and the Article 27 FRIA keeps two documents with different
+review rhythms in one file. DPIA re-review is **event-driven** — Article
+35(11) GDPR, review on change of the risk — while the FRIA is
+**decision-driven**: it attaches to the deployment decision, and carries an
+external consequence the DPIA does not, since the results are notified to the
+market surveillance authority (Article 27(3)). One file, two clocks: the
+annex can age silently while the base keeps being revised. Recommendation
+adopted: a change log at the front of the document, recording per version the
+layer touched, the date, and the oversight assignment that version relies on.
+
+**What changed as a result.** Specification only — no engine code, no tests,
+no catalog change, no version bump:
+
+- `docs/regulatory/BACKLOG.md` Phase D — new "Turkish AIA ↔ Article 27 FRIA —
+  superset + annex" subsection: the front-matter change log with its fixed
+  per-version header, and the "annex may be stale" rule (annex whose last
+  trigger date is older than the base document's is flagged in the report).
+- Implementation remains scheduled after 6 September 2026.
+
+**Limits of this entry.** As above: one practitioner's reading, recorded as
+such, raising the evidence bar in the safe direction. Not an authority to
+cite to a client, and no statement about what Article 27 or Article 35 GDPR
+requires beyond what a CONFIRMED source will support at implementation time.
+
 ---
 
 ## Items to re-check on the next pass
