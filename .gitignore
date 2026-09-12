@@ -10,6 +10,7 @@ debug_prompt.txt
 reports/
 client-data/
 *.pdf
+!docs/review/*.pdf
 .DS_Store
 .vscode/
 .idea/
