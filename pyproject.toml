@@ -26,10 +26,20 @@ dev = [
     "pytest-mock==3.15.1",
     "httpx==0.28.1",
 ]
+# art50-scan: the browser is needed only to scan real sites and to run its browser tests.
+scan = [
+    "playwright==1.63.0",
+]
+
+[project.scripts]
+art50-scan = "art50_scan.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
-include = ["cynify_engine*", "worker*", "api*", "evidence_scanner*"]
+include = ["cynify_engine*", "worker*", "api*", "evidence_scanner*", "art50_scan*"]
+
+[tool.setuptools.package-data]
+art50_scan = ["data/*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

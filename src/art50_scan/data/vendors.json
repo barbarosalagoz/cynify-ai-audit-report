@@ -1,0 +1,141 @@
+{
+  "_comment": [
+    "Chat-widget vendor signatures for art50-scan. One entry per vendor; add a vendor by adding an entry.",
+    "script_hosts: substrings matched against <script src>. globals: window properties the embed defines.",
+    "containers: CSS selectors for the widget's root or frames. launcher: selectors the scanner may CLICK to open the widget (only these, never anything else).",
+    "greeting: selectors whose visible text is the greeting (searched in the page and in every frame).",
+    "header: selectors for the widget's title/header text. ai_products: patterns that mean the vendor's AI product is answering, matched as whole words against widget text.",
+    "default_mode: 'human' means the product is live chat by default; 'mixed' means it may be human or AI.",
+    "verified: false until the signature has been checked against a real site in a dry run (see docs/ART50_SCAN.md)."
+  ],
+  "vendors": [
+    {
+      "id": "intercom", "name": "Intercom", "default_mode": "mixed", "verified": false,
+      "script_hosts": ["widget.intercom.io", "js.intercomcdn.com"],
+      "globals": ["Intercom"],
+      "containers": ["#intercom-container", "iframe[name='intercom-launcher-frame']", "iframe[name='intercom-messenger-frame']", ".intercom-lightweight-app"],
+      "launcher": [".intercom-lightweight-app-launcher", ".intercom-launcher", "[aria-label='Open Intercom Messenger']"],
+      "greeting": [".intercom-block-paragraph", "[data-testid='message-body']", ".intercom-comment-body"],
+      "header": [".intercom-messenger-header", "[data-testid='header-title']", "h1"],
+      "ai_products": [{"pattern": "Fin", "product": "Intercom Fin"}]
+    },
+    {
+      "id": "tidio", "name": "Tidio", "default_mode": "mixed", "verified": false,
+      "script_hosts": ["code.tidio.co"],
+      "globals": ["tidioChatApi"],
+      "containers": ["#tidio-chat", "iframe#tidio-chat-iframe"],
+      "launcher": ["#button-body", "[data-testid='widgetButton']", "button[aria-label='Open chat']"],
+      "greeting": [".message-content", "[data-testid='message']", ".message"],
+      "header": [".chat-header", "[data-testid='header']", "h2"],
+      "ai_products": [{"pattern": "Lyro", "product": "Tidio Lyro"}]
+    },
+    {
+      "id": "zendesk", "name": "Zendesk", "default_mode": "mixed", "verified": false,
+      "script_hosts": ["static.zdassets.com", "ekr.zdassets.com"],
+      "globals": ["zE", "zEmbed"],
+      "containers": ["iframe#launcher", "iframe#webWidget", "iframe[title='Messaging window']", "iframe[title='Button to launch messaging window']"],
+      "launcher": ["button[data-testid='launcher']", "[aria-label='Open messaging window']"],
+      "greeting": ["[data-garden-id='chat.message']", "[data-testid='message-bubble']"],
+      "header": ["[data-testid='header-title']", "h1"],
+      "ai_products": [{"pattern": "AI agent", "product": "Zendesk AI agent"}]
+    },
+    {
+      "id": "crisp", "name": "Crisp", "default_mode": "mixed", "verified": false,
+      "script_hosts": ["client.crisp.chat"],
+      "globals": ["$crisp", "CRISP_WEBSITE_ID"],
+      "containers": [".crisp-client"],
+      "launcher": ["a[aria-label='Open chat']"],
+      "greeting": [],
+      "header": [],
+      "ai_products": []
+    },
+    {
+      "id": "tawk", "name": "Tawk.to", "default_mode": "human", "verified": false,
+      "script_hosts": ["embed.tawk.to"],
+      "globals": ["Tawk_API"],
+      "containers": ["iframe[title='chat widget']", ".widget-visible"],
+      "launcher": [],
+      "greeting": [],
+      "header": [],
+      "ai_products": [{"pattern": "Apollo AI", "product": "tawk.to Apollo AI"}]
+    },
+    {
+      "id": "drift", "name": "Drift", "default_mode": "mixed", "verified": false,
+      "script_hosts": ["js.driftt.com", "js.drift.com"],
+      "globals": ["drift", "driftt"],
+      "containers": ["#drift-widget-container", "iframe#drift-widget", "iframe#drift-frame-controller"],
+      "launcher": [],
+      "greeting": [],
+      "header": [],
+      "ai_products": []
+    },
+    {
+      "id": "livechat", "name": "LiveChat", "default_mode": "human", "verified": false,
+      "script_hosts": ["cdn.livechatinc.com"],
+      "globals": ["LiveChatWidget", "__lc"],
+      "containers": ["#chat-widget-container", "iframe#chat-widget", "iframe#chat-widget-minimized"],
+      "launcher": ["button[aria-label='Open LiveChat chat widget']", "[data-testid='bubbleButton']"],
+      "greeting": ["[data-testid='message-text']", ".lc-message"],
+      "header": ["[data-testid='header-title']", "h2"],
+      "ai_products": []
+    },
+    {
+      "id": "hubspot", "name": "HubSpot", "default_mode": "mixed", "verified": false,
+      "script_hosts": ["js.hs-scripts.com", "js.usemessages.com"],
+      "globals": ["HubSpotConversations"],
+      "containers": ["#hubspot-messages-iframe-container", "iframe#hubspot-conversations-iframe"],
+      "launcher": ["button[aria-label='Open live chat']", "[data-test-id='chat-widget-launcher']"],
+      "greeting": ["[data-test-id='message-text']", ".message-content"],
+      "header": ["[data-test-id='chat-header-title']", "h2"],
+      "ai_products": []
+    },
+    {
+      "id": "gorgias", "name": "Gorgias", "default_mode": "mixed", "verified": false,
+      "script_hosts": ["config.gorgias.chat", "assets.gorgias.chat"],
+      "globals": ["GorgiasChat"],
+      "containers": ["#gorgias-chat-container", "iframe#chat-button", "iframe#chat-window"],
+      "launcher": ["button[aria-label='Open chat']", "#gorgias-chat-messenger-button"],
+      "greeting": [".message-content", "[data-testid='message']"],
+      "header": [".header-title", "h1"],
+      "ai_products": [{"pattern": "AI Agent", "product": "Gorgias AI Agent"}]
+    },
+    {
+      "id": "freshchat", "name": "Freshchat", "default_mode": "mixed", "verified": false,
+      "script_hosts": ["wchat.freshchat.com", "fw-cdn.com"],
+      "globals": ["fcWidget", "fcSettings"],
+      "containers": ["#fc_frame", "iframe#fc_widget"],
+      "launcher": ["#fc_frame .d-hotline", "[aria-label='Open the chat window']"],
+      "greeting": [".h-conv-chat .h-reply-text", ".h-comment"],
+      "header": [".h-header-title", "h1"],
+      "ai_products": [{"pattern": "Freddy", "product": "Freshworks Freddy AI"}]
+    },
+    {
+      "id": "userlike", "name": "Userlike", "default_mode": "mixed", "verified": false,
+      "script_hosts": ["userlike-cdn-widgets.s3", "api.userlike.com"],
+      "globals": ["userlikeData", "UserlikeReady"],
+      "containers": ["#userlike", "iframe[id^='userlike']"],
+      "launcher": ["#userlike-tab", "[aria-label='Open chat']"],
+      "greeting": [".userlike-message-text", "[data-test-id='message-text']"],
+      "header": [".userlike-header-title", "h1"],
+      "ai_products": [{"pattern": "Userlike AI", "product": "Userlike AI"}]
+    },
+    {
+      "id": "trengo", "name": "Trengo", "default_mode": "mixed", "verified": false,
+      "script_hosts": ["static.widget.trengo.eu", "widget.trengo.eu"],
+      "globals": ["Trengo"],
+      "containers": ["#trengo-web-widget", "iframe[id^='trengo']"],
+      "launcher": [".TrengoWidgetLauncher__iframe", "[aria-label='Open chat']"],
+      "greeting": [".trengo-message", "[data-testid='message']"],
+      "header": [".trengo-header-title", "h1"],
+      "ai_products": []
+    }
+  ],
+  "generic": {
+    "_comment": "Fallback when no vendor matches: an element or frame whose id, class, title or aria-label says chat. The scanner never clicks a generic match; it only reads what is already visible.",
+    "selectors": ["iframe[title*='chat' i]", "[id*='chat-widget' i]", "[class*='chat-widget' i]", "[aria-label*='chat' i]"]
+  },
+  "consent_banners": {
+    "_comment": "Consent-management banners. The scanner never clicks these; it only records that one is visible.",
+    "selectors": ["#onetrust-banner-sdk", "#CybotCookiebotDialog", "#didomi-host", "#usercentrics-root", "#qc-cmp2-container", ".cky-consent-container", "#iubenda-cs-banner", "#truste-consent-track", "[aria-label*='cookie' i][role='dialog']", "[id*='cookie-banner' i]", "[class*='cookie-banner' i]"]
+  }
+}
